@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор голов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий инструмент, сухо и точно
+   IDEA: табло ожидаемых голов, как табло на вокзале
+   PICTURE: крупный ожидаемый счёт и таблица честных кф
+   COLOUR and TYPE: тёмно-зелёное табло, белое поле, лайм для плюса; Inter Tight + Inter
+   LAYOUT: выбор матча сверху, табло, ниже рынки двумя колонками */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1613);--ink:light-dark(#10201b,#e8efe9);--mut:light-dark(#5b6b65,#9db0a8);--line:light-dark(#d9e2de,#25352f);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--card:light-dark(#f4f8f6,#13201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--g);color:#fff;padding:clamp(20px,4vw,44px) max(5vw,16px) clamp(22px,4vw,40px)}
+h1{font:700 clamp(26px,4vw,40px)/1.05 'Inter Tight',sans-serif;margin:0 0 6px;text-wrap:balance}
+.back{color:#e6f5c8;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:10px}.back:hover{text-decoration:underline}
+.sub{color:var(--lime);margin:0 0 20px;font-size:15px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1240px}
+label{display:block;font-size:13px;color:var(--lime);margin-bottom:4px}
+select{width:100%;min-height:46px;font:500 16px Inter,sans-serif;border-radius:8px;border:0;padding:0 12px;background:#fff;color:#10201b}
+select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.board{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 36px;margin-top:26px;max-width:1240px}
+.big{font:700 clamp(48px,9vw,96px)/1 'Inter Tight',sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.big span{color:var(--lime);padding:0 .15em}
+.cap{font-size:14px;color:var(--lime)}
+.side{font-size:15px;line-height:1.7}.side b{font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px);max-width:1340px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+h2{font:700 19px/1.2 'Inter Tight',sans-serif;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:600 13px Inter,sans-serif;color:var(--mut);padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child{white-space:normal;padding-right:8px}
+table{table-layout:fixed}
+th,td{text-align:center}
+th:first-child,td:first-child{text-align:left;width:34%}
+th:not(:first-child){width:16.5%}
+tr:last-child td{border-bottom:0}
+.k{font-weight:700}
+.note{color:var(--mut);font-size:13px;max-width:900px;margin-top:18px}
+.warn{color:var(--coral);font-size:14px;margin-top:10px}
+@media(max-width:600px){.pick{grid-template-columns:1fr}.board{gap:8px 20px}.box{padding:12px 10px}table{font-size:14px}th{font-size:12px;padding:5px 2px}td{padding:6px 2px}.grid{gap:12px}}
+</style></head><body>
+<div class="top">
+<a class="back" href="/">← База Честного Коэффициента</a><h1>Калькулятор голов</h1>
+<p class="sub">Ожидаемые голы и честные кф по таблице за 5 завершённых сезонов</p>
+<div class="pick">
+<div><label for="lg">Лига</label><select id="lg"></select></div>
+<div><label for="h">Хозяева</label><select id="h"></select></div>
+<div><label for="a">Гости</label><select id="a"></select></div>
+</div>
+<div class="board">
+<div><div class="big" id="sc">–</div><div class="cap">ожидаемые голы за матч</div></div>
+<div class="side" id="side"></div>
+</div>
+<div class="warn" id="warn"></div>
+</div>
+<div class="band">
+<div class="grid">
+<div class="box"><h2>Тотал матча</h2><table><thead><tr><th>Линия</th><th>ТБ %</th><th>ТБ кф</th><th>ТМ %</th><th>ТМ кф</th></tr></thead><tbody id="tt"></tbody></table></div>
+<div class="box"><h2>Индивидуальные тоталы</h2><table><thead><tr><th>Рынок</th><th>ИТБ %</th><th>ИТБ кф</th><th>ИТМ %</th><th>ИТМ кф</th></tr></thead><tbody id="it"></tbody></table></div>
+<div class="box"><h2>1-й тайм</h2><table><thead><tr><th>Рынок</th><th>Да %</th><th>Да кф</th><th>Нет %</th><th>Нет кф</th></tr></thead><tbody id="t1"></tbody></table></div>
+<div class="box"><h2>Обе забьют</h2><table><thead><tr><th>Рынок</th><th>Да %</th><th>Да кф</th><th>Нет %</th><th>Нет кф</th></tr></thead><tbody id="bt"></tbody></table></div>
+</div>
+<p class="note">Голы хозяев = забивают дома × соперник пропускает в гостях ÷ среднее лиги дома. Голы гостей = забивают в гостях × хозяева пропускают дома ÷ среднее лиги в гостях. Так же для 1-го тайма. Вероятности по Пуассону, кф — честный, без маржи: прогноз в плюсе, только если кф букмекера выше. Данные: архив Бет-Базы, сезоны с 10+ матчами, команда в расчёте, если таких сезонов хотя бы 2 — новички лиги без 2 сезонов в списке не появятся.</p>
+<p class="note">Сайт носит информационный и аналитический характер и не является призывом делать ставки. 18+</p>
+</div>
+<script>
+{
+const D={};const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pois=(l,k)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p};
+const cdf=(l,k)=>{let s=0;for(let i=0;i<=k;i++)s+=pois(l,i);return s};
+const f2=x=>x.toFixed(2),pc=x=>Math.round(x*100)+'%',kf=x=>x>0.005?(1/x).toFixed(2):'—';
+const row=(n,p)=>`<tr><td>${esc(n)}</td><td>${pc(p)}</td><td class="k">${kf(p)}</td><td>${pc(1-p)}</td><td class="k">${kf(1-p)}</td></tr>`;
+function fill(sel,arr,v){sel.innerHTML=arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
+function teams(){const T=Object.keys(D[$('lg').value].T).sort((a,b)=>a.localeCompare(b,'ru'));fill($('h'),T,T[0]);fill($('a'),T,T[1]);calc()}
+function calc(){
+const {L,T}=D[$('lg').value],H=T[$('h').value],A=T[$('a').value];
+if(!H||!A)return;
+$('warn').textContent=$('h').value===$('a').value?'Выбрана одна и та же команда.':((H.s<3||A.s<3)?'У одной из команд только 2 сезона в лиге — расчёт менее надёжный.':'');
+const lh=H.gh*A.ca/L.g_h, la=A.ga*H.ch/L.g_a;
+const lh1=H.g1h*A.c1a/L.g1_h, la1=A.g1a*H.c1h/L.g1_a, l1=lh1+la1, lt=lh+la;
+$('sc').innerHTML=`${f2(lh)}<span>:</span>${f2(la)}`;
+$('side').innerHTML=`Тотал: <b>${f2(lt)}</b><br>1-й тайм: <b>${f2(lh1)} : ${f2(la1)}</b>`;
+$('tt').innerHTML=[1.5,2.5,3.5].map(t=>row(t,1-cdf(lt,Math.floor(t)))).join('');
+const hn=$('h').value,an=$('a').value;
+$('it').innerHTML=[[hn,lh,0.5],[hn,lh,1.5],[an,la,0.5],[an,la,1.5]].map(([n,l,t])=>row(n+' '+t,1-cdf(l,Math.floor(t)))).join('');
+$('t1').innerHTML=[['Гол '+hn+' в 1Т',1-pois(lh1,0)],['Гол '+an+' в 1Т',1-pois(la1,0)],['ТБ 0.5 в 1Т',1-pois(l1,0)],['ТБ 1.5 в 1Т',1-cdf(l1,1)]].map(([n,p])=>row(n,p)).join('');
+$('bt').innerHTML=row('Обе забьют',(1-pois(lh,0))*(1-pois(la,0)))+row('Обе забьют в 1Т',(1-pois(lh1,0))*(1-pois(la1,0)));
+}
+$('lg').addEventListener('change',teams);$('h').addEventListener('change',calc);$('a').addEventListener('change',calc);
+Promise.all([1,2,3].map(i=>fetch('data'+i+'.json',{cache:'no-cache'}).then(r=>r.json()))).then(ps=>{
+ps.forEach(p=>Object.assign(D,p));const L=Object.keys(D);fill($('lg'),L,L[0]);teams();
+}).catch(()=>{$('warn').textContent='Не удалось загрузить данные. Обновите страницу.'});
+}
+</script></body></html>
