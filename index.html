@@ -927,4 +927,120 @@ function renderFilters(){
   if (!L.length){ tb.innerHTML = `<tr><td colspan="6" class="emptyx">Фильтров для ${spName()} пока нет. Настройте фильтры в таблице «Базы» на вкладке ${SPF === 'b' ? '«Баскетбол»' : 'футбола'} и нажмите «Создать фильтр».</td></tr>`; return; }
   tb.innerHTML = L.map(f => { const st = betStat(f);
     const roi = st.roi == null ? '—' : `<b class="${st.roi >= 0 ? 'p' : 'n'}">${st.roi > 0 ? '+' : ''}${st.roi.toFixed(1)}%</b> на ${st.n}`;
-    return `<tr><td><button type="button" class="fname" data-a
+    return `<tr><td><button type="button" class="fname" data-a="go" data-id="${f.id}">${esc(f.name)}</button></td>
+      <td class="c"><button type="button" class="ico" data-a="go" data-id="${f.id}" aria-label="Открыть в базе">${EYE}</button><button type="button" class="ico" data-a="del" data-id="${f.id}" aria-label="Удалить">${BIN}</button></td>
+      <td><div class="chips">${chipsOf(f.filters)}</div></td><td class="c">${esc(vname(f.view))}</td><td class="c">${st.cnt}</td>
+      <td class="c">${esc(MK[f.bet] || f.bet)}</td></tr>`; }).join('');
+}
+el('ftb').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const f = SAVED.find(x => String(x.id) === b.dataset.id); if (!f) return;
+  if (b.dataset.a === 'go') applySF(f);
+  if (b.dataset.a === 'del'){ b.dataset.a = 'del2'; b.className = 'ico warn'; b.textContent = 'Удалить?'; return; }
+  if (b.dataset.a === 'del2'){ SAVED = SAVED.filter(x => x !== f); saveSF(); renderFilters(); }
+});
+function renderCombo(){
+  const all = el('cplayed').checked, tb = el('ctb'), out = [], L = mySF();
+  for (const f of L) for (const r of DATA){ if (!all && (r.sc || r.res)) continue; if (fMatch(f, r)) out.push([f, r]); }
+  out.sort((a, b) => all ? b[1].ts - a[1].ts : a[1].ts - b[1].ts);
+  el('cnote').textContent = L.length ? `Фильтров ${spName()}: ${L.length} · совпадений: ${out.length}` : '';
+  if (!L.length){ tb.innerHTML = `<tr><td colspan="7" class="emptyx">Фильтров для ${spName()} пока нет. Сначала сохраните хотя бы один фильтр в «Базе».</td></tr>`; return; }
+  if (!out.length){ tb.innerHTML = `<tr><td colspan="7" class="emptyx">${all ? 'Совпадений нет.' : 'Сейчас нет несыгранных матчей под ваши фильтры. Включите «Показывать и сыгранные», чтобы увидеть историю.'}</td></tr>`; return; }
+  tb.innerHTML = out.slice(0, 300).map(([f, r]) => { const res = betOut(f.bet, r), o = r[f.bet];
+    const cls = res === 'w' ? 'won' : res === 'l' ? 'lost' : '';
+    return `<tr><td><button type="button" class="ico" data-id="${f.id}" aria-label="Открыть в базе">${EYE}</button><button type="button" class="fname" data-id="${f.id}">${esc(f.name)}</button></td><td class="c">${esc(r.dn)}</td><td>${esc(r.ch)}</td><td class="c">${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}</td>
+      <td class="c">${esc(r.sc ? String(r.sc).replace(/\s*-\s*/, ':') : '')}</td><td>${esc(r.h)} — ${esc(r.a)}</td>
+      <td class="c ${cls}">${esc(MK[f.bet] || f.bet)}${o != null ? ' @' + Number(o).toFixed(2) : ''}${res ? ' ' + ({w:'✓', l:'✕', p:'↩'})[res] : ''}</td></tr>`; }).join('');
+}
+el('cplayed').addEventListener('change', renderCombo);
+el('ctb').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const f = SAVED.find(x => String(x.id) === b.dataset.id); if (f) applySF(f); });
+const toast = t => { const n = el('toast'); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 3500); };
+el('mkf').onclick = () => {
+  const p = el('mkp');
+  if (!Object.keys(filters).length){ toast('Сначала задайте фильтр в таблице: кэф, день или чемпионат.'); return; }
+  el('mkchips').innerHTML = `<span class="chip">Вкладка: ${esc(vname(view))}</span>` + chipsOf(filters);
+  if (!el('mkname').value) el('mkname').value = Object.keys(filters).map(k => { let v = filters[k]; if (v[0] === '=') v = v.slice(1); return (colOf(k) ? colOf(k).l : k) + ' ' + v; }).join(', ').slice(0, 40);
+  // прогнозы только своего вида спорта
+  const bsk = spOf(view) === 'b', sel = el('mkbet');
+  [...sel.options].forEach(o => { o.hidden = o.disabled = bsk !== o.value.startsWith('b'); });
+  if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) sel.value = bsk ? 'bf1' : 'p1';
+  el('mkerr').hidden = true; p.hidden = false; el('mkname').focus();
+};
+el('mkcancel').onclick = () => { el('mkp').hidden = true; };
+el('mkname').addEventListener('input', () => { el('mkerr').hidden = true; });
+el('mkp').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = el('mkname').value.trim();
+  if (!name){ el('mkerr').textContent = 'Введите название фильтра.'; el('mkerr').hidden = false; return; }
+  SAVED.push({id: Date.now(), name, view, filters: {...filters}, bet: el('mkbet').value}); saveSF();
+  SPF = spOf(view); try { localStorage.setItem('chk_fsp', SPF); } catch(e){} syncSP();
+  el('mkp').hidden = true; el('mkname').value = ''; render(); toast(`Фильтр «${name}» сохранён. Его матчи подсвечены жёлтым, все фильтры — в разделе «Фильтры».`);
+});
+
+el('mbtn').onclick = () => { const h = document.querySelector('header.site'); const o = h.classList.toggle('open'); el('mbtn').setAttribute('aria-expanded', o); };
+document.querySelectorAll('nav.menu a').forEach(a => a.addEventListener('click', () => { document.querySelector('header.site').classList.remove('open'); el('mbtn').setAttribute('aria-expanded', 'false'); }));
+function route(){
+  const h = location.hash.slice(1), sec = ['about','filters','combo'].includes(h) ? h : 'baza';
+  for (const x of ['baza','about','filters','combo']) el('v-' + x).hidden = sec !== x;
+  if (DATA.length){ if (sec === 'filters') renderFilters(); if (sec === 'combo') renderCombo(); if (sec === 'baza') render(); }
+  document.querySelectorAll('nav.menu a[data-sec]').forEach(a => { if (a.dataset.sec === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+route();
+function boot(d){
+  DATA = d;
+  // у одного матча бывает несколько карточек (ТВ + Правило + Мягкий) с тем же временем и хозяевами — К/М ищут строку по номеру
+  DATA.forEach((r, i) => { r._i = i; r.scl = SHIFT(r) == null ? null : Math.abs(SHIFT(r)); r.bfl2 = r.bfl == null ? null : -r.bfl; r._o = {h: r.h, a: r.a, bt: r.bt, ch: r.ch}; NAMES(r, LANG); });
+  const last = DATA.reduce((m, r) => Math.max(m, r.ts || 0), 0);
+  const ds = last ? new Date(last * 1000).toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit', year:'2-digit'}) : '';
+  const up = UPD && !isNaN(UPD) ? ' · обновлено ' + UPD.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).replace(',', '') : '';
+  el('stamp').textContent = `${DATA.length} карточек агента${up}`;
+  el('fstamp').textContent = `Данные: ${DATA.length} карточек`;
+  DQ = defDQ(); syncDQ(); syncM(); buildTabs(); buildHead(); render(); route();
+}
+let UPD = null;
+fetch('base/data/base.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); const lm = r.headers.get('last-modified'); if (lm) UPD = new Date(lm); return r.json(); }).then(boot)
+  .catch(() => { el('stamp').textContent = 'Не удалось загрузить базу. Обновите страницу.'; });
+</script>
+<script>
+/* ===== Языки: названия и переключатель (добавлено 11.11.26) ===== */
+function NAMES(r, L){ const o = r._o; if (!o) return r; r.h = nameIn(o.h, L, 't'); r.a = nameIn(o.a, L, 't'); r.bt = nameIn(o.bt, L, 't'); r.ch = nameIn(o.ch, L, 'l'); return r; }
+// фильтры по чемпионату и командам срабатывают на любом языке (сохранённые фильтры не ломаются)
+const ALT = new WeakMap();
+const _match = match;
+match = function(c, r, q){
+  if (_match(c, r, q)) return true;
+  if ((c.k === 'ch' || c.k === 'pair') && r._o){
+    let a = ALT.get(r); if (!a){ a = {}; ALT.set(r, a); }
+    for (const L of ['ru', 'uk', 'en']){
+      if (L === LANG) continue;
+      if (!a[L]) a[L] = NAMES({...r, _o: r._o}, L);
+      if (_match(c, a[L], q)) return true;
+    }
+  }
+  return false;
+};
+function setLang(L){
+  if (L === LANG) return;
+  LANG = L;
+  try { localStorage.setItem('fk_lang', L); } catch(e){}
+  if (typeof DATA !== 'undefined' && DATA) DATA.forEach(r => NAMES(r, L));
+  applyLangDom();
+  try { buildHead(); render(); } catch(e){}
+  try { renderFilters(); renderCombo(); } catch(e){}
+  applyLangDom();
+}
+document.querySelectorAll('.lsw button').forEach(b => b.addEventListener('click', e => { e.preventDefault(); setLang(b.dataset.l); }));
+applyLangDom();
+</script>
+
+<script src="/decision.js"></script>
+
+<!-- счётчик посещений GoatCounter -->
+<script data-goatcounter="https://fairodds.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+fetch('https://fairodds.goatcounter.com/counter/TOTAL.json')
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && d.count) { document.getElementById('visits-n').textContent = d.count; document.getElementById('visits').hidden = false; } })
+  .catch(() => {});
+</script>
+</body></html>
