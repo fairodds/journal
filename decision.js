@@ -1,4 +1,4 @@
-/* ===== «Решение» и «Нелогичный кф» (добавлено 26.11.26) =====
+/* ===== «Решение» и «Нелогичный кф» (добавлено 26.11.26; калькулятор голов: вето на ТМ, сигнал на ТБ; вкладка «✅ Решения» — 01.12.26) =====
    Подключается в index.html одной строкой после блока языков.
    Работает поверх DATA, COLS, VIEWS, render() основной страницы. */
 (function(){
@@ -50,6 +50,30 @@ Object.assign(TXD, {
   'линия ±3 + маржа ±0.5': ['лінія ±3 + маржа ±0.5', 'line ±3 + margin ±0.5'],
   'линия ±3 + маржа ±1': ['лінія ±3 + маржа ±1', 'line ±3 + margin ±1'],
   'Тоже в плюсе:': ['Теж у плюсі:', 'Also in profit:'],
+  'Калькулятор голов': ['Калькулятор голів', 'Goals calculator'],
+  '✅ Решения': ['✅ Рішення', '✅ Decisions'],
+  'Итог дня': ['Підсумок дня', 'Day total'], 'Вчера, сегодня, завтра': ['Учора, сьогодні, завтра', 'Yesterday, today, tomorrow'],
+  'сыграно': ['зіграно', 'played'], 'зашло': ['зайшло', 'won'], 'итог': ['підсумок', 'total'],
+  'Решения': ['Рішення', 'Decisions'], 'Калькулятор ТБ': ['Калькулятор ТБ', 'Calculator Over'], 'Решения считаются…': ['Рішення рахуються…', 'Calculating decisions…'],
+  'Вкладка «✅ Решения»': ['Вкладка «✅ Рішення»', 'The «✅ Decisions» tab'],
+  'Все матчи футбола и баскетбола за вчера, сегодня и завтра, где «Решение» даёт «ДА», и футбольные матчи с сигналом калькулятора на ТБ (🧮). Прогноз с кф, итог (✓ и прибыль по кф или ✕ −1) и кнопка «Решение» с пробивками. Над таблицей — итог по выбранному дню отдельно для решений и для калькулятора.':
+    ['Усі матчі футболу й баскетболу за вчора, сьогодні й завтра, де «Рішення» дає «ТАК», і футбольні матчі із сигналом калькулятора на ТБ (🧮). Прогноз із кф, підсумок (✓ і прибуток за кф або ✕ −1) і кнопка «Рішення» з пробивками. Над таблицею — підсумок за вибраний день окремо для рішень і для калькулятора.',
+     'All football and basketball matches for yesterday, today and tomorrow where «Decision» says «YES», and football matches with a calculator Over signal (🧮). The pick with odds, the outcome (✓ and profit at the odds or ✕ −1) and the «Decision» button with the checks. Above the table — the total for the chosen day, separately for decisions and for the calculator.'],
+  'Вид': ['Вид', 'Sport'],
+  'ТМ — обязательная, ТБ — отдельный сигнал': ['ТМ — обов’язкова, ТБ — окремий сигнал', 'Under — required, Over — separate signal'],
+  'Калькулятор:': ['Калькулятор:', 'Calculator:'],
+  'ТМ в решение не идёт': ['ТМ у рішення не йде', 'Under is left out of the decision'],
+  'ожидаемый счёт': ['очікуваний рахунок', 'expected score'], 'тотал': ['тотал', 'total'],
+  'бук': ['бук', 'book'], 'наш': ['наш', 'ours'], 'разн.': ['різн.', 'diff.'],
+  'Калькулятор загружается…': ['Калькулятор завантажується…', 'Calculator is loading…'],
+  'Калькулятор не загрузился': ['Калькулятор не завантажився', 'Calculator failed to load'],
+  'Этой лиги нет в калькуляторе': ['Цієї ліги немає в калькуляторі', 'This league is not in the calculator'],
+  'Команды нет в калькуляторе (новичок лиги)': ['Команди немає в калькуляторі (новачок ліги)', 'Team is not in the calculator (new to the league)'],
+  '⚠ У одной из команд меньше 3 сезонов в лиге — ТМ в решение не идёт, сигнала на ТБ нет.': ['⚠ В однієї з команд менше 3 сезонів у лізі — ТМ у рішення не йде, сигналу на ТБ немає.', '⚠ One of the teams has fewer than 3 seasons in the league — Under is left out, no Over signal.'],
+  'ТБ: ✓ — бук выше нашего кф, это отдельный сигнал калькулятора (строка 🧮 выше); в решение не вмешивается. ТМ: ✕ — бук ниже нашего, рынок снят; «—» — не мешает.': ['ТБ: ✓ — бук вище за наш кф, це окремий сигнал калькулятора (рядок 🧮 вище); у рішення не втручається. ТМ: ✕ — бук нижче за наш, ринок знято; «—» — не заважає.', 'Over: ✓ — book above our odds, a separate calculator signal (🧮 line above); does not interfere with the decision. Under: ✕ — book below ours, market dropped; «—» — no objection.'],
+  'Только футбол. На ТМ2.5 и ТМ3 — обязательная пробивка, только против: если кф бука ниже честного кф калькулятора, рынок снят; если команды нет в калькуляторе или у неё меньше 3 сезонов в лиге — ТМ тоже в решение не идёт. На ТБ2.5 и ТБ3 — отдельный сигнал: если кф бука выше честного, в блоке «Тотал + маржа» строка «🧮 Калькулятор»; в решение пробивок не вмешивается. На П1, Х, П2 и ОЗ не влияет.':
+    ['Лише футбол. На ТМ2.5 і ТМ3 — обов’язкова пробивка, лише проти: якщо кф бука нижчий за чесний кф калькулятора, ринок знято; якщо команди немає в калькуляторі або в неї менше 3 сезонів у лізі — ТМ теж у рішення не йде. На ТБ2.5 і ТБ3 — окремий сигнал: якщо кф бука вищий за чесний, у блоці «Тотал + маржа» рядок «🧮 Калькулятор»; у рішення пробивок не втручається. На П1, Х, П2 і ОЗ не впливає.',
+     'Football only. On Under 2.5 and Under 3 it is a required check that can only veto: if the book’s odds are below the calculator’s fair odds, the market is dropped; if a team is not in the calculator or has fewer than 3 seasons in the league, Under is left out too. On Over 2.5 and Over 3 it is a separate signal: if the book’s odds are above fair, a «🧮 Calculator» line appears in the «Total + margin» block; it does not interfere with the checks’ decision. It does not affect 1, X, 2 or BTTS.'],
   'худший ROI': ['найгірший ROI', 'worst ROI'],
   'Проверка по паре': ['Перевірка за парою', 'Pair check'],
   '✕ — рынок отсеян: та же пара в минусе': ['✕ — ринок відсіяно: та сама пара в мінусі', '✕ — market dropped: same pair is in loss'],
@@ -227,6 +251,7 @@ function verdict(s, m, P){
     for (const p of PP){ const x = p.st[mk]; if (!x || x.n < 3){ good = false; continue; }
       if (x.roi <= 0) good = false; mn = Math.min(mn, x.roi);
       if (pairCut(p, mk)) good = false; }
+    if (good && s === 'f' && CALCK.has(mk) && !calcOK(m, mk)) good = false;   // калькулятор — вето на ТМ2.5 / ТМ3
     if (good) all.push({mk, lab, mn, k:m[mk]}); }
   if (!all.length) return null;
   all.sort((a, b) => b.mn - a.mn);
@@ -278,9 +303,84 @@ function panel(m){
         h += '</div>'; }
       else h += `<div class="dtot">${S('Голов в среднем:')} <b>${avg(p.rows.map(r => goals(r)[0] + goals(r)[1])).toFixed(2)}</b></div>`;
     }
+    if (p.name === 'Тотал + маржа' && s === 'f') h += calcBox(m);   // калькулятор — в конце блока тотала
     h += '</div>';
   }
   return h + '</div>';
+}
+
+
+/* ---------- калькулятор голов (01.12.26) ----------
+   Честный кф калькулятора (calc/data1–3.json, та же формула, что на странице калькулятора).
+   ТМ2.5 / ТМ3 — обязательная пробивка, только против: рынок снят, если кф бука ниже честного (✕),
+     если команды/лиги нет в калькуляторе или у команды меньше 3 сезонов (⚠).
+   ТБ2.5 / ТБ3 — отдельный сигнал, в решение не вмешивается: если кф бука выше честного,
+     в блоке «Тотал + маржа» строка «🧮 Калькулятор: ТБ…» (и при «НЕТ» тоже). При ⚠ сигнала нет.
+   П1/Х/П2 и ОЗ калькулятор не касается. */
+let CALC = null;
+const CALCP = Promise.all([1, 2, 3].map(i => fetch('/calc/data' + i + '.json', {cache:'no-cache'}).then(r => r.json())))
+  .then(ps => { CALC = {}; ps.forEach(p => Object.assign(CALC, p)); }).catch(() => { CALC = false; });
+const CALCK = new Set(['tb','tb3','tm','tm3']);
+/* вето калькулятора на «меньше»: true — пропускает, false — снимает (ТБ не трогает) */
+function calcOK(m, mk){
+  if (mk === 'tb' || mk === 'tb3') return true;
+  const c = calcFor(m); if (c.err || c.few) return false;
+  return !(m[mk] < c.f[mk]);
+}
+/* отдельный сигнал калькулятора на «больше» — строка в блоке «Тотал + маржа» */
+function calcSignal(m){
+  const c = calcFor(m); if (c.err || c.few) return '';
+  const ls = [['tb','ТБ2.5'],['tb3','ТБ3']].filter(([k]) => m[k] && m[k] > c.f[k])
+    .map(([k, lab]) => `${S(lab)} ${m[k].toFixed(2)} (${S('наш')} ${c.f[k].toFixed(2)})`);
+  return ls.length ? `<div class="dres dsig">🧮 ${S('Калькулятор:')} ${ls.join(' · ')}</div>` : '';
+}
+const CLG = {'Англия. Премьер-лига':'Англия Премьер-лига','Англия. Чемпионшип':'Англия Чемпион-лига','Англия. Лига 1':'Англия Лига 1',
+ 'Испания':'Испания Примера дивизион','Испания. Сегунда':'Испания Сегунда дивизион','Италия':'Италия Серия A','Италия. Серия Б':'Италия Серия B',
+ 'Германия':'Германия Бундеслига 1','Германия. 2. Бундеслига':'Германия 2-я бундеслига','Франция. Лига 1':'Франция Лига 1','Франция. Лига 2':'Франция Лига 2',
+ 'Бразилия. Серия А':'Бразилия Серия A','Бразилия Серия B':'Бразилия Серия B','Нидерланды':'Нидерланды Эредивизи','Нидерланды. Эрсте Дивизие':'Нидерланды Эрсте дивизие',
+ 'Турция':'Турция Суперлига','Турция. TFF 1. Лиг':'Турция 1-я лига','Бельгия':'Бельгия 1-й дивизион A','Румыния':'Румыния Лига 1','Португалия':'Португалия Примейра-лига',
+ 'Польша':'Польша Экстракласа','Чехия':'Чехия 1-я лига','Норвегия':'Норвегия Элитсериен','Швеция':'Швеция Аллсвенскан','Болгария':'Болгария 1-я лига','Греция':'Греция Суперлига',
+ 'Южная Корея К Лига 1':'Республика Корея К лига 1','Южная Корея К Лига 2':'Республика Корея К лига 2','Шотландия':'Шотландия Премьер-лига','Израиль':'Израиль Премьер-лига',
+ 'Дания':'Дания Суперлига','Дания 2 лига':'Дания 1-й дивизион','Австрия':'Австрия Бундеслига','Венгрия':'Венгрия NB I','Хорватия':'Хорватия HNL','Австралия. А-Лига':'Австралия A-лига',
+ 'Швейцария':'Швейцария Суперлига','Швейцария. Суперлига':'Швейцария Суперлига','Сербия':'Сербия Суперлига','Словакия':'Словакия Фортуна лига','Словения':'Словения 1-я лига',
+ 'Армения':'Армения Премьер-лига','Египет':'Египет Премьер-лига','Китай':'Китай Суперлига'};
+const cn = t => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/э/g, 'е').replace(/[^а-яa-z0-9]/g, '');
+const CTA = {'Спортинг':'Спортинг Лиссабон', 'Данди':'ФК Данди', 'Эстрела':'Эштрела Амадора', 'Мольде':'Молде'};   // где по названию не угадать
+const big = t => { const o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+const dice = (a, b) => { const A = big(a), B = big(b); if (!A.size || !B.size) return 0; let k = 0; A.forEach(x => { if (B.has(x)) k++; }); return 2 * k / (A.size + B.size); };
+function cTeam(name, T){
+  const ru = typeof toRu === 'function' ? toRu(name) : name; if (CTA[ru] && T[CTA[ru]]) return CTA[ru];
+  const n = cn(ru), ks = Object.keys(T).map(t => [t, cn(t)]);
+  const ex = ks.find(([, k]) => k === n); if (ex) return ex[0];
+  const sub = ks.filter(([, k]) => n.length >= 4 && k.length >= 4 && (k.includes(n) || n.includes(k)));
+  if (sub.length === 1) return sub[0][0];
+  if (sub.length > 1) return null;   // несколько похожих (Спортинг, Брюгге…) — не гадаем
+  let best = null, bs = 0; for (const [t, k] of ks){ const d = dice(n, k); if (d > bs){ bs = d; best = t; } }
+  return bs >= 0.8 ? best : null;
+}
+const poi = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
+const cdf = (l, k) => { let s = 0; for (let i = 0; i <= k; i++) s += poi(l, i); return s; };
+function calcFor(m){
+  if (!CALC) return CALC === false ? {err:'Калькулятор не загрузился'} : {err:'Калькулятор загружается…'};
+  const lgRu = typeof toRu === 'function' ? toRu(LG0(m)) : LG0(m), lg = CLG[lgRu];
+  if (!lg || !CALC[lg]) return {err:'Этой лиги нет в калькуляторе'};
+  const {L, T} = CALC[lg], hn = cTeam(m.h, T), an = cTeam(m.a, T);
+  if (!hn || !an || hn === an) return {err:'Команды нет в калькуляторе (новичок лиги)'};
+  const H = T[hn], A = T[an], lh = H.gh * A.ca / L.g_h, la = A.ga * H.ch / L.g_a, lt = lh + la;
+  const p3 = poi(lt, 3), u25 = cdf(lt, 2);
+  return {hn, an, few: H.s < 3 || A.s < 3, lh, la, lt, f:{tb:1 / (1 - u25), tm:1 / u25, tb3:(1 - p3) / (1 - cdf(lt, 3)), tm3:(1 - p3) / u25}};
+}
+function calcBox(m){
+  const c = calcFor(m);
+  const head = `<b>${S('Калькулятор голов')}</b> <span class="dcat">${S('ТМ — обязательная, ТБ — отдельный сигнал')}</span>`;
+  if (c.err) return `<div class="dtot dcalc">${head}<div class="dstep">${S(c.err)} — ${S('ТМ в решение не идёт')}</div></div>`;
+  const rows = [['tb','ТБ2.5',1],['tb3','ТБ3',1],['tm','ТМ2.5',0],['tm3','ТМ3',0]].filter(([k]) => m[k]).map(([k, lab, over]) => {
+    const bk = m[k], fr = c.f[k], edge = (bk / fr - 1) * 100, plus = bk > fr;
+    const mark = over ? (plus ? '<b class="p">✓</b>' : '<b class="n">✕</b>') : (plus ? '—' : '<b class="n">✕</b>');
+    return `<tr><td>${S(lab)}</td><td>${bk.toFixed(2)}</td><td>${fr.toFixed(2)}</td><td class="${pc(edge)}">${pct(edge)}</td><td>${mark}</td></tr>`; }).join('');
+  return `<div class="dtot dcalc">${head}${calcSignal(m)}<div class="dstep">${S('ожидаемый счёт')} ${c.lh.toFixed(2)} : ${c.la.toFixed(2)} · ${S('тотал')} ${c.lt.toFixed(2)}</div>
+<table><tr><th>${S('Рынок')}</th><th>${S('бук')}</th><th>${S('наш')}</th><th>${S('разн.')}</th><th></th></tr>${rows}</table>
+${c.few ? `<div class="dstep">${S('⚠ У одной из команд меньше 3 сезонов в лиге — ТМ в решение не идёт, сигнала на ТБ нет.')}</div>` : ''}<div class="dstep">${S('ТБ: ✓ — бук выше нашего кф, это отдельный сигнал калькулятора (строка 🧮 выше); в решение не вмешивается. ТМ: ✕ — бук ниже нашего, рынок снят; «—» — не мешает.')}</div></div>`;
 }
 
 /* ---------- стили ---------- */
@@ -299,12 +399,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dres{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 .dres b.p,.dpb td.p,.dtot b.p{color:var(--hit);font-weight:600}.dres b.n,.dpb td.n,.dtot b.n{color:var(--miss);font-weight:600}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
-.dpb{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}.dpb.dhint{opacity:.55}
+.dpb{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}.dpb.dhint>*:not(.dcalc){opacity:.55}
 .dpb h4{margin:0 0 2px;font-size:14px}.dcat{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
 .dstep{font-size:12px;color:var(--muted);margin-bottom:6px}
 .dpb table{width:100%;border-collapse:collapse}.dpb th,.dpb td{position:static;background:none;color:var(--ink);font:500 12.5px var(--f-num);padding:3px 5px;border-bottom:1px solid var(--line);text-align:right}
 .dpb th{font:600 12px var(--f-ui);color:var(--muted)}.dpb th:first-child,.dpb td:first-child{text-align:left;font-family:var(--f-ui)}
 .dtot{margin-top:8px;font-size:13px}
+.dsc{color:var(--muted);font-weight:600}.dsum{margin-right:10px;font-size:14px;line-height:1.6}.dsum b.p,.dw{color:var(--good,#1a7f37)}.dsum b.n,.dl{color:var(--bad,#c62828)}
+.dcalc{border-top:1px solid var(--line);padding-top:8px}.dcalc table{margin:4px 0}.dsig{display:inline-block;margin:6px 0 2px}
 @media (min-width:760px){.dsh{align-items:center}.dbox{border-radius:14px}}
 </style>`);
 
@@ -315,6 +417,7 @@ function show(r){
   OPEN = r;
   el('dsht').innerHTML = `${esc(r.h)} — ${esc(r.a)}<small>${esc(r.ch)} · ${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}</small>`;
   el('dsb').innerHTML = panel(r);
+  if (CALC === null) CALCP.then(() => { if (OPEN === r && !el('dsh').hidden) el('dsb').innerHTML = panel(r); });   // калькулятор догрузился — пересчитать
   el('dsh').hidden = false; document.body.style.overflow = 'hidden'; el('dsx').focus();
 }
 function hide(){
@@ -327,16 +430,48 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('dsh')
 
 /* ---------- колонки и вкладка ---------- */
 VIEWS.push(['ilg', '🧩 Нелогичный кф', r => !!ILL(r)]);
+{ const i = VIEWS.findIndex(v => v[0] === 'lr'), j = VIEWS.findIndex(v => v[0] === 'rxf');   // «📚 Правила лиг» — сразу после «Расхождение футбол» (01.12.26)
+  if (i > j + 1 && j >= 0) VIEWS.splice(j + 1, 0, VIEWS.splice(i, 1)[0]); }
+
+/* ---------- вкладка «✅ Решения» (01.12.26): все матчи с «ДА» за вчера, сегодня и завтра ---------- */
+const VC = new Map();   // кэш решений: _i → решение или null
+function VERD(r){
+  if (!((r.sp === 'f' && r.el) || r.sp === 'b')) return null;
+  const d = dayDiff(r.dt); if (d < -1 || d > 1) return null;
+  if (CALC === null && r.sp !== 'b') return null;   // футбол ждёт калькулятор (вето на ТМ)
+  if (VC.has(r._i)) return VC.get(r._i);
+  const s = sp(r), v = verdict(s, r, probe(s, r)); VC.set(r._i, v); return v;
+}
+/* сигнал калькулятора на «больше» (футбол): ТБ2.5, а если по нему нет — ТБ3 */
+function SIG(r){
+  if (r.sp !== 'f' || !r.el || CALC === null) return null;
+  const d = dayDiff(r.dt); if (d < -1 || d > 1) return null;
+  const c = calcFor(r); if (c.err || c.few) return null;
+  for (const [mk, lab] of [['tb','ТБ2.5'],['tb3','ТБ3']]) if (r[mk] && r[mk] > c.f[mk]) return {mk, lab, k:r[mk], f:c.f[mk]};
+  return null;
+}
+const RES1 = (s, mk, k, r) => { const x = won(s, mk, r);
+  return x == null ? {w:null, t:'↺ 0', p:0} : x ? {w:true, t:'✓ +' + (k - 1).toFixed(2), p:k - 1} : {w:false, t:'✕ −1', p:-1}; };
+function VRES(r){ const v = VERD(r); return v && goals(r) ? RES1(sp(r), v.mk, v.k, r) : null; }
+function SRES(r){ const g = SIG(r); return g && goals(r) ? RES1('f', g.mk, g.k, r) : null; }
+VIEWS.push(['dcs', '✅ Решения', r => { if (!VERD(r) && !SIG(r)) return false; if (view !== 'dcs') return true;
+  const d = dayDiff(r.dt); return DQ === 't' ? d === 0 : true; }]);
+CALCP.then(() => { VC.clear(); buildTabs(); if (view === 'dcs') render(); });
 const KEEP = ['dn', 'ch', 'dt', 'sc', 'pair', 'kc', 'kr', 'kp', 'p1', 'x', 'p2'];
 for (const c of COLS){
-  if (c.only){ if (c.k === 'scl') c.only = c.only.concat('ilg'); continue; }
+  if (c.only){ if (c.k === 'scl') c.only = c.only.concat('ilg', 'dcs'); continue; }
   if (!KEEP.includes(c.k)) c.hide = (c.hide || []).concat('ilg');
+  if (!['dn', 'ch', 'dt', 'sc', 'pair', 'kc'].includes(c.k)) c.hide = (c.hide || []).concat('dcs');
 }
 const iScl = COLS.findIndex(c => c.k === 'scl');
 COLS.splice(iScl + 1, 0, {k:'ilk', only:['ilg'], l:'Нелогичный кф', t:'txt ilc', sep:true, get: r => ILL(r) || ''});
-COLS.splice(COLS.findIndex(c => c.k === 'ch'), 0, {k:'spi', only:['ilg'], l:'Вид', t:'txt', nofilter:true, get: r => r.sp === 'b' ? '🏀' : '⚽'});
+COLS.splice(COLS.findIndex(c => c.k === 'ch'), 0, {k:'spi', only:['ilg', 'dcs'], l:'Вид', t:'txt', nofilter:true, get: r => r.sp === 'b' ? '🏀' : '⚽'});
 COLS.push({k:'ires', only:['ilg'], l:'Итог', t:'txt ires', sep:true, nofilter:true, get: r => { const x = ILLRES(r); return x ? x.t : (goals(r) ? '' : '…'); }});
-COLS.push({k:'dec', only:['fea', 'bsk'], l:'Решение', t:'txt dec', sep:true, nofilter:true, get: () => ''});
+COLS.push({k:'dsv', only:['dcs'], l:'Прогноз', t:'txt dsv', sep:true, nofilter:true, get: r => { const v = VERD(r), g = SIG(r);
+  return [v ? v.lab + ' ' + v.k.toFixed(2) : '', g ? '🧮 ' + g.lab + ' ' + g.k.toFixed(2) : ''].filter(Boolean).join(' | '); }});
+COLS.push({k:'dsr', only:['dcs'], l:'Итог', t:'txt dsr', nofilter:true, get: r => { if (!goals(r)) return '…';
+  return [VERD(r) ? VRES(r) : null, SIG(r) ? SRES(r) : null].filter(Boolean).map(x => x.t).join(' | '); }});
+COLS.push({k:'dec', only:['fea', 'bsk', 'dcs'], l:'Решение', t:'txt dec', sep:true, nofilter:true, get: () => ''});
 
 /* после каждой отрисовки: кнопки «Решение», метки 🧩, цвет итога */
 const _render = render;
@@ -348,7 +483,17 @@ render = function(){
     const d = tr.querySelector('td.dec'); if (d) d.innerHTML = `<button type="button" class="dbtn" data-i="${r._i}">Решение</button>`;
     const c = tr.querySelector('td.ilc'); if (c){ const s = ILL(r); c.innerHTML = s ? `<span class="ilg">🧩 ${s}</span>` : ''; }
     const x = tr.querySelector('td.ires'); if (x){ const o = ILLRES(r); if (o) x.classList.add(o.w ? 'won' : 'lost'); }
+    const dr = tr.querySelector('td.dsr'); if (dr) dr.innerHTML = dr.textContent.split(' | ').map(t => `<div class="${t.startsWith('✓') ? 'dw' : t.startsWith('✕') ? 'dl' : ''}">${t}</div>`).join('');
+    const dv = tr.querySelector('td.dsv'); if (dv) dv.innerHTML = dv.textContent.split(' | ').map(t => t.startsWith('🧮') ? `<div class="dsc">${t}</div>` : `<div><b>${t}</b></div>`).join('');
   });
+  if (view === 'dcs'){   // итог по выбранному дню — над таблицей, отдельно решения и калькулятор
+    const fn = VIEWS.find(v => v[0] === 'dcs')[2];
+    const rows = DATA.filter(fn).filter(r => { if (DQ === 'all') return true; const d = dayDiff(r.dt); return DQ === 't' ? d === 0 : DQ === 'm' ? d === 1 : d === -1; });
+    const part = (lab, F, R) => { const rr = rows.filter(F), pl = rr.map(R).filter(Boolean), w = pl.filter(x => x.w).length, sum = pl.reduce((a, x) => a + x.p, 0);
+      return `${lab}: ${rr.length} · ${S('сыграно')} ${pl.length} · ${S('зашло')} ${w} · ${S('итог')} <b class="${sum > 0 ? 'p' : sum < 0 ? 'n' : ''}">${sum > 0 ? '+' : ''}${sum.toFixed(2)}</b>`; };
+    const sm = el('sum'); let b = el('dsum'); if (!b){ b = document.createElement('span'); b.id = 'dsum'; b.className = 'dsum'; sm.prepend(b); }
+    b.innerHTML = CALC === null ? S('Решения считаются…') : `${S(DQ === 'all' ? 'Вчера, сегодня, завтра' : 'Итог дня')}<br>✅ ${part(S('Решения'), VERD, VRES)}<br>🧮 ${part(S('Калькулятор ТБ'), SIG, SRES)}`;
+  } else { const b = el('dsum'); if (b) b.remove(); }
   applyLangDom();
 };
 el('tbl').tBodies[0].addEventListener('click', e => {
@@ -367,10 +512,12 @@ el('tbl').tBodies[0].addEventListener('click', e => {
   <dt>Пробивки 1 и 2</dt><dd>Обязательные: «Коридор + категория + маржа» и «Матмодель + маржа». Решение принимают только они.</dd>
   <dt>Тоже в плюсе</dt><dd>Если в обеих обязательных пробивках в плюсе несколько рынков, в «ДА» идёт тот, у которого лучше худший из двух ROI. Остальные показаны строкой «Тоже в плюсе».</dd>
   <dt>Проверка по паре</dt><dd>В «Матмодели + маржа» отдельно проверяются матчи с той же парой категорий: хозяева – гости, Г — гранд, С — середняк, А — аутсайдер (например, С–А). Если таких матчей не меньше 3 и рынок там в минусе, он отсеивается (помечен ✕). Плюс — зелёным, минус — красным.</dd>
+  <dt>Калькулятор голов</dt><dd>Только футбол. На ТМ2.5 и ТМ3 — обязательная пробивка, только против: если кф бука ниже честного кф калькулятора, рынок снят; если команды нет в калькуляторе или у неё меньше 3 сезонов в лиге — ТМ тоже в решение не идёт. На ТБ2.5 и ТБ3 — отдельный сигнал: если кф бука выше честного, в блоке «Тотал + маржа» строка «🧮 Калькулятор»; в решение пробивок не вмешивается. На П1, Х, П2 и ОЗ не влияет.</dd>
   <dt>Пробивки 3–5</dt><dd>Дополнительные: «Коридор + чемпионат», «Категория + весы» и «Тотал + маржа» (только тоталы). Это уточнение на ваше усмотрение, в решение не входят.</dd>
   <dt>Шаг и матчи</dt><dd>Серая строка под названием — на каком шаге остановился поиск и сколько матчей нашлось. Если похожих матчей меньше 5, условия по шагам расширяются; бледная карточка — матчей всё равно мало.</dd>
   <dt>Таблица</dt><dd>Рынок, кф сегодня, «Зашло» — сколько выиграло из скольких, ROI — сколько дал бы этот кф на найденных матчах. Зелёный — плюс, красный — минус.</dd>
   <dt>Тотал</dt><dd>В футболе — сколько голов в среднем в найденных матчах; в баскетболе — ожидаемый тотал (рядом линия бука) и средние очки по четвертям.</dd>
+  <dt>Вкладка «✅ Решения»</dt><dd>Все матчи футбола и баскетбола за вчера, сегодня и завтра, где «Решение» даёт «ДА», и футбольные матчи с сигналом калькулятора на ТБ (🧮). Прогноз с кф, итог (✓ и прибыль по кф или ✕ −1) и кнопка «Решение» с пробивками. Над таблицей — итог по выбранному дню отдельно для решений и для калькулятора.</dd>
   <dt>Сыгранные</dt><dd>Для сыгранного матча считаются только матчи, сыгранные раньше него, и показан итог. База пока небольшая — смотрите на число матчей рядом с каждым результатом. Это статистика, а не гарантия.</dd>
 </dl>
 <h3>🧩 Нелогичный кф</h3>
