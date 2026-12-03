@@ -45,7 +45,10 @@ function readState(){
   const L=num($('L').value),Qr=num($('Q').value),a1=num($('A1').value),b1=num($('B1').value),a2=num($('A2').value),b2=num($('B2').value),B=num($('B').value);
   if(L==null||a1==null||b1==null)return null;
   if(mode==='half'&&(a2==null||b2==null))return null;
-  const part=Qr==null?partOf(L,mode):Qr,now=a1+b1+(mode==='half'?a2+b2:0),dev=now-part,adj=adjOf(mode,dev);
+  // линия четверти/половины должна быть похожа на ¼ или ½ тотала, иначе (например, осталась линия 1-й четверти в режиме перерыва) берём долю тотала
+  const exp=partOf(L,mode),badQ=Qr!=null&&(Qr<exp*0.8||Qr>exp*1.2);
+  $('Qw').hidden=!badQ;$('Qw').textContent=badQ?'Линия '+Qr+' не похожа на '+(mode==='half'?'половину':'четверть')+' тотала '+L+' — беру '+(+exp.toFixed(2))+'.':'';
+  const part=(Qr==null||badQ)?exp:Qr,now=a1+b1+(mode==='half'?a2+b2:0),dev=now-part,adj=adjOf(mode,dev);
   const lg=$('lg').value;
   return {mode,L,part,Qr,now,dev,adj,fair:now+(L-part)+adj,B,gap:B==null?null:B-(now+(L-part)+adj),lg,nba:lg?isNBA(lg):L>=195,k:num($('K').value)||1.85};
 }
@@ -85,7 +88,7 @@ function renderAn(st,side){
       return '<tr><td>'+esc(g.dt.slice(0,5))+'</td><td>'+esc(g.lg)+'</td><td>'+esc(g.h)+' – '+esc(g.a)+'</td><td class="r">'+g.L+'</td><td class="r">'+nowOf(g,mode)+'</td><td class="r">'+Math.round(x.rest)+'</td><td class="r">'+g.fin+'</td>'+res+'</tr>'}).join('')+'</table></div><p class="note">* остаток матча в пересчёте на сегодняшний тотал. Показаны 40 самых похожих.</p>';
   $('an').innerHTML=h;
 }
-function setMode(m){mode=m;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+function setMode(m){if(m!==mode)$('Q').value='';mode=m;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('q2').hidden=m!=='half';$('Ql').textContent=m==='half'?'Тотал 1-й половины до старта':'Тотал 1-й четверти до старта';
   $('Q').placeholder=m==='half'?'пусто = ½ тотала':'пусто = ¼ тотала';$('Bl').textContent=m==='half'?'Лайв-тотал букмекера на перерыве':'Лайв-тотал букмекера после 1-й четверти';
   stats();calc()}
