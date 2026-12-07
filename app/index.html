@@ -33,8 +33,13 @@ header{background:var(--dark);color:#fff;padding:calc(14px + env(safe-area-inset
 .seg{display:flex;gap:8px;margin-top:12px}
 .seg button{flex:1;height:36px;border-radius:10px;border:1px solid var(--dark2);background:transparent;color:var(--dark-ink);font-size:13px;font-weight:500}
 .seg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--dark);font-weight:600}
-.chips{display:flex;gap:8px;margin-top:10px}
-.chips button{height:30px;padding:0 14px;border-radius:15px;border:1px solid var(--dark2);background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+@media(max-width:420px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips::-webkit-scrollbar{display:none}
+.chips .pc{color:var(--lime);border-color:#3d5a2a}
+.chips .pc[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.chips .pc b{margin-left:4px}
+.chips button,.chips a{display:flex;align-items:center;justify-content:center;white-space:nowrap;height:30px;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:15px;border:1px solid var(--dark2);background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500}
 .chips button[aria-pressed="true"]{background:var(--dark-ink);border-color:var(--dark-ink);color:var(--dark);font-weight:600}
 main{padding:12px;display:flex;flex-direction:column;gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -63,6 +68,7 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 .row .nm div{display:flex;align-items:center;gap:6px;min-width:0}
 .row .nm span{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .nm b{margin-left:auto;font-size:13px}
+.row .nm .lgn{font-size:10px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lt{flex:none;width:16px;height:16px;border-radius:4px;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .lt.cg{background:var(--gold-s);color:var(--gold-d)} .lt.cs{background:var(--green-s);color:var(--green-d)} .lt.ca{background:var(--red-s);color:var(--red-d)} .lt.cn{background:var(--grey-s);color:var(--muted)}
 .row .mk{display:flex;flex-direction:column;gap:4px}
@@ -117,6 +123,9 @@ section.box h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 nav.tab{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:6}
 nav.tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
 nav.tab a[aria-current="page"]{color:var(--green);font-weight:600}
+/* ДОБАВЛЕНО 07.12.26: на компьютере — колонка как экран телефона, меню снизу той же ширины */
+nav.tab{max-width:560px;margin:0 auto}
+@media(min-width:600px){html,body{background:#dfe5dc}.wrap{background:var(--bg);min-height:100vh;box-shadow:0 0 0 1px var(--line)}nav.tab{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -199,6 +208,7 @@ function route(){
   if (h === '#/pro-open-chk'){ try { localStorage.setItem('chk_pro', '1'); } catch(e){} PRO = true; location.replace('#/'); return; }
   if (h === '#/pro-close-chk'){ try { localStorage.removeItem('chk_pro'); } catch(e){} PRO = false; location.replace('#/'); return; }
   if (h === '#/pro'){ viewPro(); window.scrollTo(0, 0); return; }
+  if (h === '#/calc'){ document.querySelectorAll('nav.tab a').forEach(a => a.removeAttribute('aria-current')); viewCalc(); window.scrollTo(0, 0); return; }
   if (m && ALL[+m[1]]) viewMatch(ALL[+m[1]]);
   else if (t === 'guide') viewGuide();
   else if (t === 'stats') viewStats();
@@ -208,6 +218,7 @@ function route(){
 
 /* ДОБАВЛЕНО 07.12.26: Pro-доступ. Оплаты пока нет — открыть Pro может только владелец по секретной ссылке (#/pro-open-chk). Настоящая защита будет с подпиской Google Play. */
 let PRO = false;
+const LOCKI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="margin-right:4px;vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 try { PRO = localStorage.getItem('chk_pro') === '1'; } catch(e){}
 const LOCK = (title, text) => `<a class="lock" href="#/pro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7cc243" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h2>${title}</h2><p>${text}</p></div><span class="pill">Pro</span></a>`;
 
@@ -260,37 +271,27 @@ function viewList(){
   const dates = [0, 1].map(i => new Date(today0() + i * 86400000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}));
   let html = `<header><div class="hrow">${LOGO}<div><h1>Матчи дня</h1><p>ЧК — спортивная аналитика</p></div></div>
     <div class="seg"><button data-day="0" aria-pressed="${day === 0}">Сегодня · ${dates[0]}</button><button data-day="1" aria-pressed="${day === 1}">Завтра · ${dates[1]}</button></div>
-    <div class="chips"><button data-sp="f" aria-pressed="${sport === 'f'}">Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">Баскетбол</button></div></header><main>`;
-  if (nIll) html += PRO
-    ? `<button class="probar" data-ill aria-pressed="${onlyIll}"><span>Нелогичный рынок ${day ? "завтра" : "сегодня"}: <b>${nIll}</b></span><span class="go">${onlyIll ? 'Показать все' : 'Показать'}</span></button>`
-    : `<a class="probar" href="#/pro"><span>Нелогичный рынок ${day ? "завтра" : "сегодня"}: <b>${nIll}</b></span><span class="go">Pro</span></a>`;
-  if (!rows.length) html += `<div class="empty">На этот день матчей в базе пока нет.</div>`;
+    <div class="chips"><button data-sp="f" aria-pressed="${sport === 'f'}">Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">Баскетбол</button><button class="pc" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Нелогичный${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc" style="border-radius:15px;border:1px solid #3d5a2a;font-size:12px;font-weight:500">${PRO ? '' : LOCKI}Калькулятор</a></div></header><main>`;
+  if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день нелогичных матчей нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
   else html += `<div class="legend"><span><i class="lt cg">Г</i>гранд</span><span><i class="lt cs">С</i>середняк</span><span><i class="lt ca">А</i>аутсайдер</span><span style="color:var(--green)">весы: ↑ к хозяевам · ↓ к гостям</span></div>`;
   const LT = c => `<i class="lt ${CATC(c)}">${({'гранд':'Г','середняк':'С','аутсайдер':'А'})[c] || '–'}</i>`;
   const one = r => {
     const p = probs(r, false), g = goals(r), s = shift(r), pr = p ? round100(p) : null;
     const sh = s == null ? `<div class="sh none">—</div>` : `<div class="sh${s === 0 ? ' none' : ''}">${miniScale(s)}${s === 0 ? '0%' : (s > 0 ? '↑' : '↓') + Math.abs(s) + '%'}</div>`;
     return `<a class="row${g ? ' done' : ''}" href="#/m/${r._i}">
-      <div class="tm">${hm(r.ts)}${g ? '<small>итог</small>' : ''}</div>
-      <div class="nm"><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${PRO && ILL(r) && ILL(r).fav === 0 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[0]}</b>` : ''}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${PRO && ILL(r) && ILL(r).fav === 1 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[1]}</b>` : ''}</div></div>
+      <div class="tm">${hm(r.ts)}${g ? '<small>итог</small>' : r.ts <= Date.now() / 1000 ? (Date.now() / 1000 - r.ts < (r.sp === 'f' ? 7200 : 9000) ? '<small>идёт</small>' : '<small>ждём итог</small>') : ''}</div>
+      <div class="nm"><small class="lgn">${esc(r._ch)}</small><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${PRO && ILL(r) && ILL(r).fav === 0 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[0]}</b>` : ''}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${PRO && ILL(r) && ILL(r).fav === 1 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[1]}</b>` : ''}</div></div>
       <div class="mk">${pr ? `<div class="b">${pr.map(x => `<span style="width:${x}%"></span>`).join('')}</div><small>${pr.map(x => `<span>${x}</span>`).join('')}</small>` : ''}</div>
       ${sh}</a>`;
   };
-  const group = list => { let out = '', lg = null, buf = [];
-    const flush = () => { if (buf.length) out += `<div class="grp"><div class="gh"><span>${esc(lg)}</span><span>${buf.length}</span></div>${buf.map(one).join('')}</div>`; buf = []; };
-    list.forEach(r => { if (r._ch !== lg){ flush(); lg = r._ch; } buf.push(r); }); flush(); return out; };
-  const sortLg = list => list.slice().sort((a, b) => String(a._ch).localeCompare(b._ch) || a.ts - b.ts);
-  const up = rows.filter(r => !goals(r)), done = rows.filter(r => goals(r));
-  html += group(sortLg(up));
-  if (done.length){
-    html += `<button class="fold" data-fold>${showDone ? 'Скрыть завершённые' : 'Завершённые · ' + done.length}</button>`;
-    if (showDone) html += group(sortLg(done));
-  }
+  // ИЗМЕНЕНО 07.12.26: матчи по времени — один общий список, лига мелко над командами
+  const group = list => list.length ? `<div class="grp">${list.map(one).join('')}</div>` : '';
+    // ИЗМЕНЕНО 07.12.26: как на сайте — один список, от позднего матча к раннему; завершённые на своём месте, бледнее и со счётом
+  html += group(rows.slice().sort((a, b) => b.ts - a.ts || String(a._ch).localeCompare(b._ch)));
   $('app').innerHTML = html + '</main>';
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
   $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
-  const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { onlyIll = !onlyIll; viewList(); };
-  const fb = $('app').querySelector('[data-fold]'); if (fb) fb.onclick = () => { showDone = !showDone; viewList(); };
+  const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { if (!PRO){ location.hash = '#/pro'; return; } onlyIll = !onlyIll; viewList(); };
 }
 
 /* ДОБАВЛЕНО 07.12.26: калькулятор голов — те же данные и формулы, что на странице calc/ сайта (5 завершённых сезонов, Пуассон) */
@@ -317,18 +318,42 @@ function calcBox(r){
   if (r.sp !== 'f') return '';
   const m = calcFind(r);
   if (!m) return `<section class="box"><h2>Калькулятор голов</h2><p class="note">${CALC ? 'Для этой пары команд нет данных: в расчёте только команды, у которых в лиге хотя бы 2 сезона.' : 'Загрузка…'}</p></section>`;
-  const {L, H, A} = m, f2 = x => x.toFixed(2), pc = x => Math.round(x * 100) + '%';
+  return calcHtml(m.L, m.H, m.A, r._h, r._a);
+}
+function calcHtml(L, H, A, hn, an){
+  const f2 = x => x.toFixed(2), pc = x => Math.round(x * 100) + '%';
   const lh = H.gh * A.ca / L.g_h, la = A.ga * H.ch / L.g_a, lt = lh + la;
   const lh1 = H.g1h * A.c1a / L.g1_h, la1 = A.g1a * H.c1h / L.g1_a, l1 = lh1 + la1;
   const tb = t => 1 - cdf(lt, Math.floor(t));
   return `<section class="box"><h2>Калькулятор голов · 5 сезонов</h2>
-    <div class="kv"><span>${esc(r._h)}</span><b>${f2(lh)}</b></div>
-    <div class="kv"><span>${esc(r._a)}</span><b>${f2(la)}</b></div>
+    <div class="kv"><span>${esc(hn)}</span><b>${f2(lh)}</b></div>
+    <div class="kv"><span>${esc(an)}</span><b>${f2(la)}</b></div>
     <div class="kv"><span>Всего голов в матче</span><b style="color:var(--green-d)">${f2(lt)}</b></div>
     <div class="kv"><span>1-й тайм</span><b>${f2(lh1)} : ${f2(la1)}</b></div>
     <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><p>Больше 1.5</p><b>${pc(tb(1.5))}</b></div><div><p>Больше 2.5</p><b>${pc(tb(2.5))}</b></div><div><p>Больше 3.5</p><b>${pc(tb(3.5))}</b></div></div>
     <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><p>Обе забьют</p><b>${pc((1 - pois(lh, 0)) * (1 - pois(la, 0)))}</b></div><div><p>Гол в 1-м тайме</p><b>${pc(1 - pois(l1, 0))}</b></div></div>
     <p class="note">Голы хозяев = забивают дома × соперник пропускает в гостях ÷ среднее лиги. Для гостей так же. Вероятности по Пуассону.</p></section>`;
+}
+
+/* ДОБАВЛЕНО 07.12.26: отдельный экран калькулятора (Pro) — выбор лиги, хозяев и гостей, как на странице calc сайта */
+let CSEL = {lg: '', h: '', a: ''};
+function viewCalc(){
+  const head = `<header><div class="hrow"><a class="back" href="#/" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><div><h1>Калькулятор голов</h1><p>Ожидаемые голы по 5 сезонам</p></div></div></header><main>`;
+  if (!PRO){ $('app').innerHTML = head + LOCK('Калькулятор голов', 'Ожидаемые голы, тоталы и 1-й тайм по 5 сезонам.') + '</main>'; return; }
+  if (!CALC){ $('app').innerHTML = head + '<div class="empty">Загрузка…</div></main>'; loadCalc().then(() => { if (location.hash === '#/calc') viewCalc(); }); return; }
+  const L = Object.keys(CALC).sort((a, b) => a.localeCompare(b, 'ru'));
+  if (!L.length){ $('app').innerHTML = head + '<div class="empty">Не удалось загрузить данные калькулятора.</div></main>'; return; }
+  if (!CALC[CSEL.lg]) CSEL = {lg: L[0], h: '', a: ''};
+  const T = Object.keys(CALC[CSEL.lg].T).sort((a, b) => a.localeCompare(b, 'ru'));
+  if (!T.includes(CSEL.h)) CSEL.h = T[0];
+  if (!T.includes(CSEL.a)) CSEL.a = T[1] || T[0];
+  const sel = (id, arr, v) => `<select id="${id}" style="width:100%;height:40px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:500 14px Inter,sans-serif;background:#fff;color:var(--ink)">${arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  const lbl = t => `<p class="note" style="margin:0 0 4px">${t}</p>`;
+  $('app').innerHTML = head + `<section class="box"><div>${lbl('Лига')}${sel('c_lg', L, CSEL.lg)}</div><div>${lbl('Хозяева')}${sel('c_h', T, CSEL.h)}</div><div>${lbl('Гости')}${sel('c_a', T, CSEL.a)}</div></section>`
+    + (CSEL.h === CSEL.a ? '<p class="note">Выбрана одна и та же команда.</p>' : calcHtml(CALC[CSEL.lg].L, CALC[CSEL.lg].T[CSEL.h], CALC[CSEL.lg].T[CSEL.a], CSEL.h, CSEL.a)) + '</main>';
+  $('c_lg').onchange = e => { CSEL = {lg: e.target.value, h: '', a: ''}; viewCalc(); };
+  $('c_h').onchange = e => { CSEL.h = e.target.value; viewCalc(); };
+  $('c_a').onchange = e => { CSEL.a = e.target.value; viewCalc(); };
 }
 
 function viewMatch(r){
