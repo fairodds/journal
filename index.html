@@ -158,6 +158,9 @@ td.stk{font:500 12.5px var(--f-num);text-align:center}
 .cat{display:inline-flex;justify-content:center;width:18px;height:18px;line-height:18px;border-radius:4px;font:700 11px var(--f-ui)}
 .cГ{background:var(--hit);color:#fff}.cС{background:var(--accent);color:#1d1600}.cА{background:#d63c2f;color:#fff}.c\?{background:transparent;color:var(--muted)}
 th .hl{display:block;font-weight:400;font-size:10px;opacity:.8}
+/* ДОБАВЛЕНО 07.12.26: кнопки «к гостям» / «к хозяевам» в шапке «Весы» */
+th .vq{display:inline-block;margin:2px 2px 0;padding:1px 6px;border:1px solid currentColor;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}
+th .vq.on{background:#7cc243;color:#0d1310;border-color:#7cc243}
 td.hit{background:var(--hit)!important;color:var(--hit-ink)}
 /* ДОБАВЛЕНО 31.10.26: подсветка изменения кф в баскетболе (текущий против открытия) */
 #tbl tbody td.kdn1{background:#d6def7;color:#13265e}#tbl tbody td.kdn2{background:#8fa3e8;color:#0c1a47}#tbl tbody td.kdn3{background:#2f3fbf;color:#fff;font-weight:700}
@@ -524,7 +527,7 @@ const COLS = [
   {k:'xo', only:['fall','tvf','rxf','fea'], l:'Х откр', t:'num', f:f2, hit:'x'},
   {k:'p2o', only:FH, l:'П2 откр', t:'num', f:f2, hit:'p2'},
   // ДОБАВЛЕНО 13.11.26: весы бука между открытием и текущим кф (только баскетбол)
-  {k:'scl', only:FH, sep:true, l:'Весы', lh:'<small class="hl">7 · х7 · г7 · 7+</small>', t:'txt', get: r => { const s = SHIFT(r); return s == null ? '' : s === 0 ? '0' : (s > 0 ? 'х' : 'г') + Math.abs(s); }},
+  {k:'scl', only:FH, sep:true, l:'Весы', lh:'<small class="hl"><span class="vq" data-q="г">к гостям</span><span class="vq" data-q="х">к хозяевам</span></small>', t:'txt', get: r => { const s = SHIFT(r); return s == null ? '' : s === 0 ? '0' : (s > 0 ? 'х' : 'г') + Math.abs(s); }},
   {k:'p1', l:'П1', t:'num', f:f2, hit:'p1', sep:true},
   {k:'x', l:'Х', t:'num', f:f2, hit:'x', hide:['bsk']},
   {k:'p2', l:'П2', t:'num', f:f2, hit:'p2'},
@@ -648,7 +651,9 @@ function syncM(){ el('tgm').textContent = SHOWM ? 'Скрыть наш кф ▴'
 el('tgm').onclick = () => { SHOWM = !SHOWM; try { localStorage.setItem('chk_showm', SHOWM ? '1' : '0'); } catch(e){} if (!SHOWM) MODK.forEach(k => delete filters[k]); syncM(); buildHead(); render(); };
 function match(c, r, q){
   // ДОБАВЛЕНО 13.11.26: фильтр «Весы»: 7 = сдвиг 7% в любую сторону, х7 = к хозяевам, г7 = к гостям, 7+ = 7% и больше, 0 = ровно
-  if (c.k === 'scl'){ const s = SHIFT(r); if (s == null) return false; const m = q.replace(/^=/, '').replace(/[%\s]/g, '').replace(/^x/, 'х').match(/^([хг])?(\d+)(\+)?$/); if (!m) return false;
+  // ДОБАВЛЕНО 07.12.26: г = все к гостям, х = все к хозяевам (любой %)
+  if (c.k === 'scl'){ const s = SHIFT(r); if (s == null) return false; const m = q.replace(/^=/, '').replace(/[%\s]/g, '').replace(/^x/, 'х').match(/^([хг])?(\d+)?(\+)?$/); if (!m || (!m[1] && !m[2])) return false;
+    if (!m[2]) return s !== 0 && (m[1] === 'х') === (s > 0);
     const n = +m[2], a = Math.abs(s); if (m[1] && n > 0 && (m[1] === 'х') !== (s > 0)) return false; return m[3] ? a >= n : a === n; }
   if (c.k === 'pair' && q[0] === '=' && q.includes('/')){ const p = q.slice(1).split('/'), t = [String(r.h).toLowerCase(), String(r.a).toLowerCase()]; return t.includes(p[0]) && t.includes(p[1]); }
   if (c.k === 'sc') return q[0] === '(' ? shown(c, r).toLowerCase().includes(q) : shown(c, r).toLowerCase().startsWith(q);
@@ -699,10 +704,20 @@ function buildHead(){
     if (v && old && old[0] === '=' && old.slice(1) === v) {} // то же значение — точное совпадение остаётся
     else if (v) filters[i.dataset.k] = v; else delete filters[i.dataset.k];
     document.querySelectorAll(`#tbl [data-k="${i.dataset.k}"]:is(input,select)`).forEach(o => { if (o !== i) o.value = i.value; o.classList.toggle('on', !!v); });
+    el('tbl').querySelectorAll('.vq').forEach(x => x.classList.toggle('on', filters.scl === x.dataset.q));
+    page = 0; render();
+  }));
+  // ДОБАВЛЕНО 07.12.26: кнопки «к гостям» / «к хозяевам» — повторное нажатие снимает фильтр
+  el('tbl').querySelectorAll('.vq').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (filters.scl === b.dataset.q) delete filters.scl; else filters.scl = b.dataset.q;
+    document.querySelectorAll('#tbl [data-k="scl"]:is(input,select)').forEach(o => { o.value = filters.scl || ''; o.classList.toggle('on', !!filters.scl); });
+    el('tbl').querySelectorAll('.vq').forEach(x => x.classList.toggle('on', filters.scl === x.dataset.q));
     page = 0; render();
   }));
   for (const c of COLS) if ((c.hide && c.hide.includes(view)) || (c.only && !c.only.includes(view))) delete filters[c.k];
   for (const k in filters) document.querySelectorAll(`#tbl [data-k="${k}"]:is(input,select)`).forEach(i => { i.value = DV(filters[k]); i.classList.add('on'); });
+  el('tbl').querySelectorAll('.vq').forEach(x => x.classList.toggle('on', filters.scl === x.dataset.q));
   const hh = th.rows[0].offsetHeight; th.querySelectorAll('tr.f th').forEach(t => t.style.top = hh + 'px');
   const tf = el('tbl').tFoot, fh = tf.rows[1].offsetHeight; tf.querySelectorAll('tr.h th').forEach(t => t.style.bottom = fh + 'px');
 }
@@ -780,7 +795,9 @@ function render(){
       else if (c.k === 'pair'){ if (r.cc) cl.push('chcard'); const sh_ = SHIFT(r); v = `<div class="ln${sh_ > 0 ? ' pull' : ''}">${r.bo === 'П1' ? '<strong>' + esc(r.h) + '</strong>' : esc(r.h)}</div><div class="ln${sh_ < 0 ? ' pull' : ''}">${r.bo === 'П2' ? '<strong>' + esc(r.a) + '</strong>' : esc(r.a)}</div>`; cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="pair" data-fv="=${esc(r.h)}/${esc(r.a)}" title="Все встречи этих команд">${v}</td>`; }
       else if (c.k === 'kc'){ const L1 = LET(r.ch_), L2 = LET(r.ca); v = c.stack.map(f => `<div class="ln">${f(r)}</div>`).join(''); if (L1 !== '?' && L2 !== '?'){ cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="kc" data-fv="=${L1}/${L2}" title="Хозяева / гости">${v}</td>`; } }
       else if (c.stack){ const sv = STV[c.k] ? STV[c.k](r) : []; v = c.stack.map((f, i) => sv[i] != null && sv[i] !== '—' && sv[i] !== '?' ? `<div class="ln"><span class="tg" data-fk="${c.k}" data-fv="=${esc(sv[i])}">${f(r)}</span></div>` : `<div class="ln">${f(r)}</div>`).join(''); }
-      else if (c.k === 'scl'){ v = SCALE(r); cl.push('scl'); }
+      else if (c.k === 'scl'){ v = SCALE(r); cl.push('scl');
+        // ДОБАВЛЕНО 07.12.26: нажатие на весы в строке — фильтр ровно по этому сдвигу (г1, х4…), повторное — снять
+        const s_ = SHIFT(r); if (s_){ cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="scl" data-fv="${(s_ > 0 ? 'х' : 'г') + Math.abs(s_)}">${v}</td>`; } }
       else if (c.k === 'vo' && r.vo) v = `<span class="pill${r.vo.startsWith('3') ? ' tv3' : ''}">${esc(r.vo)}</span>`;
       else v = esc(shown(c, r));
       // ДОБАВЛЕНО 31.10.26: в баскетболе П1/П2 подсвечиваются, если кф ушёл от открытия
@@ -859,6 +876,7 @@ el('tbl').tBodies[0].addEventListener('click', e => {
     const k = kc.dataset.fk, fv = kc.dataset.fv, v = filters[k] === fv.toLowerCase() ? '' : fv;
     if (v) filters[k] = v.toLowerCase(); else delete filters[k];
     document.querySelectorAll(`#tbl [data-k="${k}"]:is(input,select)`).forEach(i => { i.value = DV(v); i.classList.toggle('on', !!v); });
+    el('tbl').querySelectorAll('.vq').forEach(x => x.classList.toggle('on', filters.scl === x.dataset.q));
     page = 0; render(); return;
   }
   const t = e.target.closest('td.tap');
