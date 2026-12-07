@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЧК — футбольная аналитика</title>
+<!-- ДОБАВЛЕНО 07.12.26: страница приложения для Google Play. Данные — из той же базы сайта (../base/data/base.json) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1310">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f5f1; --card:#ffffff; --ink:#1d2420; --muted:#5f6b63; --line:#dfe5dc; --line2:#eef1ec;
+  --dark:#0d1310; --dark2:#2e3832; --dark-ink:#e4ebe5; --dark-muted:#a9b8ad; --lime:#7cc243;
+  --green:#2f7d4a; --green-d:#1f5a33; --green-s:#e2efe5; --red:#a8432f; --red-s:#fbe4e0; --red-d:#8a2b1d;
+  --gold-s:#fbefc7; --gold-d:#6b4e00; --grey:#6b766e; --grey-s:#f0f2ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:560px;margin:0 auto}
+header{background:var(--dark);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;position:sticky;top:0;z-index:5}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow h1{margin:0;font-size:18px;font-weight:700}
+.hrow p{margin:0;font-size:12px;color:var(--dark-muted)}
+.back{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--dark-ink);margin-left:-8px}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;height:36px;border-radius:10px;border:1px solid var(--dark2);background:transparent;color:var(--dark-ink);font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--dark);font-weight:600}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips button{height:30px;padding:0 14px;border-radius:15px;border:1px solid var(--dark2);background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500}
+.chips button[aria-pressed="true"]{background:var(--dark-ink);border-color:var(--dark-ink);color:var(--dark);font-weight:600}
+main{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.teams .n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-size:14px;font-weight:700;text-align:right}
+.cat{font-size:10px;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.cg{background:var(--gold-s);color:var(--gold-d)} .cs{background:var(--green-s);color:var(--green-d)} .ca{background:var(--red-s);color:var(--red-d)} .cn{background:var(--grey-s);color:var(--muted)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar .b{flex:1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--grey-s)}
+.bar .b span:nth-child(1){background:var(--green)} .bar .b span:nth-child(2){background:#b9c2bb} .bar .b span:nth-child(3){background:#c96a4f}
+.bar small{font-size:11px;color:var(--muted);white-space:nowrap}
+.scl{font-size:11px;color:var(--green);display:flex;align-items:center;gap:6px}
+.scl.none{color:var(--muted)}
+.lg{font-size:12px;font-weight:600;color:var(--muted);margin:6px 2px 0;text-transform:none}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 12px}
+/* карточка матча */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:start;text-align:center;gap:6px;margin-top:12px}
+.vs .t{display:flex;flex-direction:column;align-items:center;gap:6px}
+.vs .t b{font-size:18px;font-weight:700;color:#fff;line-height:1.2}
+.vs .t small{font-size:11px;color:var(--dark-muted)}
+.vs .mid{font-size:13px;color:var(--dark-muted);padding-top:4px}
+.vs .mid.score{font-size:20px;font-weight:700;color:#fff}
+section.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+section.box h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.mkt{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:600;color:#fff}
+.mkt span{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
+.mkt span:nth-child(1){background:var(--green)} .mkt span:nth-child(2){background:var(--grey)} .mkt span:nth-child(3){background:var(--red)}
+.line{display:flex;align-items:center;gap:8px;font-size:13px}
+.line.g{color:var(--green)} .line.m{color:var(--muted)}
+.tiles{display:grid;gap:6px;text-align:center}
+.tiles div{background:var(--grey-s);border-radius:8px;padding:8px 4px}
+.tiles div.top{background:var(--green-s)}
+.tiles p{margin:0;font-size:11px;color:var(--muted)}
+.tiles b{display:block;font-size:20px;font-weight:700}
+.tiles div.top p,.tiles div.top b{color:var(--green-d)}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-top:1px solid var(--line2)}
+.kv:first-of-type{border-top:0}
+/* как читать */
+.gi{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
+.gi>span{width:36px;height:36px;border-radius:10px;background:var(--dark);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.gi h3{margin:0 0 3px;font-size:14px;font-weight:700}
+.gi p{margin:0;font-size:12.5px;line-height:1.45;color:#4a554d}
+nav.tab{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:6}
+nav.tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
+nav.tab a[aria-current="page"]{color:var(--green);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="empty">Загрузка…</div></div>
+<nav class="tab" aria-label="Разделы">
+  <a href="#/" data-t="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Матчи</a>
+  <a href="#/stats" data-t="stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Итоги</a>
+  <a href="#/guide" data-t="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Как читать</a>
+</nav>
+<script src="/names.js"></script>
+<script>
+/* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const NM = (s, k) => { try { if (typeof nameIn === 'function'){ const v = nameIn(s, 'ru', k); if (v) return v; } } catch(e){} return s; };
+const SCALES = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8h16M6 8l-3 6h6zM18 8l-3 6h6z"/></svg>';
+const CATC = c => ({'гранд':'cg','середняк':'cs','аутсайдер':'ca'})[c] || 'cn';
+const CATB = c => `<span class="cat ${CATC(c)}">${esc(c || 'без рейтинга')}</span>`;
+
+let ALL = [], MATCHES = [], DONE = [];
+let day = 0, sport = 'f';
+try { const s = sessionStorage.getItem('chk_ui'); if (s){ const o = JSON.parse(s); day = o.day || 0; sport = o.sport || 'f'; } } catch(e){}
+const saveUi = () => { try { sessionStorage.setItem('chk_ui', JSON.stringify({day, sport})); } catch(e){} };
+
+function goals(r){ const m = String(r.sc || '').match(/(\d+)\s*[-:]\s*(\d+)/); return m ? [+m[1], +m[2]] : null; }
+/* шансы рынка без маржи, в процентах: футбол [П1,Х,П2], баскетбол [П1,П2]; open=true — на открытии */
+function probs(r, open){
+  const v = r.sp === 'f' ? (open ? [r.p1o, r.xo, r.p2o] : [r.p1, r.x, r.p2]) : (open ? [r.p1o, r.p2o] : [r.p1, r.p2]);
+  if (v.some(x => x == null || !(+x > 1))) return null;
+  const s = v.reduce((a, x) => a + 1 / x, 0);
+  return v.map(x => (1 / x) / s * 100);
+}
+function round100(p){ // целые проценты с суммой 100
+  const f = p.map(Math.floor); let d = 100 - f.reduce((a, b) => a + b, 0);
+  p.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (d > 0){ f[i]++; d--; } });
+  return f;
+}
+/* сдвиг рынка от открытия (как «Весы» на сайте): >0 к хозяевам, <0 к гостям */
+function shift(r){
+  const o = probs(r, true), n = probs(r, false); if (!o || !n) return null;
+  if (r.sp === 'f') return Math.round(((n[0] - o[0]) - (n[2] - o[2])) / 2);
+  return Math.round(n[0] - o[0]);
+}
+function shiftText(s){
+  if (s == null) return ['Нет данных об открытии рынка', 'none'];
+  if (s === 0) return ['Рынок стоит на месте', 'none'];
+  return [`Рынок сдвинулся ${s > 0 ? 'к хозяевам' : 'к гостям'} на ${Math.abs(s)}%`, ''];
+}
+const localDay = ts => { const d = new Date(ts * 1000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const today0 = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const hm = ts => new Date(ts * 1000).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+const dmy = ts => new Date(ts * 1000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'});
+
+/* похожие матчи: завершённые матчи того же вида спорта, где рынок стоял почти так же (П1 и П2 в пределах ±10%) */
+function similar(r){
+  const out = DONE.filter(x => x.sp === r.sp && x !== r && x.p1 && x.p2 && Math.abs(x.p1 / r.p1 - 1) <= 0.10 && Math.abs(x.p2 / r.p2 - 1) <= 0.10);
+  const n = out.length; if (!n) return {n: 0};
+  let w1 = 0, d = 0, w2 = 0, over = 0;
+  out.forEach(x => { const g = goals(x); if (g[0] > g[1]) w1++; else if (g[0] < g[1]) w2++; else d++; if (g[0] + g[1] > 2) over++; });
+  return {n, w1: w1 / n * 100, d: d / n * 100, w2: w2 / n * 100, over: over / n * 100};
+}
+
+function boot(d){
+  ALL = d.filter(r => r.sp === 'f' ? !!r.el : r.sp === 'b');   // футбол — все матчи лиг с рейтингами; баскетбол — все строки
+  const seen = new Set();
+  ALL = ALL.filter(r => { const k = r.sp + r.ts + '|' + r.h; if (seen.has(k)) return false; seen.add(k); return true; });
+  ALL.forEach(r => { r._h = NM(r.h, 't'); r._a = NM(r.a, 't'); r._ch = NM(r.ch, 'l'); });
+  ALL.sort((a, b) => a.ts - b.ts || String(a._ch).localeCompare(b._ch));
+  ALL.forEach((r, i) => r._i = i);
+  DONE = ALL.filter(r => goals(r));
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+function route(){
+  const h = location.hash || '#/';
+  const m = h.match(/^#\/m\/(\d+)$/);
+  const t = m ? 'list' : h === '#/guide' ? 'guide' : h === '#/stats' ? 'stats' : 'list';
+  document.querySelectorAll('nav.tab a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (m && ALL[+m[1]]) viewMatch(ALL[+m[1]]);
+  else if (t === 'guide') viewGuide();
+  else if (t === 'stats') viewStats();
+  else viewList();
+  window.scrollTo(0, 0);
+}
+
+function viewList(){
+  const d0 = today0() + day * 86400000;
+  const rows = ALL.filter(r => r.sp === sport && localDay(r.ts) === d0);
+  const dates = [0, 1].map(i => new Date(today0() + i * 86400000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}));
+  let html = `<header><div class="hrow">${LOGO}<div><h1>Матчи дня</h1><p>ЧК — футбольная аналитика</p></div></div>
+    <div class="seg"><button data-day="0" aria-pressed="${day === 0}">Сегодня · ${dates[0]}</button><button data-day="1" aria-pressed="${day === 1}">Завтра · ${dates[1]}</button></div>
+    <div class="chips"><button data-sp="f" aria-pressed="${sport === 'f'}">Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">Баскетбол</button></div></header><main>`;
+  if (!rows.length) html += `<div class="empty">На этот день матчей в базе пока нет.</div>`;
+  let lg = null;
+  rows.forEach(r => {
+    if (r._ch !== lg){ lg = r._ch; html += `<p class="lg">${esc(lg)}</p>`; }
+    const p = probs(r, false), g = goals(r), [st, sc] = shiftText(shift(r));
+    const pr = p ? round100(p) : null;
+    html += `<a class="card" href="#/m/${r._i}">
+      <div class="meta"><span>${hm(r.ts)}</span><span>${g ? 'завершён' : ''}</span></div>
+      <div class="teams"><span class="n">${esc(r._h)}</span>${g ? `<span class="sc">${g[0]}</span>` : CATB(r.ch_)}<span class="n">${esc(r._a)}</span>${g ? `<span class="sc">${g[1]}</span>` : CATB(r.ca)}</div>
+      ${pr ? `<div class="bar"><div class="b">${pr.map(x => `<span style="width:${x}%"></span>`).join('')}</div><small>${pr.join(' · ')}%</small></div>` : ''}
+      <div class="scl ${sc}">${SCALES}${st}</div></a>`;
+  });
+  $('app').innerHTML = html + '</main>';
+  $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
+  $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
+}
+
+function viewMatch(r){
+  const p = probs(r, false), g = goals(r), s = shift(r), [st, sc] = shiftText(s);
+  const pr = p ? round100(p) : null, f = r.sp === 'f';
+  const labels = f ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
+  const team = (n, c, pl) => `<div class="t"><b>${esc(n)}</b>${CATB(c)}${pl ? `<small>${pl} место</small>` : ''}</div>`;
+  let html = `<header><div class="hrow"><a class="back" href="#/" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><p>${esc(r._ch)} · ${dmy(r.ts)} · ${hm(r.ts)}</p></div>
+    <div class="vs">${team(r._h, r.ch_, r.ph)}<span class="mid${g ? ' score' : ''}">${g ? g[0] + ':' + g[1] : 'vs'}</span>${team(r._a, r.ca, r.pa)}</div></header><main>`;
+  if (pr){
+    html += `<section class="box"><h2>Рынок в процентах</h2><div class="mkt">${pr.map((x, i) => `<span style="width:${x}%">${x >= 12 ? labels[i] + ' ' + x + '%' : x + '%'}</span>`).join('')}</div>
+      <div class="line ${sc ? 'm' : 'g'}">${SCALES.replace(/14/g, '18')}${st}</div></section>`;
+  }
+  const sm = similar(r);
+  if (sm.n >= 20){
+    const t = f ? [['П1', sm.w1], ['Х', sm.d], ['П2', sm.w2]] : [['П1', sm.w1], ['П2', sm.w2]];
+    const mx = Math.max(...t.map(x => x[1]));
+    html += `<section class="box"><h2>Как заканчивались похожие матчи · ${sm.n}</h2>
+      <div class="tiles" style="grid-template-columns:repeat(${t.length},minmax(0,1fr))">${t.map(([l, v]) => `<div class="${v === mx ? 'top' : ''}"><p>${l}</p><b>${Math.round(v)}%</b></div>`).join('')}</div>
+      ${f ? `<div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><p>Меньше 2.5 голов</p><b>${Math.round(100 - sm.over)}%</b></div><div><p>Больше 2.5 голов</p><b>${Math.round(sm.over)}%</b></div></div>` : ''}
+      <p class="note">Похожие — завершённые матчи из базы, где рынок на победу хозяев и гостей стоял почти так же (разница не больше 10%).</p></section>`;
+  } else {
+    html += `<section class="box"><h2>Похожие матчи</h2><p class="note">Похожих завершённых матчей пока мало (${sm.n}). Статистику покажем, когда их будет хотя бы 20.</p></section>`;
+  }
+  const rt = v => v == null ? '—' : Number(v).toFixed(1);
+  html += `<section class="box"><h2>Команды · рейтинг за 10 сезонов</h2>
+    <div class="kv"><span>${esc(r._h)}</span><b>${rt(r.rh)}</b></div><div class="kv"><span>${esc(r._a)}</span><b>${rt(r.ra)}</b></div>
+    <p class="note">Рейтинг — среднее место команды за последние 10 сезонов. Чем меньше число, тем сильнее команда.</p></section>`;
+  html += `<p class="note" style="text-align:center;padding:4px 8px 8px">Это статистика, а не гарантия результата.</p>`;
+  $('app').innerHTML = html + '</main>';
+}
+
+function viewStats(){
+  // итоги: как часто фаворит рынка побеждал в завершённых матчах базы (по силе фаворита)
+  const bands = [[0, 45], [45, 55], [55, 65], [65, 101]];
+  const lab = ['до 45%', '45–55%', '55–65%', 'больше 65%'];
+  const calc = sp => bands.map(([a, b]) => {
+    let n = 0, w = 0;
+    DONE.filter(r => r.sp === sp).forEach(r => {
+      const p = probs(r, false); if (!p) return;
+      const g = goals(r), fav = p[0] >= p[p.length - 1] ? 0 : 1, fp = Math.max(p[0], p[p.length - 1]);
+      if (fp < a || fp >= b) return;
+      n++; if (fav === 0 ? g[0] > g[1] : g[1] > g[0]) w++;
+    });
+    return {n, w};
+  });
+  const tbl = (title, rows) => `<section class="box"><h2>${title}</h2>${rows.map((x, i) => `<div class="kv"><span>Шанс фаворита ${lab[i]}</span><b>${x.n ? Math.round(x.w / x.n * 100) + '% · ' + x.n + ' матч.' : '—'}</b></div>`).join('')}</section>`;
+  const nf = DONE.filter(r => r.sp === 'f').length, nb = DONE.filter(r => r.sp === 'b').length;
+  $('app').innerHTML = `<header><div class="hrow">${LOGO}<div><h1>Итоги базы</h1><p>Как часто побеждал фаворит рынка</p></div></div></header><main>
+    ${tbl(`Футбол · ${nf} завершённых матчей`, calc('f'))}
+    ${tbl(`Баскетбол · ${nb} завершённых матчей`, calc('b'))}
+    <p class="note" style="padding:0 4px">Справа — сколько раз фаворит победил и на скольких матчах это посчитано. Если рынок честный, процент побед должен быть близок к шансу, который рынок давал фавориту.</p></main>`;
+}
+
+function viewGuide(){
+  const it = [
+    ['Рынок в процентах', 'Как рынок оценивает шансы: П1 — победа хозяев, Х — ничья, П2 — победа гостей. Сумма — 100%, наценка уже убрана.'],
+    ['Весы', 'Куда сдвинулся рынок с открытия и насколько. Весы наклоняются к той команде, чьи шансы выросли.'],
+    ['Категории', 'Гранд, середняк, аутсайдер — по местам команды за последние 10 сезонов, а не по одной игре.'],
+    ['Похожие матчи', 'Как заканчивались прошлые матчи с такой же картиной рынка. Рядом всегда число матчей: чем оно больше, тем надёжнее процент.'],
+    ['Итоги', 'Как часто фаворит рынка на самом деле побеждал — по всем завершённым матчам базы.'],
+    ['Это не совет', 'ЧК показывает только статистику. Приложение не принимает ставки, не продаёт прогнозы и не гарантирует результат.']
+  ];
+  $('app').innerHTML = `<header><div class="hrow">${LOGO}<div><h1>Как читать ЧК</h1><p>Шесть вещей, которые нужно знать</p></div></div></header><main>
+    ${it.map(([t, d], i) => `<section class="box"><div class="gi"><span>${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></div></section>`).join('')}</main>`;
+}
+
+const LOGO = '<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#7cc243"/><g fill="none" stroke="#0d1310" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 11v25M16 38h16M11 16h26"/><path d="M14 16l-5 10M14 16l5 10M34 16l-5 10M34 16l5 10"/></g><g fill="#0d1310"><path d="M8 26h12a6 4 0 0 1-12 0Z"/><path d="M28 26h12a6 4 0 0 1-12 0Z"/><circle cx="24" cy="11" r="2.6"/></g></svg>';
+
+fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot)
+  .catch(() => { $('app').innerHTML = '<div class="empty">Не удалось загрузить данные. Проверьте интернет и откройте приложение ещё раз.</div>'; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
