@@ -81,7 +81,7 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 .legend{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding:0 2px}
 .legend span{display:flex;align-items:center;gap:4px}
 .fold{font:600 12px Inter,sans-serif;color:var(--muted);background:none;border:1px dashed var(--line);border-radius:10px;height:36px}
-/* ДОБАВЛЕНО 07.12.26: Pro — нелогичный рынок и калькулятор */
+/* ДОБАВЛЕНО 07.12.26: Pro — аномалия рынка и калькулятор */
 .probar{background:var(--dark);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:var(--dark-ink);font-size:13px}
 .probar b{color:var(--lime)} .probar .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--lime);white-space:nowrap}
 .probar[aria-pressed="true"]{outline:2px solid var(--lime)}
@@ -92,6 +92,22 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 section.box.ill{border-color:var(--lime);box-shadow:inset 3px 0 0 var(--lime)}
 .pro-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .pro-list li{font-size:13px;line-height:1.45}
+/* ДОБАВЛЕНО 07.12.26: компактная шапка списка */
+header.hc{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+header.hc h1{font-size:17px}
+.dsw{margin-left:auto;display:flex;background:#1c2620;border-radius:9px;padding:2px}
+.dsw button{height:28px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500;white-space:nowrap}
+.dsw button[aria-pressed="true"]{background:var(--lime);color:var(--dark);font-weight:600}
+.chips2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.spw{display:flex;background:#1c2620;border-radius:9px;padding:2px}
+.spw button{height:28px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.spw button svg{width:14px;height:14px}
+.spw button[aria-pressed="true"]{background:var(--dark-ink);color:var(--dark);font-weight:600}
+.chips2 button,.chips2 a{height:30px;border-radius:15px;border:1px solid var(--dark2);background:transparent;color:var(--dark-muted);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;overflow:hidden;padding:0 6px}
+.chips2 .sp[aria-pressed="true"]{background:var(--dark-ink);border-color:var(--dark-ink);color:var(--dark)}
+.chips2 .pc{color:var(--lime);border-color:#3d5a2a}
+.chips2 .pc[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--dark);font-weight:600}
+.chips2 .pc b{margin-left:4px}
 /* карточка матча */
 .vs{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:start;text-align:center;gap:6px;margin-top:12px}
 .vs .t{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -222,7 +238,7 @@ const LOCKI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" strok
 try { PRO = localStorage.getItem('chk_pro') === '1'; } catch(e){}
 const LOCK = (title, text) => `<a class="lock" href="#/pro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7cc243" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h2>${title}</h2><p>${text}</p></div><span class="pill">Pro</span></a>`;
 
-/* ДОБАВЛЕНО 07.12.26: нелогичный рынок — фаворит рынка ниже соперника и по рейтингу за 10 сезонов, и по месту в таблице;
+/* ДОБАВЛЕНО 07.12.26: аномалия рынка — фаворит рынка ниже соперника и по рейтингу за 10 сезонов, и по месту в таблице;
    баскетбол ещё: команды одной категории, разница в таблице ≤4 места, а фаворит рынка с котировкой ≤1.40.
    Если весы уходят от фаворита рынка — не считаем. Еврокубки и кубки не берём: места в разных лигах не сравнить. */
 const CUP = /UEFA|AFC|CAF|чемпион|Европ|конференц|Кубок|Кубок|Ліга чемпіонів|Ліга Європи/i;
@@ -244,15 +260,15 @@ function illStats(sp){ // как заканчивались такие матч�
 }
 function illBox(r){
   const k = ILL(r); if (!k) return '';
-  if (!PRO) return LOCK('Нелогичный рынок', 'В этом матче рынок ведёт себя нелогично. Разбор — в Pro.');
+  if (!PRO) return LOCK('Аномалия рынка', 'В этом матче найдена аномалия рынка. Разбор — в Pro.');
   const fn = k.fav === 0 ? r._h : r._a, on = k.fav === 0 ? r._a : r._h;
   const why = k.kind === 'A'
     ? `Рынок делает фаворитом <b>${esc(fn)}</b>, хотя по рейтингу за 10 сезонов и по месту в таблице она ниже, чем ${esc(on)}.`
     : `Команды одной категории и рядом в таблице, а рынок даёт <b>${esc(fn)}</b> явное преимущество.`;
   const st = illStats(r.sp), pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-  return `<section class="box ill"><h2>Нелогичный рынок</h2><p class="note" style="color:var(--ink);font-size:13px">${why} Рынок от неё не уходит — возможно, он знает больше (составы, травмы).</p>
+  return `<section class="box ill"><h2>Аномалия рынка</h2><p class="note" style="color:var(--ink);font-size:13px">${why} Рынок от неё не уходит — возможно, он знает больше (составы, травмы).</p>
     ${st.n >= 20 ? `<div class="tiles" style="grid-template-columns:repeat(${r.sp === 'f' ? 3 : 2},minmax(0,1fr))"><div class="top"><p>Фаворит рынка выиграл</p><b>${pc(st.w, st.n)}</b></div>${r.sp === 'f' ? `<div><p>Ничья</p><b>${pc(st.d, st.n)}</b></div>` : ''}<div><p>Выиграл соперник</p><b>${pc(st.n - st.w - st.d, st.n)}</b></div></div>
-    <p class="note">Так заканчивались ${st.n} завершённых нелогичных матчей в базе (${r.sp === 'f' ? 'футбол' : 'баскетбол'}).</p>` : `<p class="note">Завершённых таких матчей в базе пока ${st.n} — статистику покажем от 20.</p>`}</section>`;
+    <p class="note">Так заканчивались ${st.n} завершённых матчей с аномалией рынка в базе (${r.sp === 'f' ? 'футбол' : 'баскетбол'}).</p>` : `<p class="note">Завершённых таких матчей в базе пока ${st.n} — статистику покажем от 20.</p>`}</section>`;
 }
 
 /* ДОБАВЛЕНО 07.12.26: маленькие весы в списке — коромысло наклонено к той стороне, куда сдвинулся рынок (как на сайте) */
@@ -269,18 +285,20 @@ function viewList(){
   if (!PRO) onlyIll = false;
   const rows = onlyIll ? all.filter(r => ILL(r)) : all;
   const dates = [0, 1].map(i => new Date(today0() + i * 86400000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}));
-  let html = `<header><div class="hrow">${LOGO}<div><h1>Матчи дня</h1><p>ЧК — спортивная аналитика</p></div></div>
-    <div class="seg"><button data-day="0" aria-pressed="${day === 0}">Сегодня · ${dates[0]}</button><button data-day="1" aria-pressed="${day === 1}">Завтра · ${dates[1]}</button></div>
-    <div class="chips"><button data-sp="f" aria-pressed="${sport === 'f'}">Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">Баскетбол</button><button class="pc" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Нелогичный${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc" style="border-radius:15px;border:1px solid #3d5a2a;font-size:12px;font-weight:500">${PRO ? '' : LOCKI}Калькулятор</a></div></header><main>`;
-  if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день нелогичных матчей нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
-  else html += `<div class="legend"><span><i class="lt cg">Г</i>гранд</span><span><i class="lt cs">С</i>середняк</span><span><i class="lt ca">А</i>аутсайдер</span><span style="color:var(--green)">весы: ↑ к хозяевам · ↓ к гостям</span></div>`;
+  // ИЗМЕНЕНО 07.12.26: компактная шапка — 2 строки вместо 4; вид спорта иконками, легенда убрана в «Как читать»
+  const BALL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>';
+  const BASK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
+  let html = `<header class="hc"><div class="hrow"><div class="spw"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>
+      <div class="dsw"><button data-day="0" aria-pressed="${day === 0}" title="${dates[0]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[1]}">Завтра</button></div></div>
+    <div class="chips2"><button class="pc" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
+  if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день аномалий рынка нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
   const LT = c => `<i class="lt ${CATC(c)}">${({'гранд':'Г','середняк':'С','аутсайдер':'А'})[c] || '–'}</i>`;
   const one = r => {
     const p = probs(r, false), g = goals(r), s = shift(r), pr = p ? round100(p) : null;
     const sh = s == null ? `<div class="sh none">—</div>` : `<div class="sh${s === 0 ? ' none' : ''}">${miniScale(s)}${s === 0 ? '0%' : (s > 0 ? '↑' : '↓') + Math.abs(s) + '%'}</div>`;
     return `<a class="row${g ? ' done' : ''}" href="#/m/${r._i}">
       <div class="tm">${hm(r.ts)}${g ? '<small>итог</small>' : r.ts <= Date.now() / 1000 ? (Date.now() / 1000 - r.ts < (r.sp === 'f' ? 7200 : 9000) ? '<small>идёт</small>' : '<small>ждём итог</small>') : ''}</div>
-      <div class="nm"><small class="lgn">${esc(r._ch)}</small><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${PRO && ILL(r) && ILL(r).fav === 0 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[0]}</b>` : ''}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${PRO && ILL(r) && ILL(r).fav === 1 ? '<i class="nk">НР</i>' : ''}${g ? `<b>${g[1]}</b>` : ''}</div></div>
+      <div class="nm"><small class="lgn">${esc(r._ch)}</small><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${PRO && ILL(r) && ILL(r).fav === 0 ? '<i class="nk">АР</i>' : ''}${g ? `<b>${g[0]}</b>` : ''}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${PRO && ILL(r) && ILL(r).fav === 1 ? '<i class="nk">АР</i>' : ''}${g ? `<b>${g[1]}</b>` : ''}</div></div>
       <div class="mk">${pr ? `<div class="b">${pr.map(x => `<span style="width:${x}%"></span>`).join('')}</div><small>${pr.map(x => `<span>${x}</span>`).join('')}</small>` : ''}</div>
       ${sh}</a>`;
   };
@@ -368,15 +386,15 @@ function viewMatch(r){
       <div class="line ${sc ? 'm' : 'g'}">${SCALES.replace(/14/g, '18')}${st}</div></section>`;
   }
   const sm = similar(r);
-  if (sm.n >= 20){
+  if (sm.n >= 5){ // ИЗМЕНЕНО 07.12.26: показываем и маленькую выборку, но с пометкой
     const t = f ? [['П1', sm.w1], ['Х', sm.d], ['П2', sm.w2]] : [['П1', sm.w1], ['П2', sm.w2]];
     const mx = Math.max(...t.map(x => x[1]));
     html += `<section class="box"><h2>Как заканчивались похожие матчи · ${sm.n}</h2>
       <div class="tiles" style="grid-template-columns:repeat(${t.length},minmax(0,1fr))">${t.map(([l, v]) => `<div class="${v === mx ? 'top' : ''}"><p>${l}</p><b>${Math.round(v)}%</b></div>`).join('')}</div>
       ${f ? `<div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><p>Меньше 2.5 голов</p><b>${Math.round(100 - sm.over)}%</b></div><div><p>Больше 2.5 голов</p><b>${Math.round(sm.over)}%</b></div></div>` : ''}
-      <p class="note">Похожие — завершённые матчи из базы, где котировки на победу хозяев и на победу гостей отличались от сегодняшних не больше чем на 10% (например, шанс 55% → от 50% до 61%).</p></section>`;
+      </section>`; // ИЗМЕНЕНО 07.12.26: только цифры, без пояснений
   } else {
-    html += `<section class="box"><h2>Похожие матчи</h2><p class="note">Похожих завершённых матчей пока мало (${sm.n}). Статистику покажем, когда их будет хотя бы 20.</p></section>`;
+    html += `<section class="box"><h2>Похожие матчи</h2><p class="note">Похожих завершённых матчей пока почти нет (${sm.n}). Статистику покажем, когда их будет хотя бы 5.</p></section>`;
   }
   html += illBox(r);
   html += f ? (PRO ? `<div id="calcbox">${calcBox(r)}</div>` : LOCK('Калькулятор голов', 'Ожидаемые голы, тоталы и 1-й тайм по 5 сезонам.')) : '';
@@ -414,7 +432,7 @@ function viewStats(){
 function viewPro(){
   $('app').innerHTML = `<header><div class="hrow"><a class="back" href="#/" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><div><h1>ЧК Pro</h1><p>Расширенная аналитика матча</p></div></div></header><main>
     <section class="box"><ul class="pro-list">
-      <li><b>Нелогичный рынок</b> — матчи, где рынок делает фаворитом команду, которая слабее по рейтингу и таблице, и как такие матчи заканчивались.</li>
+      <li><b>Аномалия рынка</b> — матчи, где рынок делает фаворитом команду, которая слабее по рейтингу и таблице, и как такие матчи заканчивались.</li>
       <li><b>Калькулятор голов</b> — ожидаемые голы каждой команды, тоталы, «обе забьют» и 1-й тайм по 5 сезонам.</li></ul></section>
     <section class="box"><h2>${PRO ? 'Pro открыт на этом устройстве' : 'Подписка появится в следующей версии'}</h2><p class="note">${PRO ? 'Спасибо!' : 'Сейчас все остальные разделы приложения бесплатные.'}</p></section></main>`;
 }
@@ -422,10 +440,10 @@ function viewPro(){
 function viewGuide(){
   const it = [
     ['Рынок в процентах', 'Как рынок оценивает шансы: П1 — победа хозяев, Х — ничья, П2 — победа гостей. Сумма — 100%, наценка уже убрана.'],
-    ['Весы', 'Куда сдвинулся рынок с открытия и насколько. Весы наклоняются к той команде, чьи шансы выросли.'],
-    ['Категории', 'Гранд, середняк, аутсайдер — по местам команды за последние 10 сезонов, а не по одной игре.'],
+    ['Весы', 'Куда сдвинулся рынок с открытия и насколько. В списке ↑ — к хозяевам (верхняя команда), ↓ — к гостям. Весы наклоняются к той команде, чьи шансы выросли.'],
+    ['Категории', 'Г — гранд, С — середняк, А — аутсайдер: по местам команды за последние 10 сезонов, а не по одной игре.'],
     ['Похожие матчи', 'Как заканчивались прошлые матчи с такой же картиной рынка. Рядом всегда число матчей: чем оно больше, тем надёжнее процент.'],
-    ['Нелогичный рынок · Pro', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка НР в списке.'],
+    ['Аномалия рынка · Pro', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка АР в списке.'],
     ['Калькулятор голов · Pro', 'Сколько голов в среднем ждать от каждой команды — по её играм дома и в гостях за 5 сезонов.'],
     ['Итоги', 'Как часто фаворит рынка на самом деле побеждал — по всем завершённым матчам базы.'],
     ['Это не совет', 'ЧК показывает только статистику. Приложение не принимает ставки, не продаёт прогнозы и не гарантирует результат.']
