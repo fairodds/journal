@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.fairkoef.app",
+    "sha256_cert_fingerprints": ["AC:C8:CC:03:9E:DF:BF:A3:98:BB:A4:07:73:11:E7:84:1E:75:89:60:2D:C5:DE:7A:5F:B7:E6:57:AF:D0:88:86"]
+  }
+}]
