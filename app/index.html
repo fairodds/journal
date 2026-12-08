@@ -66,7 +66,9 @@ main{padding:10px;display:flex;flex-direction:column;gap:8px}
 .row .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
 .row .nm div{display:flex;align-items:center;gap:6px;min-width:0}
 .row .nm span{font-size:13px;font-weight:600;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .nm .mv{margin-left:auto;padding-left:4px;font-size:12px;font-weight:800;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .nm .mv{margin-left:auto;padding-left:4px;display:flex;align-items:center;gap:2px;font-size:12px;font-style:normal;font-weight:800;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
+.scl{flex:none;display:block}
+.line{display:flex;align-items:center;gap:6px}
 .lt{flex:none;width:18px;height:18px;border-radius:5px;font-size:11px;font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
 .cg{background:var(--gold-s);color:var(--gold-d)} .cs{background:var(--green-s);color:var(--green-d)} .ca{background:var(--red-s);color:var(--red-d)} .cn{background:var(--grey-s);color:var(--muted)}
 .cl{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--cell);color:var(--ink)}
@@ -154,6 +156,10 @@ const CATC = c => ({'гранд':'cg','середняк':'cs','аутсайде�
 const CATB = c => `<span class="cat ${CATC(c)}">${esc(c || 'без рейтинга')}</span>`;
 const BACK = '<a class="back" href="#/" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
 const HEAD = (title, sub, opt) => `<header><div class="hrow">${opt && opt.back ? BACK : ''}<div style="min-width:0"><p class="k">FAIRKOEF</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${opt && opt.pro ? '<span class="prot">PRO</span>' : ''}</div></header>`;
+
+/* ДОБАВЛЕНО 08.12.26: весы ЧК — чаша опускается у той команды, к которой сдвинулся рынок (side 0 — хозяева/левая, 1 — гости/правая) */
+const SCL = (side, c, sz) => { const t = side === 0 ? -20 : 20, d = side === 0 ? 7 : -7, pan = (x, dy) => `<g transform="translate(0 ${dy})"><path d="M${x} 16l-6 11M${x} 16l6 11" fill="none"/><path d="M${x - 7} 27h14a7 4.5 0 0 1-14 0Z" stroke="none" fill="${c}"/></g>`;
+  return `<svg class="scl" width="${sz || 20}" height="${sz || 20}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 12v25M15 39h18"/><path d="M10 16h28" transform="rotate(${t} 24 16)"/></g><g stroke="${c}" stroke-width="2.4" stroke-linecap="round">${pan(13, d)}${pan(35, -d)}</g><circle cx="24" cy="11" r="3" fill="${c}"/></svg>`; };
 
 let ALL = [], MATCHES = [], DONE = [];
 let day = 0, sport = 'f';
@@ -269,7 +275,23 @@ function illBox(r){
     <p class="note">Это все завершённые матчи с аномалией рынка в базе (${r.sp === 'f' ? 'футбол' : 'баскетбол'}). Причины расхождения неизвестны.</p>` : `<p class="note">Завершённых таких матчей в базе пока ${st.n} — статистику покажем от 20.</p>`}</section>`;
 }
 
-/* ИЗМЕНЕНО 08.12.26: список 2.0 — шапка-баннер, матчи сгруппированы по лигам, П1·Х·П2 ячейками (фаворит рынка зелёный), ▲ — к кому сдвинулся рынок */
+/* ДОБАВЛЕНО 08.12.26: порядок турниров в списке — от самых важных к младшим (названия как в базе сайта).
+   Турнир, которого нет в списке, идёт после списка; кубки — в самом конце. Внутри турнира — по времени. */
+const PRIO = {
+  f: ['Лига чемпионов UEFA', 'Лига Европы UEFA', 'Лига конференций UEFA',
+      "Англія. Прем'єр-ліга", 'Іспанія', 'Італія', 'Німеччина', 'Франція. Ліга 1',
+      'Нідерланди', 'Португалія', 'Бельгія', 'Туреччина', 'Шотландія', 'Бразилія. Серія А', 'Англія. Чемпіоншип',
+      'Австрія', 'Швейцарія. Суперліга', 'Данія', 'Греція', 'Чехія', 'Норвегія', 'Швеція', 'Польща', 'Хорватія',
+      'Сербія', 'Україна', 'Румунія', 'Угорщина', 'Ізраїль', 'Південна Корея К Ліга 1', 'Австралія. А-Ліга',
+      'Словаччина', 'Болгарія', 'Словенія', 'Боснія і Герцеговина', 'Азербайджан', 'Вірменія', 'Північна Ірландія', 'Єгипет', 'Алжир',
+      'Італія. Серія Б', 'Іспанія. Сегунда', 'Німеччина. 2. Бундесліга', 'Франція. Ліга 2', 'Нідерланди. Ерсте Дивізіє',
+      'Туреччина. TFF 1. Лiг', 'Англія. Ліга 1', 'Англія. Ліга 2', 'Бразилія Серія B', 'Південна Корея К Ліга 2',
+      'Австрія 2 ліга', 'Данія 2 ліга', 'Швейцарія. Челлендж-ліга', 'Норвегія 1 дивізіон'],
+  b: ['Євроліга', 'НБА', 'Іспанія', 'Туреччина', 'Греція', 'Італія', 'Франція', 'Німеччина', 'Ізраїль', 'НЛБ',
+      'Литва', 'Польща', 'Хорватія', 'Словенія', 'Чехія', 'Данія', 'Китай', 'Корея', 'WNBA', 'Литва НБЛ']
+};
+const RANK = r => { const i = (PRIO[r.sp] || []).indexOf(r.ch); return i >= 0 ? i : /кубок|cup|кубк/i.test(r.ch) ? 900 : 500; };
+/* ИЗМЕНЕНО 08.12.26: список 2.0 — шапка-баннер, матчи сгруппированы по лигам, П1·Х·П2 ячейками (фаворит рынка зелёный), весы — к кому сдвинулся рынок */
 let showDone = false, onlyIll = false;
 function viewList(){
   const d0 = today0() + day * 86400000;
@@ -289,20 +311,20 @@ function viewList(){
   const one = r => {
     const p = probs(r, false), g = goals(r), s = shift(r), pr = p ? round100(p) : null, il = PRO && ILL(r);
     const top = pr ? Math.max(...pr) : -1;
-    const mv = side => s && (side === 0 ? s > 0 : s < 0) ? `<em class="mv">▲${Math.abs(s)}</em>` : '';
+    const mv = side => s && (side === 0 ? s > 0 : s < 0) ? `<em class="mv">${SCL(side, '#a1dd58', 22)}${Math.abs(s)}</em>` : '';
     const st = g ? `<b>${g[0]}:${g[1]}</b><small>итог</small>` : hm(r.ts) + (r.ts <= Date.now() / 1000 ? (Date.now() / 1000 - r.ts < (f ? 7200 : 9000) ? '<small>идёт</small>' : '<small>ждём</small>') : '');
     return `<a class="row ${cols}${g ? ' done' : ''}" href="#/m/${r._i}">
       <div class="tm">${st}</div>
       <div class="nm"><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${il && il.fav === 0 ? '<i class="nk">АР</i>' : ''}${mv(0)}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${il && il.fav === 1 ? '<i class="nk">АР</i>' : ''}${mv(1)}</div></div>
       ${pr ? pr.map(x => `<span class="cl${x === top ? ' top' : ''}">${x}</span>`).join('') : labs.map(() => '<span class="cl">–</span>').join('')}</a>`;
   };
-  // группы по лигам: лиги по времени первого матча, внутри — по времени
+  // ИЗМЕНЕНО 08.12.26: группы по лигам в порядке важности турнира (PRIO), внутри — по времени
   const G = new Map();
-  rows.slice().sort((a, b) => a.ts - b.ts).forEach(r => { if (!G.has(r._ch)) G.set(r._ch, []); G.get(r._ch).push(r); });
+  rows.slice().sort((a, b) => RANK(a) - RANK(b) || a.ts - b.ts).forEach(r => { if (!G.has(r._ch)) G.set(r._ch, []); G.get(r._ch).push(r); });
   G.forEach((list, name) => {
     html += `<div class="grp"><div class="gh ${cols}"><span class="gn">${esc(name)} <span>· ${list.length}</span></span>${labs.map(l => `<i>${l}</i>`).join('')}</div>${list.map(one).join('')}</div>`;
   });
-  if (rows.length) html += `<p class="legend">Г — гранд, С — середняк, А — аутсайдер (рейтинг за 10 сезонов). Зелёная ячейка — фаворит рынка. ▲ — к кому рынок сдвинул шанс с открытия, в п.п.</p>`;
+  if (rows.length) html += `<p class="legend">Г — гранд, С — середняк, А — аутсайдер (рейтинг за 10 сезонов). Зелёная ячейка — фаворит рынка. Весы с числом — к кому рынок сдвинул шанс с открытия, в п.п.</p>`;
   $('app').innerHTML = html + '</main>';
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
   $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
@@ -383,7 +405,7 @@ function viewMatch(r){
     html += `<section class="box"><h2>Рынок в процентах</h2>
       <div class="trio" style="grid-template-columns:repeat(${pr.length},minmax(0,1fr))">${pr.map((x, i) => `<div class="${x === top ? 'top' : ''}"><b>${x}%</b><p>${labels[i]}</p></div>`).join('')}</div>
       <div class="stk${f ? '' : ' two'}">${pr.map(x => `<span style="width:${x}%"></span>`).join('')}</div>
-      <p class="line${sc ? ' m' : ''}">${st}</p></section>`;
+      <p class="line${sc ? ' m' : ''}">${s ? SCL(s > 0 ? 0 : 1, '#a1dd58', 28) : ''}${st}</p></section>`;
   }
   const sm = similar(r);
   if (sm.n >= 5){
@@ -444,7 +466,7 @@ function viewPro(){
 function viewGuide(){
   const it = [
     ['Рынок в процентах', 'Как рынок оценивает шансы: П1 — победа хозяев, Х — ничья, П2 — победа гостей. Сумма — 100%, наценка уже убрана. Зелёная ячейка — фаворит рынка.'],
-    ['Движение рынка ▲', 'Куда сдвинулся рынок с открытия и на сколько процентных пунктов. В списке ▲ с числом стоит возле той команды, чьи шансы выросли.'],
+    ['Весы — движение рынка', 'Куда сдвинулся рынок с открытия и на сколько процентных пунктов. В списке весы с числом стоят возле той команды, чьи шансы выросли, и чаша опускается на её сторону.'],
     ['Категории', 'Г — гранд, С — середняк, А — аутсайдер: по местам команды за последние 10 сезонов внутри своего чемпионата, а не по одной игре.'],
     ['Рынок и история', 'Серая полоска — шанс по рынку, зелёная — как заканчивались прошлые матчи с такой же картиной рынка. Рядом всегда число матчей: чем оно больше, тем надёжнее процент.'],
     ['Аномалия рынка · Pro', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка АР в списке.'],
