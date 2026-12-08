@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ЧК — футбольная аналитика</title>
 <!-- ДОБАВЛЕНО 07.12.26: страница приложения для Google Play. Данные — из той же базы сайта (../base/data/base.json) -->
+<!-- ИЗМЕНЕНО 08.12.26 (2): «%» в шапке колонок, пояснения под ⓘ, как отобраны похожие матчи, оговорка для еврокубков. -->
 <!-- ИЗМЕНЕНО 08.12.26: дизайн 2.0 — тёмная тема, шапка-баннер, матчи по лигам, П1·Х·П2 ячейками. Расчёты не менялись. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a110c">
@@ -50,6 +51,9 @@ header.ls{padding-top:10px;border-bottom:1px solid var(--line)}
 main{padding:10px;display:flex;flex-direction:column;gap:8px}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 12px}
 .note{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+details.info summary{font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;list-style:none;min-height:24px;display:flex;align-items:center}
+details.info summary::-webkit-details-marker{display:none}
+details.info[open] summary{color:var(--ink);margin-bottom:4px}
 /* список: группы по лигам */
 .grp{background:var(--card);border-radius:12px;overflow:hidden}
 .gh,.row{display:grid;gap:4px;align-items:center;padding:7px 10px}
@@ -58,7 +62,7 @@ main{padding:10px;display:flex;flex-direction:column;gap:8px}
 .gh{background:var(--card2)}
 .gh .gn{grid-column:1/3;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gh .gn span{color:var(--muted);font-weight:500}
-.gh i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.gh i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
 .row{border-top:1px solid var(--line)}
 .row .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.25}
 .row .tm small{display:block;font-size:11px}
@@ -69,6 +73,9 @@ main{padding:10px;display:flex;flex-direction:column;gap:8px}
 .row .nm .mv{margin-left:auto;padding-left:4px;display:flex;align-items:center;gap:2px;font-size:12px;font-style:normal;font-weight:800;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
 .scl{flex:none;display:block}
 .line{display:flex;align-items:center;gap:6px}
+.row .nm .cc{flex:none;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.lgc{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.lgc.t1{color:var(--lime);border-color:var(--lime)}
 .lt{flex:none;width:18px;height:18px;border-radius:5px;font-size:11px;font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
 .cg{background:var(--gold-s);color:var(--gold-d)} .cs{background:var(--green-s);color:var(--green-d)} .ca{background:var(--red-s);color:var(--red-d)} .cn{background:var(--grey-s);color:var(--muted)}
 .cl{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--cell);color:var(--ink)}
@@ -212,6 +219,7 @@ function boot(d){
   ALL.sort((a, b) => a.ts - b.ts || String(a._ch).localeCompare(b._ch));
   ALL.forEach((r, i) => r._i = i);
   DONE = ALL.filter(r => goals(r));
+  buildTeamCountry();
   window.addEventListener('hashchange', route);
   route();
 }
@@ -275,6 +283,33 @@ function illBox(r){
     <p class="note">Это все завершённые матчи с аномалией рынка в базе (${r.sp === 'f' ? 'футбол' : 'баскетбол'}). Причины расхождения неизвестны.</p>` : `<p class="note">Завершённых таких матчей в базе пока ${st.n} — статистику покажем от 20.</p>`}</section>`;
 }
 
+/* ДОБАВЛЕНО 08.12.26: уровень лиг для еврокубков — категории считаются внутри своих стран, поэтому показываем страну и уровень её лиги.
+   Уровень — оценка ЧК, примерно по коэффициентам УЕФА. Страну команды находим по её матчам в чемпионате. */
+const CTRY = {'Англія':['Англия','АНГ',1],'Іспанія':['Испания','ИСП',1],'Італія':['Италия','ИТА',1],'Німеччина':['Германия','ГЕР',1],'Франція':['Франция','ФРА',1],
+  'Нідерланди':['Нидерланды','НИД',2],'Португалія':['Португалия','ПОР',2],'Бельгія':['Бельгия','БЕЛ',2],'Туреччина':['Турция','ТУР',2],
+  'Чехія':['Чехия','ЧЕХ',3],'Шотландія':['Шотландия','ШОТ',3],'Австрія':['Австрия','АВС',3],'Швейцарія':['Швейцария','ШВЦ',3],'Греція':['Греция','ГРЕ',3],'Норвегія':['Норвегия','НОР',3],
+  'Данія':['Дания','ДАН',3],'Польща':['Польша','ПОЛ',3],'Ізраїль':['Израиль','ИЗР',3],'Хорватія':['Хорватия','ХОР',3],'Сербія':['Сербия','СЕР',3],'Україна':['Украина','УКР',3],'Швеція':['Швеция','ШВЕ',3],
+  'Азербайджан':['Азербайджан','АЗЕ',4],'Угорщина':['Венгрия','ВЕН',4],'Словаччина':['Словакия','СЛК',4],'Румунія':['Румыния','РУМ',4],'Болгарія':['Болгария','БОЛ',4],'Словенія':['Словения','СЛН',4],
+  'Боснія і Герцеговина':['Босния','БИГ',4],'Вірменія':['Армения','АРМ',4],'Північна Ірландія':['Сев. Ирландия','СИР',4],'Кіпр':['Кипр','КИП',4],'Казахстан':['Казахстан','КАЗ',4],'Латвія':['Латвия','ЛАТ',4],
+  'Литва':['Литва','ЛИТ',4],'Естонія':['Эстония','ЭСТ',4],'Фінляндія':['Финляндия','ФИН',4],'Ісландія':['Исландия','ИСЛ',4],'Ірландія':['Ирландия','ИРЛ',4],'Молдова':['Молдова','МОЛ',4],'Грузія':['Грузия','ГРУ',4]};
+const TIER = ['', 'ТОП-5', 'сильная', 'средняя', 'слабая'];
+const EURO = r => r.sp === 'f' && /UEFA/.test(r.ch) && !/Юнош/.test(r.ch);
+let TEAMC = {};
+function buildTeamCountry(){ // команда → страна её чемпионата (по большинству матчей вне кубков)
+  const cnt = {};
+  ALL.forEach(r => { if (r.sp !== 'f' || CUP.test(r.ch)) return; const k = String(r.ch).split('.')[0].replace(/\s+(\d.*|К Ліга.*)$/, '').trim(); if (!CTRY[k]) return;
+    [r.h, r.a].forEach(t => { cnt[t] = cnt[t] || {}; cnt[t][k] = (cnt[t][k] || 0) + 1; }); });
+  Object.keys(cnt).forEach(t => { TEAMC[t] = Object.entries(cnt[t]).sort((a, b) => b[1] - a[1])[0][0]; });
+}
+const TC = t => CTRY[TEAMC[t]] || null;
+function euroNote(r){
+  const a = TC(r.h), b = TC(r.a); if (!a || !b) return '';
+  const txt = a[2] === b[2]
+    ? `Обе лиги одного уровня (${TIER[a[2]]}): категории можно сравнивать напрямую.`
+    : `Категории считаются внутри своих стран, а лиги разного уровня: ${a[0]} — ${TIER[a[2]]}, ${b[0]} — ${TIER[b[2]]}. При одинаковой категории команда из более сильной лиги обычно сильнее.`;
+  return `<p class="line m" style="align-items:flex-start">${SCL(a[2] < b[2] ? 0 : a[2] > b[2] ? 1 : 0, '#a3b3a8', 24)}<span>${txt}</span></p><p class="note" style="font-size:11px">Уровень лиги — оценка ЧК, примерно по коэффициентам УЕФА.</p>`;
+}
+
 /* ДОБАВЛЕНО 08.12.26: порядок турниров в списке — от самых важных к младшим (названия как в базе сайта).
    Турнир, которого нет в списке, идёт после списка; кубки — в самом конце. Внутри турнира — по времени. */
 const PRIO = {
@@ -322,9 +357,9 @@ function viewList(){
   const G = new Map();
   rows.slice().sort((a, b) => RANK(a) - RANK(b) || a.ts - b.ts).forEach(r => { if (!G.has(r._ch)) G.set(r._ch, []); G.get(r._ch).push(r); });
   G.forEach((list, name) => {
-    html += `<div class="grp"><div class="gh ${cols}"><span class="gn">${esc(name)} <span>· ${list.length}</span></span>${labs.map(l => `<i>${l}</i>`).join('')}</div>${list.map(one).join('')}</div>`;
+    html += `<div class="grp"><div class="gh ${cols}"><span class="gn">${esc(name)} <span>· ${list.length}</span></span>${labs.map(l => `<i>${l}, %</i>`).join('')}</div>${list.map(one).join('')}</div>`;
   });
-  if (rows.length) html += `<p class="legend">Г — гранд, С — середняк, А — аутсайдер (рейтинг за 10 сезонов). Зелёная ячейка — фаворит рынка. Весы с числом — к кому рынок сдвинул шанс с открытия, в п.п.</p>`;
+  if (rows.length) html += `<p class="legend">Г — гранд, С — середняк, А — аутсайдер (рейтинг за 10 сезонов). Зелёная ячейка — фаворит рынка (это оценка рынка, а не рекомендация). Весы с числом — к кому рынок сдвинул шанс с открытия, в процентных пунктах.</p>`;
   $('app').innerHTML = html + '</main>';
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
   $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
@@ -368,7 +403,7 @@ function calcHtml(L, H, A, hn, an){
     <div class="xg"><div><b>${f2(lh)}</b><small>${esc(hn)}</small></div><div class="mid"><small>всего</small><b>${f2(lt)}</b></div><div><b>${f2(la)}</b><small>${esc(an)}</small></div></div>
     <p class="note" style="text-align:center">1-й тайм: ${f2(lh1)} : ${f2(la1)}</p></section>
     <section class="box"><h2>Вероятности по модели</h2>${P.map(([l, v]) => `<div class="pb"><div class="r"><span>${l}</span><b>${v}%</b></div><div class="tr"><i style="width:${v}%"></i></div></div>`).join('')}
-    <p class="note">Голы хозяев = забивают дома × соперник пропускает в гостях ÷ среднее лиги. Для гостей так же. Вероятности по Пуассону.</p></section>`;
+    <details class="info"><summary>ⓘ Как считается</summary><p class="note">Голы хозяев = забивают дома × соперник пропускает в гостях ÷ среднее лиги. Для гостей так же. Вероятности по Пуассону. «Всего» считается по точным, неокруглённым значениям, поэтому может отличаться от суммы двух чисел на 0.01.</p></details></section>`;
 }
 
 /* ДОБАВЛЕНО 07.12.26: отдельный экран калькулятора (Pro) — выбор лиги, хозяев и гостей, как на странице calc сайта */
@@ -396,10 +431,10 @@ function viewMatch(r){
   const p = probs(r, false), g = goals(r), s = shift(r), [st, sc] = shiftText(s);
   const pr = p ? round100(p) : null, f = r.sp === 'f';
   const labels = f ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
-  const team = (n, c, pl) => `<div class="t"><b>${esc(n)}</b>${CATB(c)}${pl ? `<small>${pl} место</small>` : ''}</div>`;
+  const eu = EURO(r), team = (n, raw, c, pl) => { const k = eu ? TC(raw) : null; return `<div class="t"><b>${esc(n)}</b>${CATB(c)}${k ? `<small>${k[0]}</small><span class="lgc${k[2] === 1 ? ' t1' : ''}">лига: ${TIER[k[2]]}</span>` : ''}${pl ? `<small>${pl} место</small>` : ''}</div>`; };
   let html = HEAD(`${esc(r._h)} — ${esc(r._a)}`, `${esc(r._ch)} · ${dmy(r.ts)} · ${hm(r.ts)}`, {back: true}) + `<main>
-    <section class="box"><div class="vs">${team(r._h, r.ch_, r.ph)}<span class="mid${g ? ' score' : ''}">${g ? g[0] + ':' + g[1] : 'VS'}</span>${team(r._a, r.ca, r.pa)}</div>
-    <p class="note" style="text-align:center">Категория — по рейтингу за 10 сезонов внутри своего чемпионата, место — в текущей таблице.</p></section>`;
+    <section class="box"><div class="vs">${team(r._h, r.h, r.ch_, r.ph)}<span class="mid${g ? ' score' : ''}">${g ? g[0] + ':' + g[1] : 'VS'}</span>${team(r._a, r.a, r.ca, r.pa)}</div>${eu ? euroNote(r) : ''}
+    <details class="info"><summary>ⓘ Что значат категория и место</summary><p class="note">Категория — по рейтингу за 10 сезонов внутри своего чемпионата, место — в текущей таблице.</p></details></section>`;
   if (pr){
     const top = Math.max(...pr);
     html += `<section class="box"><h2>Рынок в процентах</h2>
@@ -415,6 +450,7 @@ function viewMatch(r){
       ${labels.map((l, i) => { const mk = pr ? pr[i] : null, hv = hr[i], d = mk == null ? null : hv - mk;
         return `<div class="pair"><b>${l}</b><div class="bars"><div><i style="width:${mk || 0}%"></i></div><div><i style="width:${hv}%"></i></div></div><span>${mk == null ? '' : mk + ' → '}${hv}%${d == null ? '' : ` <em class="${d < 0 ? 'n' : ''}">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}</em>`}</span></div>`; }).join('')}
       <p class="note"><span style="color:var(--grey)">■</span> рынок · <span style="color:var(--lime)">■</span> как закончились похожие матчи. История не равна прогнозу.</p>
+      <details class="info"><summary>ⓘ Как отобраны похожие матчи</summary><p class="note">Завершённые матчи из базы (${f ? 'футбол' : 'баскетбол'}), где котировки на победу хозяев и гостей отличались от сегодняшних не больше чем на 10%. Чем больше таких матчей, тем надёжнее проценты.</p></details>
       ${f ? `<div class="trio" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${Math.round(100 - sm.over)}%</b><p>Меньше 2.5 голов</p></div><div><b>${Math.round(sm.over)}%</b><p>Больше 2.5 голов</p></div></div>` : ''}
       </section>`;
   } else {
@@ -425,7 +461,7 @@ function viewMatch(r){
   const rt = v => v == null ? '—' : Number(v).toFixed(1);
   html += `<section class="box"><div class="bh"><h2>Рейтинг за 10 сезонов</h2><span>среднее место</span></div>
     <div class="kv"><span>${esc(r._h)}</span><b>${rt(r.rh)}</b></div><div class="kv"><span>${esc(r._a)}</span><b>${rt(r.ra)}</b></div>
-    <p class="note">Среднее место команды за последние 10 сезонов. Чем меньше число, тем сильнее команда.</p></section>`;
+    <details class="info"><summary>ⓘ Что это за число</summary><p class="note">Среднее место команды за последние 10 сезонов в своём чемпионате. Чем меньше число, тем сильнее команда.</p></details></section>`;
   html += `<p class="note" style="text-align:center;padding:4px 8px 8px">Это статистика, а не гарантия результата.</p>`;
   $('app').innerHTML = html + '</main>';
   if (f && PRO && !CALC) loadCalc().then(() => { const el = $('calcbox'); if (el && location.hash === '#/m/' + r._i) el.innerHTML = calcBox(r); });
@@ -468,6 +504,7 @@ function viewGuide(){
     ['Рынок в процентах', 'Как рынок оценивает шансы: П1 — победа хозяев, Х — ничья, П2 — победа гостей. Сумма — 100%, наценка уже убрана. Зелёная ячейка — фаворит рынка.'],
     ['Весы — движение рынка', 'Куда сдвинулся рынок с открытия и на сколько процентных пунктов. В списке весы с числом стоят возле той команды, чьи шансы выросли, и чаша опускается на её сторону.'],
     ['Категории', 'Г — гранд, С — середняк, А — аутсайдер: по местам команды за последние 10 сезонов внутри своего чемпионата, а не по одной игре.'],
+    ['Еврокубки и уровень лиг', 'В карточке матча Лиги чемпионов, Лиги Европы и Лиги конференций у каждой команды подписаны страна и уровень её лиги: ТОП-5, сильная, средняя, слабая. Категория считается внутри своей страны, поэтому середняк ТОП-5 лиги обычно сильнее середняка слабой лиги.'],
     ['Рынок и история', 'Серая полоска — шанс по рынку, зелёная — как заканчивались прошлые матчи с такой же картиной рынка. Рядом всегда число матчей: чем оно больше, тем надёжнее процент.'],
     ['Аномалия рынка · Pro', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка АР в списке.'],
     ['Калькулятор голов · Pro', 'Сколько голов в среднем ждать от каждой команды — по её играм дома и в гостях за 5 сезонов.'],
