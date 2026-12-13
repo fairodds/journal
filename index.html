@@ -332,6 +332,8 @@ td.tap{cursor:pointer;text-decoration:underline dotted var(--muted);text-underli
 :root[data-theme="light"] .mt1 .nm.bet{color:var(--hit)}
 .mt1 .nm.pull::after{content:" ◂";color:#7fb4ff;font-size:11px}
 .mt1 small{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* ДОБАВЛЕНО 13.12.26: форма последних 5 матчей кружочками (старый → свежий) */
+.fm{display:inline-flex;gap:2px;flex:none;vertical-align:middle}.fm i{width:7px;height:7px;border-radius:50%;background:#e3b341}.fm i.w{background:#3fb950}.fm i.l{background:#e5534b}
 .msc{display:flex;flex-direction:column;align-items:flex-end;font:700 16px/1.35 var(--f-num);font-variant-numeric:tabular-nums}
 .msc small{font:500 11px var(--f-ui);color:var(--muted)}
 .mco{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
@@ -741,6 +743,8 @@ const RT = v => v == null ? '' : ' ' + Number(v).toFixed(1);
 const PL = v => v == null ? '' : ', ' + v + ' м.';
 const TEAM = (n, bet, cat, rt, pl) => { const L = LET(cat); return `<div class="tm"><span class="cat c${L}" title="${cat || ''}">${L}</span><span class="nm">${bet ? '<strong>' + esc(n) + '</strong>' : esc(n)}</span><span class="mt"><span>рейт</span> ${rt == null ? '—' : Number(rt).toFixed(1)}</span><span class="mt"><span>место</span> ${pl == null ? '—' : pl}</span></div>`; };
 const R1 = v => v == null ? '—' : Number(v).toFixed(1);
+// ДОБАВЛЕНО 13.12.26: форма "WDLWW" → кружочки 🟢🟡🔴 (слева старый матч, справа свежий)
+const FMH = f => f ? `<span class="fm" title="${esc(f.replace(/W/g, '🟢').replace(/D/g, '🟡').replace(/L/g, '🔴'))}">${[...String(f)].map(c => `<i class="${c === 'W' ? 'w' : c === 'L' ? 'l' : 'd'}"></i>`).join('')}</span>` : '';
 const CAT = c => { const L = LET(c); return `<span class="cat c${L}" title="${c || ''}">${L}</span>`; };
 const MK = {p1:'П1', x:'Х', p2:'П2', f1:'Ф1(0)', f2:'Ф2(0)', tm:'ТМ2.5', tb:'ТБ2.5', oz:'ОЗ-Да', bf1:'Ф1 баскет', bf2:'Ф2 баскет', btb:'ТБ баскет', btm:'ТМ баскет'};
 const RULE = v => { if (!v) return ''; const m = String(v).match(/^(\w+)\s+([\d.]+)-([\d.]+)$/); return m ? `${MK[m[1]] || m[1]} ${m[2]}–${m[3]}` : v; };
@@ -1409,7 +1413,7 @@ function card(r, tr){
   const g = goals(r), s = SHIFT(r), b = r.sp === 'b';
   const H = (n, side) => { const bet = r.bo === (side ? 'П2' : 'П1'), cat = side ? r.ca : r.ch_, rt = side ? r.ra : r.rh, pl = side ? r.pa : r.ph;
     const pull = s != null && (side ? s < 0 : s > 0);
-    return `<div class="mt1">${CAT(cat)}<span class="nm${bet ? ' bet' : ''}${pull ? ' pull' : ''}">${esc(n)}</span>${rt != null || pl != null ? `<small>${rt != null ? Number(rt).toFixed(1) : '—'}${pl != null ? ' · ' + pl + ' ' + tx('м.') : ''}</small>` : ''}</div>`; };
+    return `<div class="mt1">${CAT(cat)}<span class="nm${bet ? ' bet' : ''}${pull ? ' pull' : ''}">${esc(n)}</span>${rt != null || pl != null ? `<small>${rt != null ? Number(rt).toFixed(1) : '—'}${pl != null ? ' · ' + pl + ' ' + tx('м.') : ''}</small>` : ''}${FMH(side ? r.fa : r.fh)}</div>`; };
   const sc = g ? `${g[0]}:${g[1]}${r.h1 ? `<small>(${esc(String(r.h1).replace(/\s*-\s*/, ':'))})</small>` : ''}` : '';
   const hit = k => g && r[k] != null && HIT[k](g, r);
   const cells = b
