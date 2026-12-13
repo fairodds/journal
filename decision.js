@@ -1,7 +1,9 @@
 /* ===== «Решение» и «Нелогичный кф» (добавлено 26.11.26; калькулятор голов: вето на ТМ, сигнал на ТБ; вкладка «✅ Решения» — 01.12.26;
    05.12.26: матмодель только с той же парой категорий, ОЗ-Да убран из решений) =====
    Подключается в index.html одной строкой после блока языков.
-   Работает поверх DATA, COLS, VIEWS, render() основной страницы. */
+   Работает поверх DATA, COLS, VIEWS, render() основной страницы.
+   ИЗМЕНЕНО 13.12.26: «Проверка по дню» — по дню недели Израиля (_dn0), как и раньше:
+   tz.js показывает время в выбранном часовом поясе, а расчёт от пояса не зависит. */
 (function(){
 'use strict';
 
@@ -243,7 +245,7 @@ function probe(s, m){
     for (const [lab, f] of steps){ rows = hist.filter(f); step = lab; if (rows.length >= 5){ ok = true; break; } }
     const st = stats(s, m, rows);
     if (i === 1){ const same = rows.filter(r => pair(r, m)); st._pairN = same.length; if (same.length >= 3) st._pair = stats(s, m, same);
-      if (m.dn){ const sd = rows.filter(r => r.dn === m.dn); st._dayN = sd.length; if (sd.length >= 3) st._day = stats(s, m, sd); } }
+      if (m._dn0 || m.dn){ const sd = rows.filter(r => (r._dn0 || r.dn) === (m._dn0 || m.dn)); st._dayN = sd.length; if (sd.length >= 3) st._day = stats(s, m, sd); } }
     return {name, step, rows, ok, st, req: REQ.includes(i)};
   });
 }
@@ -297,8 +299,8 @@ function panel(m){
       if (p.st._day){
         const ls = MKD[s].filter(([mk]) => p.st._day[mk] && p.st._day[mk].n)
           .map(([mk, lab]) => { const x = p.st._day[mk]; return `${S(lab)} <b class="${pc(x.roi)}">${pct(x.roi)}</b> (${x.w}/${x.n})`; }).join(' · ');
-        h += `<div class="dtot">${S('Проверка по дню')} ${S(m.dn)} · ${p.st._dayN} ${S('матч.')}: ${ls}</div>`;
-      } else h += `<div class="dstep">${S('Проверка по дню')} ${S(m.dn)} · ${p.st._dayN} ${S('матч.')} ${S('— меньше 3, не применяется')}</div>`;
+        h += `<div class="dtot">${S('Проверка по дню')} ${S(m._dn0 || m.dn)} · ${p.st._dayN} ${S('матч.')}: ${ls}</div>`;
+      } else h += `<div class="dstep">${S('Проверка по дню')} ${S(m._dn0 || m.dn)} · ${p.st._dayN} ${S('матч.')} ${S('— меньше 3, не применяется')}</div>`;
     }
     if (!p.req) h += `<div class="dstep">${S('На усмотрение — в решении не учитывается')}</div>`;
     if (p.rows.length){
