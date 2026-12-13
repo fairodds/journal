@@ -41,7 +41,8 @@ const L = () => (document.documentElement.lang || 'ru').slice(0, 2);
 const S = s => { const t = T[s]; if (!t) return s; const l = L(); return l === 'uk' ? t[0] : l === 'en' ? t[1] : s; };
 if (typeof TXD === 'object') Object.entries(T).forEach(([k, v]) => { if (!TXD[k]) TXD[k] = v; });
 // ИЗМЕНЕНО 09.12.26: ключ — дата и исходные названия команд (r.h переводится на язык сайта)
-const key = r => String(r.dt).slice(0, 8) + '|' + (r._o ? r._o.h : r.h) + '|' + (r._o ? r._o.a : r.a);
+// ИЗМЕНЕНО 13.12.26: дата по Израилю (_dt0), как в online.json — tz.js меняет r.dt под часовой пояс
+const key = r => String(r._dt0 || r.dt).slice(0, 8) + '|' + (r._o ? r._o.h : r.h) + '|' + (r._o ? r._o.a : r.a);
 const f2o = v => v == null ? '—' : (v >= 10 ? v.toFixed(1) : v.toFixed(2));
 /* сигнал: рынок, где bet365 даёт ≥ честный × 1.05 (лучший по перевесу) */
 function sig(o){
