@@ -85,6 +85,8 @@ function mount(){
     try { renderFilters(); renderCombo(); } catch(e){}
   });
   document.querySelectorAll('.lsw button').forEach(b => b.addEventListener('click', () => setTimeout(() => fill(sel), 0)));
+  // ДОБАВЛЕНО 13.12.26: язык теперь выбирается списком (i18n.js)
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'lsel') setTimeout(() => fill(sel), 0); });
 }
 mount();
 /* если база успела загрузиться раньше этого файла — перерисовать уже в нужном поясе */
