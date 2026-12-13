@@ -38,7 +38,9 @@ const T = {
      'At half-time of a football match the agent looks for similar matches in the database: the same half-time score and similar pre-match odds. From them it computes fair odds on the result and on a goal in the 2nd half and compares them with bet365 half-time odds. The column is in test mode.']
 };
 const L = () => (document.documentElement.lang || 'ru').slice(0, 2);
-const S = s => { const t = T[s]; if (!t) return s; const l = L(); return l === 'uk' ? t[0] : l === 'en' ? t[1] : s; };
+// ИЗМЕНЕНО 13.12.26: новые языки (ES PT DE FR IT PL TR) — через общий перевод сайта (i18n.js)
+const S = s => { const t = T[s]; if (!t) return s; const l = L(); return l === 'uk' ? t[0] : l === 'en' ? t[1] : (l !== 'ru' && typeof tx === 'function') ? tx(s) : s; };
+const MKT = m => typeof tok === 'function' ? tok(m) : m;   // П1 / Х / ТБ1.5 — на языке сайта
 if (typeof TXD === 'object') Object.entries(T).forEach(([k, v]) => { if (!TXD[k]) TXD[k] = v; });
 // ИЗМЕНЕНО 09.12.26: ключ — дата и исходные названия команд (r.h переводится на язык сайта)
 // ИЗМЕНЕНО 13.12.26: дата по Израилю (_dt0), как в online.json — tz.js меняет r.dt под часовой пояс
@@ -63,7 +65,7 @@ let FIRST = null;   // один ряд на матч (в базе матч бы�
 const isOnl = r => { if (r.sp === 'b' || !sig(ONL[key(r)])) return false; if (!FIRST){ FIRST = new Map(); DATA.forEach(x => { const k = key(x); if (x.sp !== 'b' && sig(ONL[k]) && !FIRST.has(k)) FIRST.set(k, x._i); }); } return FIRST.get(key(r)) === r._i; };
 VIEWS.push(['onl', '⚡ Онлайн', isOnl]);
 COLS.splice(COLS.findIndex(c => c.k === 'pair') + 1, 0, {k:'onl', only:['onl'], l:'Онлайн-решение', lh:'<small class="tst">ТЕСТ</small>', t:'txt onl', sep:true, nofilter:true,
-  get: r => { const o = ONL[key(r)]; if (!o) return played(r) ? '—' : S('ждёт перерыва'); const s = sig(o); return s ? S('ДА') + ' ' + s[1] : o.ht; }});
+  get: r => { const o = ONL[key(r)]; if (!o) return played(r) ? '—' : S('ждёт перерыва'); const s = sig(o); return s ? S('ДА') + ' ' + MKT(s[1]) : o.ht; }});
 
 const _render = render;
 render = function(){
@@ -88,9 +90,9 @@ render = function(){
     if (s){
       const w = played(r) ? won(o, s, r) : null;
       if (w !== null) td.classList.add(w ? 'hit' : 'onl-l');
-      td.innerHTML = `<button type="button" class="obtn" data-i="${r._i}"><b>${S('ДА')} — ${s[1]} @${f2o(s[2])}</b><small>${S('перерыв')} ${o.ht} · ${S('честный')} ${f2o(s[3])} · ${S('похожих')} ${o.n}${w === null ? '' : w ? ' ✓' : ' ✕'}</small></button>`;
+      td.innerHTML = `<button type="button" class="obtn" data-i="${r._i}"><b>${S('ДА')} — ${MKT(s[1])} @${f2o(s[2])}</b><small>${S('перерыв')} ${o.ht} · ${S('честный')} ${f2o(s[3])} · ${S('похожих')} ${o.n}${w === null ? '' : w ? ' ✓' : ' ✕'}</small></button>`;
     } else {
-      td.innerHTML = `<button type="button" class="obtn" data-i="${r._i}"><b>${o.ht}</b> <span class="onm">${hasBk ? S('НЕТ') : S('нет кф бука')}</span><small>П1 ${f2o(o.f1)} · Х ${f2o(o.fx)} · П2 ${f2o(o.f2)}</small></button>`;
+      td.innerHTML = `<button type="button" class="obtn" data-i="${r._i}"><b>${o.ht}</b> <span class="onm">${hasBk ? S('НЕТ') : S('нет кф бука')}</span><small>${MKT('П1')} ${f2o(o.f1)} · ${MKT('Х')} ${f2o(o.fx)} · ${MKT('П2')} ${f2o(o.f2)}</small></button>`;
     }
   });
 };
@@ -118,7 +120,7 @@ function oshow(r){
     .map(([k, lab, b, f]) => { const plus = b && b >= f * ONL_EDGE && b <= f * ONL_MAX, w = pl && won(o, [k], r);
       return `<tr><td>${lab}</td><td>${f2o(f)}</td><td class="${plus ? 'p' : ''}">${b ? f2o(b) : '—'}</td><td class="${w ? 'ok' : ''}">${pl ? (w ? '✓' : '') : '…'}</td></tr>`; }).join('');
   const verd = o.n < ONL_MIN_N ? `<span class="dbig dno" style="font-size:18px">${S('мало похожих матчей — решения нет')}</span>`
-    : s ? `<span class="dbig dyes">${S('ДА')} · ${s[1]} @${f2o(s[2])}</span>` : `<span class="dbig dno">${(o.b1 || o.bx || o.b2 || o.btb) ? S('НЕТ') : S('нет кф бука')}</span>`;
+    : s ? `<span class="dbig dyes">${S('ДА')} · ${MKT(s[1])} @${f2o(s[2])}</span>` : `<span class="dbig dno">${(o.b1 || o.bx || o.b2 || o.btb) ? S('НЕТ') : S('нет кф бука')}</span>`;
   el('osb').innerHTML = `<div class="dverd">${verd}</div>
 <div class="dstep">${S('Похожих матчей в базе')}: <b>≈${o.n}</b> (${S('такой же счёт 1-го тайма, П1 и тотал до матча ±7%')})</div>
 <div class="dpb"><table class="otbl"><tr><th>${S('Ставка')}</th><th>${S('честный')}</th><th>bet365</th><th>${S('Итог')}</th></tr>${rows}</table></div>
