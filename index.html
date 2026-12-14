@@ -483,7 +483,7 @@ td.tap{cursor:pointer;text-decoration:underline dotted var(--muted);text-underli
     <label>Название<input id="mkname" maxlength="40" autocomplete="off" placeholder="Например: Х 3.4 Хорватия"></label>
   </div>
   <!-- ИЗМЕНЕНО 14.12.26 (Игорь, просьба клиента): в одном фильтре можно отметить до 3 прогнозов сразу (например П1 + ТМ2.5) -->
-  <div class="mkrow mkb"><span class="mkt">Прогноз — можно отметить до 3</span><div class="mkbets" id="mkbets"><label><input type="checkbox" value="p1" checked>П1</label><label><input type="checkbox" value="x">Х</label><label><input type="checkbox" value="p2">П2</label><label><input type="checkbox" value="f1">Ф1(0)</label><label><input type="checkbox" value="f2">Ф2(0)</label><label><input type="checkbox" value="tm">ТМ2.5</label><label><input type="checkbox" value="tb">ТБ2.5</label><label><input type="checkbox" value="oz">ОЗ-да</label><label><input type="checkbox" value="bf1">Баскет: фора хозяев</label><label><input type="checkbox" value="bf2">Баскет: фора гостей</label><label><input type="checkbox" value="btb">Баскет: ТБ</label><label><input type="checkbox" value="btm">Баскет: ТМ</label></div></div>
+  <div class="mkrow mkb"><span class="mkt">Прогноз — можно отметить до 3</span><div class="mkbets" id="mkbets"><label><input type="checkbox" value="p1" checked>П1</label><label><input type="checkbox" value="x">Х</label><label><input type="checkbox" value="p2">П2</label><label><input type="checkbox" value="f1">Ф1(0)</label><label><input type="checkbox" value="f2">Ф2(0)</label><label><input type="checkbox" value="tm">ТМ2.5</label><label><input type="checkbox" value="tb">ТБ2.5</label><label><input type="checkbox" value="tm3">ТМ3</label><label><input type="checkbox" value="tb3">ТБ3</label><label><input type="checkbox" value="oz">ОЗ-да</label><label><input type="checkbox" value="bf1">Баскет: фора хозяев</label><label><input type="checkbox" value="bf2">Баскет: фора гостей</label><label><input type="checkbox" value="btb">Баскет: ТБ</label><label><input type="checkbox" value="btm">Баскет: ТМ</label></div></div>
   <p class="mkerr" id="mkerr" hidden></p>
   <div class="mkrow"><button type="submit" class="clear primary">Сохранить</button><button type="button" class="clear" id="mkcancel">Отмена</button></div>
 </form>
@@ -518,7 +518,7 @@ td.tap{cursor:pointer;text-decoration:underline dotted var(--muted);text-underli
   <div class="top"><h1>Комбо фильтр</h1><span class="sub">Матчи, которые подходят под ваши сохранённые фильтры.</span></div>
   <div class="seg spsw" role="group" aria-label="Вид спорта"><button type="button" data-s="f" aria-pressed="true">Футбол</button><button type="button" data-s="b" aria-pressed="false">Баскетбол</button></div>
   <label class="chk"><input type="checkbox" id="cplayed"> Показывать и сыгранные</label>
-  <div class="wrap fw"><table class="lt2"><thead><tr><th>Фильтр</th><th>ДН</th><th>Чемпионат</th><th>Дата</th><th>Счёт</th><th>Пари</th><th>Прогноз</th></tr></thead><tbody id="ctb"></tbody></table></div>
+  <div class="wrap fw"><table class="lt2"><thead><tr><th>Фильтр</th><th>ДН</th><th>Чемпионат</th><th>Дата</th><th>Счёт</th><th>Пари</th><th>Маржа</th><th>Прогноз</th></tr></thead><tbody id="ctb"></tbody></table></div>
   <p class="sub" id="cnote"></p>
 </div></section>
 <section id="v-about" hidden><div class="in"><article class="about"><h2>Как читать базу</h2>
@@ -769,7 +769,7 @@ const FMH = f => f ? `<span class="fm" title="${esc(f.replace(/W/g, '🟢').repl
 // ДОБАВЛЕНО 14.12.26: вкладка «Нелогичный кф» (её добавляет decision.js) — в таблице показываем форму команд
 const FMV = () => { const v = VIEWS.find(x => x[0] === view); return !!v && /нелогич/i.test(String(v[1])); };
 const CAT = c => { const L = LET(c); return `<span class="cat c${L}" title="${c || ''}">${L}</span>`; };
-const MK = {p1:'П1', x:'Х', p2:'П2', f1:'Ф1(0)', f2:'Ф2(0)', tm:'ТМ2.5', tb:'ТБ2.5', oz:'ОЗ-Да', bf1:'Ф1 баскет', bf2:'Ф2 баскет', btb:'ТБ баскет', btm:'ТМ баскет'};
+const MK = {p1:'П1', x:'Х', p2:'П2', f1:'Ф1(0)', f2:'Ф2(0)', tm:'ТМ2.5', tb:'ТБ2.5', tm3:'ТМ3', tb3:'ТБ3', oz:'ОЗ-Да', bf1:'Ф1 баскет', bf2:'Ф2 баскет', btb:'ТБ баскет', btm:'ТМ баскет'};
 const RULE = v => { if (!v) return ''; const m = String(v).match(/^(\w+)\s+([\d.]+)-([\d.]+)$/); return m ? `${MK[m[1]] || m[1]} ${m[2]}–${m[3]}` : v; };
 const COR = (n, roi) => n == null ? '—' : `${n} · ${roi > 0 ? '+' : ''}${Number(roi).toFixed(1)}%`;
 const LET = c => ({'гранд':'Г','середняк':'С','аутсайдер':'А'})[c] || '?';
@@ -1207,6 +1207,8 @@ function chipsOf(fl){
 function betOut(bet, r){
   const g = goals(r), o = r[bet]; if (!g) return null;
   if ((bet === 'f1' || bet === 'f2') && g[0] === g[1]) return 'p';
+  // ДОБАВЛЕНО 14.12.26: тотал 3 — ровно 3 гола = возврат
+  if ((bet === 'tm3' || bet === 'tb3') && g[0] + g[1] === 3) return 'p';
   // баскетбол: возврат, если фора или тотал легли ровно в линию
   if ((bet === 'bf1' || bet === 'bf2') && (r.bfl == null || g[0] + r.bfl === g[1])) return r.bfl == null ? null : 'p';
   if ((bet === 'btm' || bet === 'btb') && (r.btl == null || g[0] + g[1] === r.btl)) return r.btl == null ? null : 'p';
@@ -1250,14 +1252,14 @@ function renderCombo(){
   for (const f of L) for (const r of DATA){ if (!all && (r.sc || r.res)) continue; if (fMatch(f, r)) out.push([f, r]); }
   out.sort((a, b) => all ? b[1].ts - a[1].ts : a[1].ts - b[1].ts);
   el('cnote').textContent = L.length ? `Фильтров ${spName()}: ${L.length} · совпадений: ${out.length}` : '';
-  if (!L.length){ tb.innerHTML = `<tr><td colspan="7" class="emptyx">Фильтров для ${spName()} пока нет. Сначала сохраните хотя бы один фильтр в «Базе».</td></tr>`; return; }
-  if (!out.length){ tb.innerHTML = `<tr><td colspan="7" class="emptyx">${all ? 'Совпадений нет.' : 'Сейчас нет несыгранных матчей под ваши фильтры. Включите «Показывать и сыгранные», чтобы увидеть историю.'}</td></tr>`; return; }
+  if (!L.length){ tb.innerHTML = `<tr><td colspan="8" class="emptyx">Фильтров для ${spName()} пока нет. Сначала сохраните хотя бы один фильтр в «Базе».</td></tr>`; return; }
+  if (!out.length){ tb.innerHTML = `<tr><td colspan="8" class="emptyx">${all ? 'Совпадений нет.' : 'Сейчас нет несыгранных матчей под ваши фильтры. Включите «Показывать и сыгранные», чтобы увидеть историю.'}</td></tr>`; return; }
   tb.innerHTML = out.slice(0, 300).map(([f, r]) => {
     // ИЗМЕНЕНО 14.12.26: каждый прогноз фильтра — своей строкой со своим кф и итогом
     const bh = betsOf(f).map(b => { const res = betOut(b, r), o = r[b], cls = res === 'w' ? ' won' : res === 'l' ? ' lost' : '';
       return `<span class="bp${cls}">${esc(MK[b] || b)}${o != null ? ' @' + Number(o).toFixed(2) : ''}${res ? ' ' + ({w:'✓', l:'✕', p:'↩'})[res] : ''}</span>`; }).join('');
     return `<tr><td><button type="button" class="ico" data-id="${f.id}" aria-label="Открыть в базе">${EYE}</button><button type="button" class="fname" data-id="${f.id}">${esc(f.name)}</button></td><td class="c">${esc(r.dn)}</td><td>${esc(r.ch)}</td><td class="c">${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}</td>
-      <td class="c">${esc(r.sc ? String(r.sc).replace(/\s*-\s*/, ':') : '')}</td><td>${esc(r.h)} — ${esc(r.a)}</td>
+      <td class="c">${esc(r.sc ? String(r.sc).replace(/\s*-\s*/, ':') : '')}</td><td>${esc(r.h)} — ${esc(r.a)}</td><td class="c">${r.mg != null ? f2(r.mg) : '—'}</td>
       <td class="c">${bh}</td></tr>`; }).join('');
 }
 el('cplayed').addEventListener('change', renderCombo);
