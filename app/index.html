@@ -6,6 +6,7 @@
 <title>ЧК — футбольная аналитика</title>
 <!-- ДОБАВЛЕНО 07.12.26: страница приложения для Google Play. Данные — из той же базы сайта (../base/data/base.json) -->
 <!-- ИЗМЕНЕНО 08.12.26 (2): «%» в шапке колонок, пояснения под ⓘ, как отобраны похожие матчи, оговорка для еврокубков. -->
+<!-- ИЗМЕНЕНО 16.12.26: версия для Google Play — всё бесплатно (PRO всегда открыт, значков PRO и замков нет), своя шапка header-app.webp без слова «коэффициент», подпись ChK SPORTS вместо FAIRKOEF. -->
 <!-- ИЗМЕНЕНО 08.12.26: дизайн 2.0 — тёмная тема, шапка-баннер, матчи по лигам, П1·Х·П2 ячейками. Расчёты не менялись. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a110c">
@@ -162,7 +163,7 @@ const NM = (s, k) => { try { if (typeof nameIn === 'function'){ const v = nameIn
 const CATC = c => ({'гранд':'cg','середняк':'cs','аутсайдер':'ca'})[c] || 'cn';
 const CATB = c => `<span class="cat ${CATC(c)}">${esc(c || 'без рейтинга')}</span>`;
 const BACK = '<a class="back" href="#/" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
-const HEAD = (title, sub, opt) => `<header><div class="hrow">${opt && opt.back ? BACK : ''}<div style="min-width:0"><p class="k">FAIRKOEF</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${opt && opt.pro ? '<span class="prot">PRO</span>' : ''}</div></header>`;
+const HEAD = (title, sub, opt) => `<header><div class="hrow">${opt && opt.back ? BACK : ''}<div style="min-width:0"><p class="k">ChK SPORTS</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${opt && opt.pro ? '<span class="prot">PRO</span>' : ''}</div></header>`;
 
 /* ДОБАВЛЕНО 08.12.26: весы ЧК — чаша опускается у той команды, к которой сдвинулся рынок (side 0 — хозяева/левая, 1 — гости/правая) */
 const SCL = (side, c, sz) => { const t = side === 0 ? -20 : 20, d = side === 0 ? 7 : -7, pan = (x, dy) => `<g transform="translate(0 ${dy})"><path d="M${x} 16l-6 11M${x} 16l6 11" fill="none"/><path d="M${x - 7} 27h14a7 4.5 0 0 1-14 0Z" stroke="none" fill="${c}"/></g>`;
@@ -229,8 +230,6 @@ function route(){
   const m = h.match(/^#\/m\/(\d+)$/);
   const t = m ? 'list' : h === '#/guide' ? 'guide' : h === '#/stats' ? 'stats' : 'list';
   document.querySelectorAll('nav.tab a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (h === '#/pro-open-chk'){ try { localStorage.setItem('chk_pro', '1'); } catch(e){} PRO = true; location.replace('#/'); return; }
-  if (h === '#/pro-close-chk'){ try { localStorage.removeItem('chk_pro'); } catch(e){} PRO = false; location.replace('#/'); return; }
   if (h === '#/pro'){ viewPro(); window.scrollTo(0, 0); return; }
   if (h === '#/calc'){ document.querySelectorAll('nav.tab a').forEach(a => a.removeAttribute('aria-current')); viewCalc(); window.scrollTo(0, 0); return; }
   if (m && ALL[+m[1]]) viewMatch(ALL[+m[1]]);
@@ -241,9 +240,8 @@ function route(){
 }
 
 /* ДОБАВЛЕНО 07.12.26: Pro-доступ. Оплаты пока нет — открыть Pro может только владелец по секретной ссылке (#/pro-open-chk). Настоящая защита будет с подпиской Google Play. */
-let PRO = false;
+let PRO = true; // ИЗМЕНЕНО 16.12.26: первая версия в Google Play — всё бесплатно
 const LOCKI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-try { PRO = localStorage.getItem('chk_pro') === '1'; } catch(e){}
 const LOCK = (title, text) => `<a class="lock" href="#/pro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a1dd58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h2>${title}</h2><p>${text}</p></div><span class="pill">Pro</span></a>`;
 
 /* ДОБАВЛЕНО 07.12.26: аномалия рынка — фаворит рынка ниже соперника и по рейтингу за 10 сезонов, и по месту в таблице;
@@ -278,7 +276,7 @@ function illBox(r){
   const rows = [[`Фаворит рынка (${fn})`, pc(st.w, st.n)]];
   if (r.sp === 'f') rows.push(['Ничья', pc(st.d, st.n)]);
   rows.push([`Соперник (${on})`, pc(st.n - st.w - st.d, st.n)]);
-  return `<section class="box ill"><div class="bh"><h2>Аномалия рынка</h2><span class="prot" style="margin:0">PRO</span></div><p class="note" style="color:var(--ink);font-size:14px">${why} Рынок от неё не уходит — возможно, он знает больше (составы, травмы).</p>
+  return `<section class="box ill"><div class="bh"><h2>Аномалия рынка</h2></div><p class="note" style="color:var(--ink);font-size:14px">${why} Рынок от неё не уходит — возможно, он знает больше (составы, травмы).</p>
     ${st.n >= 20 ? `<div class="bh"><h2 style="font-size:14px">Так заканчивались такие матчи</h2><span>${st.n} матчей</span></div>${rows.map(([l, v]) => `<div class="hb"><span>${esc(l)}</span><div><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('')}
     <p class="note">Это все завершённые матчи с аномалией рынка в базе (${r.sp === 'f' ? 'футбол' : 'баскетбол'}). Причины расхождения неизвестны.</p>` : `<p class="note">Завершённых таких матчей в базе пока ${st.n} — статистику покажем от 20.</p>`}</section>`;
 }
@@ -336,7 +334,7 @@ function viewList(){
   const dates = [-1, 0, 1].map(i => new Date(today0() + i * 86400000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}));
   const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>';
   const BASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
-  let html = `<img class="ban" src="../header.webp" alt="Честный коэффициент. Статистика. Анализ. Справедливость." width="1600" height="533">
+  let html = `<img class="ban" src="header-app.webp" alt="ChK Sports Analytics. Статистика. Анализ." width="1600" height="533">
     <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>
       <div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
     <div class="chips2"><button class="pc on" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
@@ -409,7 +407,7 @@ function calcHtml(L, H, A, hn, an){
 /* ДОБАВЛЕНО 07.12.26: отдельный экран калькулятора (Pro) — выбор лиги, хозяев и гостей, как на странице calc сайта */
 let CSEL = {lg: '', h: '', a: ''};
 function viewCalc(){
-  const head = HEAD('Калькулятор голов', 'Модель Пуассона · 5 сезонов', {back: true, pro: true}) + '<main>';
+  const head = HEAD('Калькулятор голов', 'Модель Пуассона · 5 сезонов', {back: true}) + '<main>';
   if (!PRO){ $('app').innerHTML = head + LOCK('Калькулятор голов', 'Ожидаемые голы, тоталы и 1-й тайм по 5 сезонам.') + '</main>'; return; }
   if (!CALC){ $('app').innerHTML = head + '<div class="empty">Загрузка…</div></main>'; loadCalc().then(() => { if (location.hash === '#/calc') viewCalc(); }); return; }
   const L = Object.keys(CALC).sort((a, b) => a.localeCompare(b, 'ru'));
@@ -492,7 +490,7 @@ function viewStats(){
 }
 
 function viewPro(){
-  $('app').innerHTML = HEAD('ЧК Pro', 'Расширенная аналитика матча', {back: true, pro: true}) + `<main>
+  $('app').innerHTML = HEAD('ЧК Pro', 'Расширенная аналитика матча', {back: true}) + `<main>
     <section class="box"><ul class="pro-list">
       <li><b>Аномалия рынка</b> — матчи, где рынок делает фаворитом команду, которая слабее по рейтингу и таблице, и как такие матчи заканчивались.</li>
       <li><b>Калькулятор голов</b> — ожидаемые голы каждой команды, тоталы, «обе забьют» и 1-й тайм по 5 сезонам.</li></ul></section>
@@ -506,8 +504,8 @@ function viewGuide(){
     ['Категории', 'Г — гранд, С — середняк, А — аутсайдер: по местам команды за последние 10 сезонов внутри своего чемпионата, а не по одной игре.'],
     ['Еврокубки и уровень лиг', 'В карточке матча Лиги чемпионов, Лиги Европы и Лиги конференций у каждой команды подписаны страна и уровень её лиги: ТОП-5, сильная, средняя, слабая. Категория считается внутри своей страны, поэтому середняк ТОП-5 лиги обычно сильнее середняка слабой лиги.'],
     ['Рынок и история', 'Серая полоска — шанс по рынку, зелёная — как заканчивались прошлые матчи с такой же картиной рынка. Рядом всегда число матчей: чем оно больше, тем надёжнее процент.'],
-    ['Аномалия рынка · Pro', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка АР в списке.'],
-    ['Калькулятор голов · Pro', 'Сколько голов в среднем ждать от каждой команды — по её играм дома и в гостях за 5 сезонов.'],
+    ['Аномалия рынка', 'Рынок делает фаворитом команду, которая ниже соперника и по рейтингу, и по месту в таблице, и не уходит от неё. Метка АР в списке.'],
+    ['Калькулятор голов', 'Сколько голов в среднем ждать от каждой команды — по её играм дома и в гостях за 5 сезонов.'],
     ['Итоги', 'Как часто фаворит рынка на самом деле побеждал — по всем завершённым матчам базы.'],
     ['Это не совет', 'ЧК показывает только статистику. Приложение не принимает ставки, не продаёт прогнозы и не гарантирует результат.']
   ];
