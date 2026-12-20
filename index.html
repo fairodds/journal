@@ -109,6 +109,7 @@ footer .disc{flex-basis:100%;margin:2px 0 0;font-size:10.5px;line-height:1.5;opa
 .about .lead{font-size:16.5px;color:var(--muted)}
 /* заголовок раздела */
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.top.top-low{justify-content:center;margin:14px 0 0}.top.top-low h1{font-size:16px}
 h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.015em;text-wrap:balance}
 .sub{color:var(--muted);font-size:12.5px}
 /* ДОБАВЛЕНО 09.12.26: карточки-показатели базы */
@@ -481,10 +482,6 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
 <div class="hero"><img src="base/logo-banner.jpg" alt="Честный коэффициент. Статистика. Анализ. Справедливость." width="854" height="582"></div>
 <main>
 <section id="v-baza"><div class="in">
-<div class="top">
-  <h1>База карточек</h1>
-  <span class="sub" id="stamp">Загрузка базы…</span>
-</div>
 <div class="tabs" id="tabs" role="group" aria-label="Набор карточек"></div>
 <div class="tabs sub" id="tabs2" role="group" aria-label="ТВ" hidden></div>
 <!-- ИЗМЕНЕНО 09.12.26: «Калькулятор голов» и «Онлайн баскетбол» перенесены в верхнее меню -->
@@ -507,6 +504,11 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
 <button type="button" class="tbtn fsx" id="fsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Свернуть</button>
 <div class="pager" id="pager"></div>
 <div class="acts"><button type="button" class="clear" id="clrk">Очистить кф</button><button type="button" class="clear" id="mkf">Создать фильтр</button></div>
+<!-- ИЗМЕНЕНО 20.12.26 (Игорь): «База карточек · N карточек агента · обновлено» — не над таблицей, а внизу, под кнопками -->
+<div class="top top-low">
+  <h1>База карточек</h1>
+  <span class="sub" id="stamp">Загрузка базы…</span>
+</div>
 <form class="mkp" id="mkp" hidden>
   <div class="mkchips" id="mkchips"></div>
   <div class="mkrow">
