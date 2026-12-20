@@ -432,6 +432,29 @@ td.tap{cursor:pointer;text-decoration:underline dotted var(--muted);text-underli
   #tbl td .km{padding:3px 6px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ДОБАВЛЕНО 20.12.26 (Игорь): турнирная таблица чемпионата — кнопка 📊 в строке и в карточке матча, окно с полной таблицей */
+.ltb{font:600 12px var(--f-ui);padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;white-space:nowrap}
+.ltb:hover{border-color:var(--lime)}
+td .ltb{padding:0 4px;margin-left:4px;font-size:11px;line-height:18px;vertical-align:middle}
+body.ltmo{overflow:hidden}
+.ltm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.ltmb{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.ltmh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ltmh b{font-size:15px}
+.ltmh small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.ltx{min-width:40px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);font-size:20px;cursor:pointer}
+.ltmc{overflow:auto;padding:0 0 6px}
+.ltmc h4{margin:10px 12px 4px;font-size:13px;color:var(--lime)}
+:root[data-theme="light"] .ltmc h4{color:var(--hit)}
+table.lgt{border-collapse:separate;border-spacing:0;width:100%;min-width:480px;font-size:12.5px}
+table.lgt th,table.lgt td{white-space:nowrap;padding:6px 7px;text-align:center;font-variant-numeric:tabular-nums}
+table.lgt thead th{position:static;background:var(--head);color:var(--muted);font-weight:600;font-size:11.5px}
+table.lgt .t{text-align:left;position:sticky;left:0;z-index:1;background:var(--panel);font-weight:600}
+table.lgt thead th.t{background:var(--head);z-index:2}
+table.lgt tbody tr:nth-child(even) td.t{background:var(--zebra)}
+table.lgt td.o{font-weight:700}
+table.lgt tr.me td{background:var(--hit-soft)!important}
+table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 999px var(--hit-soft);color:var(--hit-txt)}
 </style>
 
 <header class="site"><div class="in">
@@ -1603,6 +1626,85 @@ function pinTable(){
 addEventListener('resize', () => { if (MODE === 't') requestAnimationFrame(pinTable); });
 syncMode(); syncBnav();
 if (DATA.length) render();
+})();
+</script>
+
+<script>
+/* ===== ДОБАВЛЕНО 20.12.26 (Игорь): турнирная таблица чемпионата =====
+   Бот выкладывает base/data/tables.json. Формат:
+   {"upd":"20.12 08:00","leagues":{"Италия Серия A":{"rows":[{"p":1,"t":"Интер","g":16,"w":12,"d":1,"l":3,"gf":35,"ga":14,"pts":37,"f":"WWDWW"}, …]}}}
+   Ключ лиги и названия команд — по-русски, как в base.json. Если в турнире группы: {"groups":[{"name":"Группа A","rows":[…]}, …]}.
+   Форма f — последние 5 матчей, слева старый, справа свежий (W победа, D ничья, L поражение), можно не давать.
+   Нет файла или нет лиги в файле — кнопки 📊 нет, сайт работает как раньше. */
+(function(){
+'use strict';
+Object.assign(TXD, {
+  'Турнирная таблица': ['Турнірна таблиця', 'League table'],
+  'Команда': ['Команда', 'Team'], 'И': ['І', 'P'], 'В': ['В', 'W'], 'Н': ['Н', 'D'], 'П': ['П', 'L'],
+  'Мячи': ["М'ячі", 'Goals'], 'Р': ['Р', 'GD'], 'О': ['О', 'Pts'], 'Форма': ['Форма', 'Form'],
+  '📊 Таблица': ['📊 Таблиця', '📊 Table'], 'Закрыть': ['Закрити', 'Close']
+});
+let TBL = {}, TUPD = '';
+const $ = id => document.getElementById(id);
+const key = r => (r && r._o && r._o.ch) || (r && r.ch);
+const tOf = r => r ? TBL[key(r)] : null;
+const nm = n => { try { return nameIn(n, LANG, 't'); } catch(e){ return n; } };
+const num = v => v == null ? '' : v;
+function groupsOf(t){ return Array.isArray(t.groups) && t.groups.length ? t.groups : [{name: '', rows: t.rows || []}]; }
+function tableHtml(rows, me, fm){
+  return `<table class="lgt"><thead><tr><th>#</th><th class="t">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>Р</th><th>О</th>${fm ? '<th>Форма</th>' : ''}</tr></thead><tbody>` +
+    rows.map((x, i) => { const gd = (x.gf != null && x.ga != null) ? x.gf - x.ga : x.gd;
+      return `<tr${me.includes(x.t) ? ' class="me"' : ''}><td>${num(x.p != null ? x.p : i + 1)}</td><td class="t">${esc(nm(x.t))}</td><td>${num(x.g)}</td><td>${num(x.w)}</td><td>${num(x.d)}</td><td>${num(x.l)}</td><td>${x.gf != null ? x.gf + ':' + x.ga : ''}</td><td>${gd == null ? '' : (gd > 0 ? '+' : '') + gd}</td><td class="o">${num(x.pts)}</td>${fm ? `<td>${FMH(x.f || '')}</td>` : ''}</tr>`; }).join('') + '</tbody></table>';
+}
+function openT(r){
+  const t = tOf(r); if (!t) return;
+  const me = [r._o ? r._o.h : r.h, r._o ? r._o.a : r.a];
+  const gs = groupsOf(t);
+  const fm = gs.some(g => (g.rows || []).some(x => x.f));
+  // в турнире с группами показываем только группы с командами матча, если такие есть
+  const mine = gs.filter(g => (g.rows || []).some(x => me.includes(x.t)));
+  const show = gs.length > 1 && mine.length ? mine : gs;
+  closeT();
+  const d = document.createElement('div');
+  d.className = 'ltm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Турнирная таблица');
+  d.innerHTML = `<div class="ltmb"><div class="ltmh"><div><b>${esc(r.ch)}</b><small><span>Турнирная таблица</span>${(t.upd || TUPD) ? ' · ' + esc(t.upd || TUPD) : ''}</small></div><button type="button" class="ltx" aria-label="Закрыть">×</button></div>
+    <div class="ltmc">${show.map(g => (g.name ? `<h4>${esc(g.name)}</h4>` : '') + tableHtml(g.rows || [], me, fm)).join('')}</div></div>`;
+  document.body.appendChild(d); document.body.classList.add('ltmo');
+  const b = d.querySelector('.ltx'); if (b) b.focus();
+}
+function closeT(){ document.querySelectorAll('.ltm').forEach(m => m.remove()); document.body.classList.remove('ltmo'); }
+// перехватываем нажатие раньше таблицы: кнопка 📊 стоит в ячейке «Чемпионат», которая сама по себе включает фильтр
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ltb');
+  if (b){ e.stopPropagation(); e.preventDefault(); openT(DATA[+b.dataset.pin]); return; }
+  if (e.target.closest('.ltx') || (e.target.classList && e.target.classList.contains('ltm'))){ e.stopPropagation(); closeT(); }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.ltm')) closeT(); });
+function addBtns(){
+  if (!Object.keys(TBL).length) return;
+  const tb = el('tbl').tBodies[0];
+  if (tb) tb.querySelectorAll('tr[data-pin]').forEach(tr => {
+    const i = +tr.dataset.pin, r = DATA[i], td = tr.querySelector('td.tap');
+    if (!td || td.querySelector('.ltb') || !tOf(r)) return;
+    td.insertAdjacentHTML('beforeend', `<button type="button" class="ltb" data-pin="${i}" aria-label="Турнирная таблица" title="Турнирная таблица">📊</button>`);
+  });
+  const cw = $('cards');
+  if (cw && !cw.hidden) cw.querySelectorAll('article.mc').forEach(a => {
+    const i = +a.dataset.pin, r = DATA[i], f = a.querySelector('.mcf');
+    if (!f || f.querySelector('.ltb') || !tOf(r)) return;
+    const g = f.querySelector('.gap'), h = `<button type="button" class="ltb" data-pin="${i}">📊 Таблица</button>`;
+    if (g) g.insertAdjacentHTML('beforebegin', h); else f.insertAdjacentHTML('beforeend', h);
+  });
+}
+const _render3 = render;
+render = function(){ _render3.apply(this, arguments); try { addBtns(); } catch(e){ console.error(e); } };
+$('vmode').addEventListener('click', () => setTimeout(addBtns));
+addEventListener('hashchange', () => setTimeout(addBtns));
+fetch('base/data/tables.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || typeof d !== 'object') return;
+  TBL = d.leagues && typeof d.leagues === 'object' ? d.leagues : d; TUPD = d.upd || '';
+  if (DATA.length) render();
+}).catch(() => {});
 })();
 </script>
 
