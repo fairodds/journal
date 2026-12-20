@@ -1664,7 +1664,12 @@ Object.assign(TXD, {
 let TBL = {}, TUPD = '';
 const $ = id => document.getElementById(id);
 const key = r => (r && r._o && r._o.ch) || (r && r.ch);
-const tOf = r => r ? TBL[key(r)] : null;
+// ИЗМЕНЕНО 20.12.26: у футбола и баскетбола бывают одинаковые названия лиг («Італія»). Баскетбол ищем как «… (баскетбол)»,
+// и проверяем вид спорта по самой таблице: у баскетбола нет очков (pts), у футбола есть.
+const isB = t => { const g = t && (t.rows || (t.groups && t.groups[0] && t.groups[0].rows)); const x = g && g[0]; return !!x && (x.pts == null); };
+const tOf = r => { if (!r) return null; const k = key(r), b = ((r._o && r._o.sp) || r.sp) === 'b';
+  if (b){ const t = TBL[k + ' (баскетбол)'] || TBL[k]; return t && isB(t) ? t : null; }
+  const t = TBL[k]; return t && !isB(t) ? t : null; };
 const nm = n => { try { return nameIn(n, LANG, 't'); } catch(e){ return n; } };
 const num = v => v == null ? '' : v;
 function groupsOf(t){ return Array.isArray(t.groups) && t.groups.length ? t.groups : [{name: '', rows: t.rows || []}]; }
