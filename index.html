@@ -272,6 +272,14 @@ td.sep{border-left:1px solid var(--line)}
 #tbl .scl .sct2{font-size:9px;line-height:1.1}
 /* ИЗМЕНЕНО 20.12.26 (Игорь): на компьютере таблица компактнее, шрифт как на Бет-Базе (Arial, мельче), чтобы «Решение» влезало без прокрутки */
 @media (min-width:900px){#tbl,#tbl td,#tbl th,#tbl td.num,#tbl td.stk,#tbl .tm .mt,#tbl thead input,#tbl tfoot input{font-family:Arial,Helvetica,sans-serif}#tbl td,#tbl td.num,#tbl td.stk{font-size:12px}#tbl thead th,#tbl tfoot tr.h th{font-size:11px}#tbl th,#tbl td{padding:3px 3px}#tbl td.c-ch{min-width:86px;max-width:126px}#tbl .km{font-size:11px;padding:3px 5px;margin:0 1px}#tbl button.dbtn{font-size:11.5px;padding:4px 8px}#tbl thead input,#tbl tfoot input{min-width:28px;font-size:11px;padding:3px 3px}}
+/* ИЗМЕНЕНО 20.12.26 (Игорь): строки ниже, таблица по высоте экрана — внизу сразу видны страницы и «Сбросить фильтры / Очистить кф / Создать фильтр» */
+@media (min-width:900px){.wrap{max-height:var(--wrapmax,calc(100vh - 150px));min-height:240px}#tbl th,#tbl td{padding:2px 3px}#tbl .ln,#tbl td.stk,#tbl td.c-dt,#tbl td.c-ch{line-height:1.12}#tbl .cat{width:14px;height:14px;line-height:14px;font-size:10px}#tbl button.dbtn{padding:3px 7px}#tbl .km{padding:2px 5px}.pager{margin-top:6px}.acts{margin-top:6px}}
+/* ИЗМЕНЕНО 20.12.26 (Игорь): плотность как на Бет-Базе — мелкий шрифт, строки впритык */
+@media (min-width:900px){#tbl td,#tbl td.num,#tbl td.stk,#tbl .tm .mt,#tbl td.team{font-size:11px}#tbl thead th,#tbl tfoot tr.h th{font-size:10.5px}#tbl th,#tbl td{padding:1px 3px}#tbl .ln,#tbl td.stk,#tbl td.c-dt,#tbl td.c-ch,#tbl td{line-height:1.08}#tbl .cat{width:12px;height:12px;line-height:12px;font-size:9px;border-radius:3px}#tbl button.dbtn{font-size:10.5px;padding:2px 6px}#tbl .km{font-size:10px;padding:1px 4px}#tbl .scl svg{width:18px;height:18px}#tbl thead input,#tbl tfoot input{font-size:10.5px;padding:2px 3px}#tbl td.c-ch{max-width:118px}}
+/* страницы слева, кнопки справа — в одну строку; нижнюю повторную шапку колонок прячем, фильтры-поля остаются */
+@media (min-width:900px){div#pager{justify-content:flex-start;margin-top:6px;gap:4px 10px}div#pager .rec{width:auto}div#pager button{padding:4px 9px;min-width:30px;font-size:12px}main div.acts{justify-content:flex-end;margin-top:-30px;pointer-events:none}main div.acts .clear{pointer-events:auto;padding:5px 12px;font-size:12.5px}#tbl tfoot tr.h{display:none}}
+/* таблица растягивается на всю ширину, без пустого места справа */
+@media (min-width:900px){table#tbl{width:100%;min-width:max-content}}
 th.sep{border-left:1px solid rgba(127,140,130,.35)}
 .pill{display:inline-block;font:600 11px var(--f-ui);padding:1px 7px;border-radius:9px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 .pill.tv3{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
@@ -1715,6 +1723,22 @@ fetch('base/data/tables.json', {cache:'no-store'}).then(r => r.ok ? r.json() : n
 })();
 </script>
 
+<script>
+/* ДОБАВЛЕНО 20.12.26 (Игорь): на компьютере высота таблицы подгоняется под экран, чтобы под ней без прокрутки страницы были видны страницы и кнопки */
+(function(){
+  function fit(){
+    var w=document.getElementById('wrap'), a=document.querySelector('.acts');
+    if(!w||!a) return;
+    if(innerWidth<900||document.body.classList.contains('fs')){ w.style.removeProperty('--wrapmax'); return; }
+    var wr=w.getBoundingClientRect(), top=wr.top+scrollY, below=a.getBoundingClientRect().bottom-wr.bottom;
+    w.style.setProperty('--wrapmax', Math.max(240, Math.floor(innerHeight-top-below-8))+'px');
+  }
+  var t; function later(){ clearTimeout(t); t=setTimeout(fit,60); }
+  addEventListener('resize',later); addEventListener('load',later);
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  later();
+})();
+</script>
 <script src="/online.js"></script>
 <!-- ДОБАВЛЕНО 13.12.26: выбор часового пояса (время матчей и «Сегодня/Завтра/Вчера» — в поясе пользователя) -->
 <script src="/tz.js"></script>
