@@ -251,6 +251,7 @@ td.stk{font:500 12.5px var(--f-num);text-align:center}
 /* кружки формы (В/Н/П) крупнее и ярче, с тёмной обводкой — не сливаются с фоном */
 .fm{gap:3px}.fm i{width:9px;height:9px;background:#facc15;box-shadow:0 0 0 1px rgba(0,0,0,.55)}.fm i.w{background:#22c55e}.fm i.l{background:#ef4444}
 table.lgt .fm i{width:11px;height:11px}
+#tbl td .ltb.lpr{float:right;margin:4px 0 0 8px}#tbl th .lth{float:right;margin-left:8px;font-size:10px;font-weight:700;color:var(--lime);white-space:nowrap}
 .cat.cГ{background:#22c55e;color:#06270f}.cat.cС{background:#facc15;color:#3a2c00}.cat.cА{background:#ef4444;color:#fff}
 th .hl{display:block;font-weight:400;font-size:10px;opacity:.8}
 th .vq{display:inline-block;margin:2px 1px 0;padding:1px 6px;border:1px solid currentColor;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -1665,7 +1666,7 @@ Object.assign(TXD, {
   'Турнирная таблица': ['Турнірна таблиця', 'League table'],
   'Команда': ['Команда', 'Team'], 'И': ['І', 'P'], 'В': ['В', 'W'], 'Н': ['Н', 'D'], 'П': ['П', 'L'],
   'Мячи': ["М'ячі", 'Goals'], 'Р': ['Р', 'GD'], 'О': ['О', 'Pts'], 'Форма': ['Форма', 'Form'],
-  '📊 Таблица': ['📊 Таблиця', '📊 Table'], 'Закрыть': ['Закрити', 'Close']
+  '📊 Таблица': ['📊 Таблиця', '📊 Table'], 'Таблица': ['Таблиця', 'Table'], 'Закрыть': ['Закрити', 'Close']
 });
 let TBL = {}, TUPD = '';
 const $ = id => document.getElementById(id);
@@ -1712,10 +1713,16 @@ function addBtns(){
   if (!Object.keys(TBL).length) return;
   const tb = el('tbl').tBodies[0];
   if (tb) tb.querySelectorAll('tr[data-pin]').forEach(tr => {
-    const i = +tr.dataset.pin, r = DATA[i], td = tr.querySelector('td.tap');
+    // ИЗМЕНЕНО 20.12.26 (Игорь): кнопка 📊 — справа в ячейке «Пари», перед категориями, а не у названия чемпионата
+    const i = +tr.dataset.pin, r = DATA[i], ln = tr.querySelector('td .ln'), td = ln ? ln.closest('td') : tr.querySelector('td.tap');
     if (!td || td.querySelector('.ltb') || !tOf(r)) return;
-    td.insertAdjacentHTML('beforeend', `<button type="button" class="ltb" data-pin="${i}" aria-label="Турнирная таблица" title="Турнирная таблица">📊</button>`);
+    td.insertAdjacentHTML('afterbegin', `<button type="button" class="ltb lpr" data-pin="${i}" aria-label="Турнирная таблица" title="Турнирная таблица">📊</button>`);
   });
+  // подпись над кнопками: в шапке колонки «Пари», справа — «Таблица ⬇»
+  const b0 = tb && tb.querySelector('button.ltb.lpr');
+  if (b0){ const td0 = b0.closest('td'), ix = [...td0.parentNode.children].indexOf(td0);
+    el('tbl').querySelectorAll('thead tr.h, tfoot tr.h').forEach(h => { const th = h.children[ix];
+      if (th && !th.querySelector('.lth')) th.insertAdjacentHTML('afterbegin', `<span class="lth">${tx('Таблица')} ⬇</span>`); }); }
   const cw = $('cards');
   if (cw && !cw.hidden) cw.querySelectorAll('article.mc').forEach(a => {
     const i = +a.dataset.pin, r = DATA[i], f = a.querySelector('.mcf');
