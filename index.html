@@ -280,6 +280,8 @@ td.sep{border-left:1px solid var(--line)}
 @media (min-width:900px){div#pager{justify-content:flex-start;margin-top:6px;gap:4px 10px}div#pager .rec{width:auto}div#pager button{padding:4px 9px;min-width:30px;font-size:12px}main div.acts{justify-content:flex-end;margin-top:-30px;pointer-events:none}main div.acts .clear{pointer-events:auto;padding:5px 12px;font-size:12.5px}#tbl tfoot tr.h{display:none}}
 /* таблица растягивается на всю ширину, без пустого места справа */
 @media (min-width:900px){table#tbl{width:100%;min-width:max-content}}
+/* «Весы» узкой колонкой; шрифт чуть крупнее за счёт освободившегося места */
+@media (min-width:900px){#tbl td.scl{width:52px;max-width:60px}#tbl td,#tbl td.num,#tbl td.stk,#tbl .tm .mt,#tbl td.team{font-size:12.5px}#tbl thead th{font-size:11.5px}}
 th.sep{border-left:1px solid rgba(127,140,130,.35)}
 .pill{display:inline-block;font:600 11px var(--f-ui);padding:1px 7px;border-radius:9px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 .pill.tv3{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
