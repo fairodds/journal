@@ -1246,6 +1246,17 @@ const SF_KEY = 'chk_filters_v1';
 let SAVED = [];
 try { SAVED = JSON.parse(localStorage.getItem(SF_KEY) || '[]') || []; } catch(e){ SAVED = []; }
 const saveSF = () => { try { localStorage.setItem(SF_KEY, JSON.stringify(SAVED)); } catch(e){} };
+// ДОБАВЛЕНО 21.12.26 (Игорь): готовые фильтры ЧК — сами появляются в «Моих фильтрах» у всех (один раз).
+// Если человек удалил такой фильтр, он больше не возвращается (id запоминается в chk_presets_seen).
+const PRESETS = [
+  {id:'chk-2112-1', name:'ЧК · Серия: открытие 1/4/7 + сейчас 1/4/6', view:'fea', filters:{p1o:'1.', xo:'4.', p2o:'7.', p1:'1.', x:'4.', p2:'6.'}, bets:['tb']},
+  {id:'chk-2112-2', name:'ЧК · Серия: Кат А/С + 1/4/4', view:'fea', filters:{kc:'=а/с', p1:'1.', x:'4.', p2:'4.'}, bets:['p1','tb']},
+  {id:'chk-2112-3', name:'ЧК · Серия: открытие 3/4/1 + маржа 7', view:'fea', filters:{p1o:'3.', xo:'4.', p2o:'1.', mg:'7.'}, bets:['p2']},
+];
+(() => { let seen = []; try { seen = JSON.parse(localStorage.getItem('chk_presets_seen') || '[]') || []; } catch(e){}
+  let add = false; for (const f of PRESETS){ if (seen.includes(f.id)) continue; seen.push(f.id);
+    if (!SAVED.some(x => String(x.id) === f.id)){ SAVED.push(JSON.parse(JSON.stringify(f))); add = true; } }
+  if (add) saveSF(); try { localStorage.setItem('chk_presets_seen', JSON.stringify(seen)); } catch(e){} })();
 const colOf = k => COLS.find(c => c.k === k);
 // фильтры и комбо делятся на футбол и баскетбол (по вкладке, на которой фильтр создан)
 const spOf = v => v === 'bsk' ? 'b' : 'f';
