@@ -50,6 +50,8 @@ header.ls{padding-top:10px;border-bottom:1px solid var(--line)}
 .chips2 .pc[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
 .chips2 b{background:var(--lime-d);color:var(--lime);border-radius:9px;padding:0 7px;font-size:12px;line-height:18px}
 main{padding:10px;display:flex;flex-direction:column;gap:8px}
+.allbar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:10px 0 2px;padding:10px 14px;border-radius:12px;border:1px solid var(--lime);background:rgba(161,221,88,.08);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.allbar b{color:var(--lime);font-weight:700;white-space:nowrap}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 12px}
 .note{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 details.info summary{font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;list-style:none;min-height:24px;display:flex;align-items:center}
@@ -430,6 +432,11 @@ const PRIO = {
 const RANK = r => { const i = (PRIO[r.sp] || []).indexOf(r.ch); return i >= 0 ? i : /кубок|cup|кубк/i.test(r.ch) ? 900 : 500; };
 /* ИЗМЕНЕНО 08.12.26: список 2.0 — шапка-баннер, матчи сгруппированы по лигам, П1·Х·П2 ячейками (фаворит рынка зелёный), весы — к кому сдвинулся рынок */
 let showDone = false, onlyIll = false;
+/* ДОБАВЛЕНО 21.12.26: фильтр аномалий — отдельный шаг в истории, кнопка «Назад» телефона возвращает ко всем матчам */
+const onList = () => !location.hash || location.hash === '#' || location.hash === '#/';
+function illOn(){ onlyIll = true; try { history.pushState({ill: 1}, ''); } catch(e){} viewList(); }
+function illOff(){ if (history.state && history.state.ill){ history.back(); return; } onlyIll = false; viewList(); }
+window.addEventListener('popstate', () => { const v = !!(history.state && history.state.ill); if (v !== onlyIll){ onlyIll = v; if (onList()) viewList(); } });
 function viewList(){
   const d0 = today0() + day * 86400000;
   const all = ALL.filter(r => r.sp === sport && localDay(r.ts) === d0), nIll = all.filter(r => ILL(r) && !goals(r)).length;
@@ -442,6 +449,8 @@ function viewList(){
     <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>
       <div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
     <div class="chips2"><button class="pc on" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
+  // ДОБАВЛЕНО 21.12.26: в режиме «Аномалия рынка» — полоса с ✕ для возврата ко всем матчам
+  if (onlyIll) html += `<button class="allbar" data-all type="button"><span>Только аномалии рынка</span><b>✕ Все матчи · ${all.length}</b></button>`;
   if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день аномалий рынка нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
   const f = sport === 'f', cols = f ? 'c3' : 'c2', labs = f ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
   const LT = c => `<i class="lt ${CATC(c)}">${({'гранд':'Г','середняк':'С','аутсайдер':'А'})[c] || '–'}</i>`;
@@ -465,7 +474,8 @@ function viewList(){
   $('app').innerHTML = html + '</main>';
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
   $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
-  const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { if (!PRO){ location.hash = '#/pro'; return; } onlyIll = !onlyIll; viewList(); };
+  const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { if (!PRO){ location.hash = '#/pro'; return; } onlyIll ? illOff() : illOn(); };
+  const ab = $('app').querySelector('[data-all]'); if (ab) ab.onclick = illOff;
 }
 
 /* ДОБАВЛЕНО 07.12.26: калькулятор голов — те же данные и формулы, что на странице calc/ сайта (5 завершённых сезонов, Пуассон) */
