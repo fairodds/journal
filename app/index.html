@@ -67,7 +67,7 @@ details.info[open] summary{color:var(--ink);margin-bottom:4px}
 .c3{grid-template-columns:40px minmax(0,1fr) 40px 40px 40px}
 .c2{grid-template-columns:64px minmax(0,1fr) 40px 40px} /* ИЗМЕНЕНО 21.12.26: трёхзначный счёт баскетбола (119:109) не залезает на команды */
 .gh{background:var(--card2)}
-.gh .gn{grid-column:1/3;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .gn{grid-column:1/3;font-size:12px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere} /* ИЗМЕНЕНО 21.12.26 (V3): длинное название лиги — до 2 строк */
 .gh .gn span{color:var(--muted);font-weight:500}
 .gh i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
 .row{border-top:1px solid var(--line)}
@@ -75,8 +75,8 @@ details.info[open] summary{color:var(--ink);margin-bottom:4px}
 .row .tm small{display:block;font-size:11px}
 .row .tm b{display:block;color:var(--ink);font-size:13px}
 .row .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
-.row .nm div{display:flex;align-items:center;gap:6px;min-width:0}
-.row .nm span{font-size:13px;font-weight:600;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm div{display:flex;align-items:center;gap:2px 6px;min-width:0;flex-wrap:wrap} /* ИЗМЕНЕНО 21.12.26 (V3): значки АР/весы уходят на новую строку, имя не рвётся */
+.row .nm span{font-size:13px;font-weight:600;line-height:17px;flex:1 1 0;min-width:min-content;overflow-wrap:normal} /* ИЗМЕНЕНО 21.12.26 (V3): длинное имя команды переносится целиком, без «…» */
 .row .nm .mv{margin-left:auto;padding-left:4px;display:flex;align-items:center;gap:2px;font-size:12px;font-style:normal;font-weight:800;color:var(--lime);white-space:nowrap;font-variant-numeric:tabular-nums}
 .scl{flex:none;display:block}
 .line{display:flex;align-items:center;gap:6px}
@@ -265,7 +265,8 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
   <a href="#/guide" data-t="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Как читать</a>
 </nav>
 <script src="/names.js"></script>
-<script src="i18n.js"></script><!-- ДОБАВЛЕНО 21.12.26: языки -->
+<script src="i18n.js"></script>
+<script src="chk_core.js"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
 <script>
 /* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
 const $ = id => document.getElementById(id);
@@ -286,25 +287,6 @@ let day = 0, sport = 'f';
 try { const s = sessionStorage.getItem('chk_ui'); if (s){ const o = JSON.parse(s); day = o.day || 0; sport = o.sport || 'f'; } } catch(e){}
 const saveUi = () => { try { sessionStorage.setItem('chk_ui', JSON.stringify({day, sport})); } catch(e){} };
 
-function goals(r){ const m = String(r.sc || '').match(/(\d+)\s*[-:]\s*(\d+)/); return m ? [+m[1], +m[2]] : null; }
-/* шансы рынка без маржи, в процентах: футбол [П1,Х,П2], баскетбол [П1,П2]; open=true — на открытии */
-function probs(r, open){
-  const v = r.sp === 'f' ? (open ? [r.p1o, r.xo, r.p2o] : [r.p1, r.x, r.p2]) : (open ? [r.p1o, r.p2o] : [r.p1, r.p2]);
-  if (v.some(x => x == null || !(+x > 1))) return null;
-  const s = v.reduce((a, x) => a + 1 / x, 0);
-  return v.map(x => (1 / x) / s * 100);
-}
-function round100(p){ // целые проценты с суммой 100
-  const f = p.map(Math.floor); let d = 100 - f.reduce((a, b) => a + b, 0);
-  p.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (d > 0){ f[i]++; d--; } });
-  return f;
-}
-/* сдвиг рынка от открытия (как «Весы» на сайте): >0 к хозяевам, <0 к гостям */
-function shift(r){
-  const o = probs(r, true), n = probs(r, false); if (!o || !n) return null;
-  if (r.sp === 'f') return Math.round(((n[0] - o[0]) - (n[2] - o[2])) / 2);
-  return Math.round(n[0] - o[0]);
-}
 function shiftText(s){
   if (s == null) return ['Нет данных об открытии рынка', 'none'];
   if (s === 0) return ['Рынок стоит на месте с открытия', 'none'];
@@ -358,21 +340,6 @@ let PRO = true; // ИЗМЕНЕНО 16.12.26: первая версия в Googl
 const LOCKI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const LOCK = (title, text) => `<a class="lock" href="#/pro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a1dd58" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h2>${title}</h2><p>${text}</p></div><span class="pill">Pro</span></a>`;
 
-/* ДОБАВЛЕНО 07.12.26: аномалия рынка — фаворит рынка ниже соперника и по рейтингу за 10 сезонов, и по месту в таблице;
-   баскетбол ещё: команды одной категории, разница в таблице ≤4 места, а фаворит рынка с котировкой ≤1.40.
-   Если весы уходят от фаворита рынка — не считаем. Еврокубки и кубки не берём: места в разных лигах не сравнить. */
-const CUP = /UEFA|AFC|CAF|чемпион|Европ|конференц|Кубок|Кубок|Ліга чемпіонів|Ліга Європи/i;
-function ILL(r){
-  if (r._ill !== undefined) return r._ill;
-  r._ill = null;
-  if (CUP.test(r.ch) || [r.rh, r.ra, r.ph, r.pa, r.p1, r.p2].some(v => v == null)) return null;
-  const fav = r.p1 < r.p2 ? 0 : 1, s = shift(r);
-  if (s != null && ((fav === 0 && s < 0) || (fav === 1 && s > 0))) return null;
-  const [fr, or] = fav === 0 ? [r.rh, r.ra] : [r.ra, r.rh], [fp, op] = fav === 0 ? [r.ph, r.pa] : [r.pa, r.ph];
-  if (fr > or && fp > op) r._ill = {fav, kind: 'A'};
-  else if (r.sp === 'b' && r.ch_ && r.ch_ === r.ca && Math.abs(r.ph - r.pa) <= 4 && Math.min(r.p1, r.p2) <= 1.40) r._ill = {fav, kind: 'B'};
-  return r._ill;
-}
 function illStats(sp){ // как заканчивались такие матчи в базе
   let n = 0, w = 0, d = 0;
   DONE.forEach(x => { if (x.sp !== sp) return; const k = ILL(x); if (!k) return; const g = goals(x); n++; if (k.fav === 0 ? g[0] > g[1] : g[1] > g[0]) w++; else if (g[0] === g[1]) d++; });
@@ -422,22 +389,6 @@ function euroNote(r){
   return `<p class="line m" style="align-items:flex-start">${SCL(a[2] < b[2] ? 0 : a[2] > b[2] ? 1 : 0, '#a3b3a8', 24)}<span>${txt}</span></p><p class="note" style="font-size:11px">Уровень лиги — оценка ЧК, примерно по коэффициентам УЕФА.</p>`;
 }
 
-/* ДОБАВЛЕНО 08.12.26: порядок турниров в списке — от самых важных к младшим (названия как в базе сайта).
-   Турнир, которого нет в списке, идёт после списка; кубки — в самом конце. Внутри турнира — по времени. */
-const PRIO = {
-  f: ['Лига чемпионов UEFA', 'Лига Европы UEFA', 'Лига конференций UEFA',
-      "Англія. Прем'єр-ліга", 'Іспанія', 'Італія', 'Німеччина', 'Франція. Ліга 1',
-      'Нідерланди', 'Португалія', 'Бельгія', 'Туреччина', 'Шотландія', 'Бразилія. Серія А', 'Англія. Чемпіоншип',
-      'Австрія', 'Швейцарія. Суперліга', 'Данія', 'Греція', 'Чехія', 'Норвегія', 'Швеція', 'Польща', 'Хорватія',
-      'Сербія', 'Україна', 'Румунія', 'Угорщина', 'Ізраїль', 'Південна Корея К Ліга 1', 'Австралія. А-Ліга',
-      'Словаччина', 'Болгарія', 'Словенія', 'Боснія і Герцеговина', 'Азербайджан', 'Вірменія', 'Північна Ірландія', 'Єгипет', 'Алжир',
-      'Італія. Серія Б', 'Іспанія. Сегунда', 'Німеччина. 2. Бундесліга', 'Франція. Ліга 2', 'Нідерланди. Ерсте Дивізіє',
-      'Туреччина. TFF 1. Лiг', 'Англія. Ліга 1', 'Англія. Ліга 2', 'Бразилія Серія B', 'Південна Корея К Ліга 2',
-      'Австрія 2 ліга', 'Данія 2 ліга', 'Швейцарія. Челлендж-ліга', 'Норвегія 1 дивізіон'],
-  b: ['Євроліга', 'НБА', 'Іспанія', 'Туреччина', 'Греція', 'Італія', 'Франція', 'Німеччина', 'Ізраїль', 'НЛБ',
-      'Литва', 'Польща', 'Хорватія', 'Словенія', 'Чехія', 'Данія', 'Китай', 'Корея', 'WNBA', 'Литва НБЛ']
-};
-const RANK = r => { const i = (PRIO[r.sp] || []).indexOf(r.ch); return i >= 0 ? i : /кубок|cup|кубк/i.test(r.ch) ? 900 : 500; };
 /* ИЗМЕНЕНО 08.12.26: список 2.0 — шапка-баннер, матчи сгруппированы по лигам, П1·Х·П2 ячейками (фаворит рынка зелёный), весы — к кому сдвинулся рынок */
 let showDone = false, onlyIll = false;
 /* ДОБАВЛЕНО 21.12.26: фильтр аномалий — отдельный шаг в истории, кнопка «Назад» телефона возвращает ко всем матчам */
@@ -493,20 +444,6 @@ function loadCalc(){
     .then(ps => { CALC = {}; ps.forEach(x => Object.assign(CALC, x)); return CALC; });
   return CALCP;
 }
-const normN = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яіїєґ0-9]/g, '');
-function calcFind(r){ // лига, где есть обе команды (по русскому или исходному названию)
-  if (!CALC) return null;
-  const RU = n => { try { return typeof nameIn === 'function' ? nameIn(n, 'ru', 't') : n; } catch(e){ return n; } }; // ИЗМЕНЕНО 21.12.26: ищем и по русскому имени — на других языках r._h переведено
-  const hn = [normN(r._h), normN(r.h), normN(RU(r.h))], an = [normN(r._a), normN(r.a), normN(RU(r.a))];
-  for (const lg of Object.keys(CALC)){
-    const T = CALC[lg].T || {}; let H = null, A = null;
-    for (const k of Object.keys(T)){ const n = normN(k); if (!H && hn.includes(n)) H = T[k]; if (!A && an.includes(n)) A = T[k]; }
-    if (H && A) return {L: CALC[lg].L, H, A};
-  }
-  return null;
-}
-const pois = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; };
-const cdf = (l, k) => { let s = 0; for (let i = 0; i <= k; i++) s += pois(l, i); return s; };
 function calcBox(r){
   if (r.sp !== 'f') return '';
   const m = calcFind(r);
@@ -516,8 +453,8 @@ function calcBox(r){
 /* ИЗМЕНЕНО 08.12.26: вид 2.0 — крупные ожидаемые голы с подписями и полоски вероятностей. Формулы те же. */
 function calcHtml(L, H, A, hn, an){
   const f2 = x => x.toFixed(2), pc = x => Math.round(x * 100);
-  const lh = H.gh * A.ca / L.g_h, la = A.ga * H.ch / L.g_a, lt = lh + la;
-  const lh1 = H.g1h * A.c1a / L.g1_h, la1 = A.g1a * H.c1h / L.g1_a, l1 = lh1 + la1;
+  const X = xg(L, H, A); if (!X) return `<section class="box"><h2>Ожидаемые голы</h2><p class="note">Недостаточно данных для отображения процентов.</p></section>`;
+  const {lh, la, lt, lh1, la1, l1} = X; // ИЗМЕНЕНО 21.12.26 (V3): формулы те же, вынесены в chk_core.js
   const tb = t => 1 - cdf(lt, Math.floor(t));
   const P = [['Больше 1.5', pc(tb(1.5))], ['Больше 2.5', pc(tb(2.5))], ['Больше 3.5', pc(tb(3.5))], ['Обе забьют', pc((1 - pois(lh, 0)) * (1 - pois(la, 0)))], ['Гол в 1-м тайме', pc(1 - pois(l1, 0))]];
   return `<section class="box"><div class="bh"><h2>Ожидаемые голы</h2><span>Пуассон · 5 сезонов</span></div>
@@ -704,5 +641,6 @@ window.addEventListener('hashchange', closeMenu);
 new MutationObserver(() => addMenuBtn()).observe($('app'), {childList: true});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
+<script src="open_day.js"></script>
 </body>
 </html>
