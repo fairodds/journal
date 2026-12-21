@@ -93,6 +93,7 @@
     n.nodeValue = v.replace(t, r);
   }
   function el(e){
+    if (e.tagName === 'IMG' && e.getAttribute('src') === 'header-app.webp') e.setAttribute('src', 'header-app-' + L + '.webp'); // баннер с надписью на языке
     for (const a of ATTR){ const v = e.getAttribute && e.getAttribute(a); if (v && CYR.test(v)){ const r = tr(v.trim()); if (r != null) e.setAttribute(a, r); } }
   }
   function walk(root){
