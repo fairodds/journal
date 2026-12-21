@@ -249,6 +249,9 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
 .mlist a:active,.mlist button:active{background:var(--card)}
 .mlist i{font-style:normal;width:24px;text-align:center;font-size:18px;flex:none}
 .mlist small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.mlang{display:flex;align-items:center;gap:14px;padding:10px 18px;color:var(--ink);font-size:15px}
+.mlang i{font-style:normal;width:24px;text-align:center;font-size:18px;flex:none}
+.mlang select{margin-left:auto;max-width:60%;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
 .msep{height:1px;background:var(--line);margin:6px 16px}
 .mver{margin-top:auto;padding:14px 18px 0;color:var(--muted);font-size:12px;text-align:center}
 .mtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);color:var(--ink);padding:10px 16px;border-radius:10px;z-index:70;font-size:13px}
@@ -262,11 +265,12 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
   <a href="#/guide" data-t="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Как читать</a>
 </nav>
 <script src="/names.js"></script>
+<script src="i18n.js"></script><!-- ДОБАВЛЕНО 21.12.26: языки -->
 <script>
 /* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const NM = (s, k) => { try { if (typeof nameIn === 'function'){ const v = nameIn(s, 'ru', k); if (v) return v; } } catch(e){} return s; };
+const NM = (s, k) => { try { if (typeof nameIn === 'function'){ const v = nameIn(s, window.APP_LANG || 'ru', k); /* ИЗМЕНЕНО 21.12.26: имена на языке приложения */ if (v) return v; } } catch(e){} return s; };
 const CATC = c => ({'гранд':'cg','середняк':'cs','аутсайдер':'ca'})[c] || 'cn';
 const CATB = c => `<span class="cat ${CATC(c)}">${esc(c || 'без рейтинга')}</span>`;
 const BACK = '<a class="back" href="#/" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
@@ -524,6 +528,7 @@ function calcHtml(L, H, A, hn, an){
 
 /* ДОБАВЛЕНО 07.12.26: отдельный экран калькулятора (Pro) — выбор лиги, хозяев и гостей, как на странице calc сайта */
 let CSEL = {lg: '', h: '', a: ''};
+const CN = (x, k) => (typeof CALC_NAME === 'function' ? CALC_NAME(x, k) : x); // ДОБАВЛЕНО 21.12.26: название на языке приложения, значение — прежнее
 function viewCalc(){
   const head = HEAD('Калькулятор голов', 'Модель Пуассона · 5 сезонов', {back: true}) + '<main>';
   if (!PRO){ $('app').innerHTML = head + LOCK('Калькулятор голов', 'Ожидаемые голы, тоталы и 1-й тайм по 5 сезонам.') + '</main>'; return; }
@@ -534,9 +539,9 @@ function viewCalc(){
   const T = Object.keys(CALC[CSEL.lg].T).sort((a, b) => a.localeCompare(b, 'ru'));
   if (!T.includes(CSEL.h)) CSEL.h = T[0];
   if (!T.includes(CSEL.a)) CSEL.a = T[1] || T[0];
-  const sel = (id, arr, v, lab) => `<label style="display:flex;flex-direction:column;gap:4px"><span class="note">${lab}</span><select id="${id}">${arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const sel = (id, arr, v, lab) => `<label style="display:flex;flex-direction:column;gap:4px"><span class="note">${lab}</span><select id="${id}">${arr.map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(CN(x, id === 'c_lg' ? 'l' : 't'))}</option>`).join('')}</select></label>`;
   $('app').innerHTML = head + `<section class="box">${sel('c_lg', L, CSEL.lg, 'Лига')}${sel('c_h', T, CSEL.h, 'Хозяева')}${sel('c_a', T, CSEL.a, 'Гости')}</section>`
-    + (CSEL.h === CSEL.a ? '<p class="note">Выбрана одна и та же команда.</p>' : calcHtml(CALC[CSEL.lg].L, CALC[CSEL.lg].T[CSEL.h], CALC[CSEL.lg].T[CSEL.a], CSEL.h, CSEL.a)) + '</main>';
+    + (CSEL.h === CSEL.a ? '<p class="note">Выбрана одна и та же команда.</p>' : calcHtml(CALC[CSEL.lg].L, CALC[CSEL.lg].T[CSEL.h], CALC[CSEL.lg].T[CSEL.a], CN(CSEL.h, 't'), CN(CSEL.a, 't'))) + '</main>';
   $('c_lg').onchange = e => { CSEL = {lg: e.target.value, h: '', a: ''}; viewCalc(); };
   $('c_h').onchange = e => { CSEL.h = e.target.value; viewCalc(); };
   $('c_a').onchange = e => { CSEL.a = e.target.value; viewCalc(); };
@@ -669,6 +674,7 @@ function menuHtml(){
     <a href="${PLAY_URL}" target="_blank" rel="noopener"><i>⭐</i><span>Оценить приложение<small>Оставить отзыв в Google Play</small></span></a>
     <a href="mailto:${DEV_MAIL}?subject=${encodeURIComponent('ChK Sports Analytics — отзыв')}"><i>✉️</i><span>Написать разработчику<small>Идеи, ошибки, пожелания</small></span></a>
     <button type="button" class="mshare"><i>🔗</i><span>Поделиться приложением</span></button>
+    <label class="mlang"><i>🌐</i><span>Язык</span><select aria-label="Язык">${(window.APP_LANGS || [['ru', 'RU · Русский']]).map(([c, n]) => `<option value="${c}"${c === (window.APP_LANG || 'ru') ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="msep"></div>
     <a href="/privacy.html" target="_blank" rel="noopener"><i>🔒</i><span>Политика конфиденциальности</span></a>
   </div>
@@ -677,10 +683,11 @@ function menuHtml(){
 function openMenu(){
   let m = document.querySelector('.msheet');
   if (!m){ m = document.createElement('div'); m.className = 'msheet'; m.innerHTML = menuHtml(); document.body.appendChild(m);
+    const ls = m.querySelector('.mlang select'); if (ls) ls.onchange = e => { if (window.setAppLang) setAppLang(e.target.value); }; // ДОБАВЛЕНО 21.12.26
     m.addEventListener('click', e => {
       if (e.target === m || e.target.closest('.mclose') || e.target.closest('.mlist a')) closeMenu();
       if (e.target.closest('.mshare')){
-        const d = {title: 'ChK Sports Analytics', text: 'Футбол и баскетбол в цифрах', url: PLAY_URL};
+        const d = {title: 'ChK Sports Analytics', text: (window.TR ? TR('Футбол и баскетбол в цифрах') : 'Футбол и баскетбол в цифрах'), url: PLAY_URL};
         if (navigator.share) navigator.share(d).catch(() => {});
         else if (navigator.clipboard) navigator.clipboard.writeText(PLAY_URL).then(() => toast('Ссылка скопирована'), () => {});
         closeMenu();
