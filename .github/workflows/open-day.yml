@@ -1,0 +1,41 @@
+# V3 (21.12.26). Ежедневная фиксация «Открытия дня от ЧК».
+# Фиксация «Открытия дня» по времени Израиля: окно 09:00–11:59 проверяет сам скрипт.
+# 06:00 / 07:00 / 08:00 UTC: зимой это 08 (пропуск), 09 (фиксация), 10 (запасной); летом — 09 (фиксация), 10 и 11 (запасные).
+# Запасные запуски ничего не перезаписывают: если файл дня уже есть, скрипт проверяет его целостность и выходит.
+# Режим --demo / --mock здесь НЕ используется никогда.
+name: open-day
+on:
+  schedule:
+    - cron: '0 6 * * *'
+    - cron: '0 7 * * *'
+    - cron: '0 8 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: open-day
+  cancel-in-progress: false
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: freeze
+        env: {TZ: Asia/Jerusalem}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then node tools/open_day.mjs --force; else node tools/open_day.mjs; fi
+      - name: commit only daily/
+        run: |
+          git config user.name "chk-open-day"
+          git config user.email "actions@users.noreply.github.com"
+          git add daily/
+          if git diff --cached --quiet; then echo "нечего коммитить"; exit 0; fi
+          git commit -m "open-day: $(TZ=Asia/Jerusalem date +%F)"
+          for i in 1 2 3; do
+            if git pull --rebase -q && git push -q; then echo "отправлено"; exit 0; fi
+            sleep $((i * 10))
+          done
+          echo "::error::не удалось отправить файл дня после 3 попыток"
+          exit 1
