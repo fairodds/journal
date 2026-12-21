@@ -65,7 +65,7 @@ details.info[open] summary{color:var(--ink);margin-bottom:4px}
 .grp{background:var(--card);border-radius:12px;overflow:hidden}
 .gh,.row{display:grid;gap:4px;align-items:center;padding:7px 10px}
 .c3{grid-template-columns:40px minmax(0,1fr) 40px 40px 40px}
-.c2{grid-template-columns:40px minmax(0,1fr) 40px 40px}
+.c2{grid-template-columns:64px minmax(0,1fr) 40px 40px} /* ИЗМЕНЕНО 21.12.26: трёхзначный счёт баскетбола (119:109) не залезает на команды */
 .gh{background:var(--card2)}
 .gh .gn{grid-column:1/3;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gh .gn span{color:var(--muted);font-weight:500}
@@ -496,7 +496,8 @@ function loadCalc(){
 const normN = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яіїєґ0-9]/g, '');
 function calcFind(r){ // лига, где есть обе команды (по русскому или исходному названию)
   if (!CALC) return null;
-  const hn = [normN(r._h), normN(r.h)], an = [normN(r._a), normN(r.a)];
+  const RU = n => { try { return typeof nameIn === 'function' ? nameIn(n, 'ru', 't') : n; } catch(e){ return n; } }; // ИЗМЕНЕНО 21.12.26: ищем и по русскому имени — на других языках r._h переведено
+  const hn = [normN(r._h), normN(r.h), normN(RU(r.h))], an = [normN(r._a), normN(r.a), normN(RU(r.a))];
   for (const lg of Object.keys(CALC)){
     const T = CALC[lg].T || {}; let H = null, A = null;
     for (const k of Object.keys(T)){ const n = normN(k); if (!H && hn.includes(n)) H = T[k]; if (!A && an.includes(n)) A = T[k]; }
