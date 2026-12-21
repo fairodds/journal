@@ -43,6 +43,10 @@ header.ls{padding-top:10px;border-bottom:1px solid var(--line)}
 .sw.dy{margin-left:auto}
 .sw.dy button{padding:0 7px}
 @media(max-width:420px){.sw button svg{display:none}.sw button{padding:0 8px}.sw.dy button{padding:0 7px}}
+/* ИЗМЕНЕНО 21.12.26: даты — отдельной строкой на всю ширину, меню справа от спорта */
+.drow{margin-top:6px}
+.drow .sw.dy{margin-left:0;flex:1}
+.drow .sw.dy button{flex:1;justify-content:center}
 .sw.dy button[aria-pressed="true"]{background:var(--ink);color:var(--lime-d);font-weight:700}
 .chips2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 .chips2 button,.chips2 a{height:36px;border-radius:18px;border:1px solid var(--lime);background:transparent;color:var(--lime);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:0;overflow:hidden;padding:0 8px}
@@ -446,8 +450,8 @@ function viewList(){
   const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>';
   const BASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
   let html = `<img class="ban" src="header-app.webp" alt="ChK Sports Analytics. Статистика. Анализ." width="1600" height="533">
-    <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>
-      <div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
+    <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div></div>
+    <div class="hrow drow"><div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
     <div class="chips2"><button class="pc on" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
   // ДОБАВЛЕНО 21.12.26: в режиме «Аномалия рынка» — полоса с ✕ для возврата ко всем матчам
   if (onlyIll) html += `<button class="allbar" data-all type="button"><span>Только аномалии рынка</span><b>✕ Все матчи · ${all.length}</b></button>`;
