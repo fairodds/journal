@@ -93,37 +93,34 @@ mount();
 if (typeof DATA !== 'undefined' && DATA && DATA.length){ try { apply(true); render(); } catch(e){} }
 })();
 
-
-/* ===== Фильтр «1Т>1» — в 1-м тайме больше одного гола (ДОБАВЛЕНО 22.12.26 по просьбе Игоря) =====
-   Колонка и фильтр ДА / НЕТ на вкладке «Футбол — все матчи», считается по счёту 1-го тайма (r.h1).
-   ДА — 2 гола и больше, НЕТ — 0 или 1 гол, пусто — матч не сыгран или счёта тайма нет.
-   Под таблицей — как часто это заходило в матчах, отобранных остальными фильтрами, и по всей базе.
-   Кф на 1-й тайм в базе нет, поэтому ROI не считается. На «Решение» и К/М фильтр не влияет. */
+/* ===== Прогноз «1Т>1» в форме «Создать фильтр» (ДОБАВЛЕНО 22.12.26 по просьбе Игоря) =====
+   Галочка рядом с П1, ТБ2.5, ОЗ-да… (только футбол). Зашло — если в 1-м тайме 2 гола и больше.
+   Кф на 1-й тайм в базе нет, поэтому, как у «ТС», показываем только сколько раз зашло, без ROI.
+   В самой таблице ничего не меняется: колонки 1Т>1 там нет (решение Игоря 22.12.26). */
 (function(){
-if (typeof COLS === 'undefined' || COLS.some(c => c.k === 'h1b')) return;
+const box = document.getElementById('mkbets');
+if (!box || typeof betOut !== 'function' || box.querySelector('input[value="ht1"]')) return;
 const h1g = r => { const m = r.sp === 'f' && r.sc && String(r.h1 || '').match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/); return m ? +m[1] + +m[2] : null; };
-const at = COLS.findIndex(c => c.k === 'oz');
-COLS.splice(at < 0 ? COLS.length : at, 0, {k:'h1b', only:['fea'], l:'1Т>1', t:'txt', sel:['да','нет'], hit:'h1b'});
-HIT.h1b = (g, r) => r.h1b === 'да';
-if (typeof TXD === 'object') Object.entries({'1Т>1': ['1Т>1', '1H>1'], 'Фильтр 1Т>1': ['Фільтр 1Т>1', 'Filter 1H>1'], 'да': ['так', 'yes'], 'нет': ['ні', 'no'], 'ДА': ['ТАК', 'YES'], 'НЕТ': ['НІ', 'NO']}).forEach(([k, v]) => { if (!TXD[k]) TXD[k] = v; });
-document.head.insertAdjacentHTML('beforeend', '<style>#tbl td.c-h1b{text-align:center}#h1st{margin-top:8px;text-align:center;font-size:12.5px;color:var(--muted)}#h1st b{color:var(--ink)}@media(min-width:900px){#h1st{text-align:left}}</style>');
-let DONE = null;
-function mark(){ if (DONE === DATA) return; for (const r of DATA){ const n = h1g(r); r.h1b = n == null ? null : n > 1 ? 'да' : 'нет'; } DONE = DATA; }
-function stat(){
-  let box = document.getElementById('h1st');
-  if (!box){ box = document.createElement('div'); box.id = 'h1st'; el('pager').insertAdjacentElement('beforebegin', box); }
-  box.hidden = view !== 'fea'; if (box.hidden) return;
-  const all = DATA.filter(VIEWS.find(v => v[0] === 'fea')[2]);
-  let rows = all;
-  for (const k in filters){ if (k === 'h1b') continue; const c = COLS.find(x => x.k === k); if (c) rows = rows.filter(r => match(c, r, filters[k])); }
-  if (Q) rows = rows.filter(r => [r.h, r.a, r.ch, r.dt, r.sc, r.dn].join(' ').toLowerCase().includes(Q));
-  if (DQ !== 'all') rows = rows.filter(r => { const d = dayDiff(r.dt); return DQ === 't' ? d <= 0 : DQ === 'm' ? d === 1 : DQ === 'y' ? d === -1 : (d <= 0 && d >= -6); });
-  const cnt = a => { const p = a.filter(r => r.h1b), y = p.filter(r => r.h1b === 'да').length; return [y, p.length, p.length ? Math.round(y / p.length * 100) + '%' : '—']; };
-  const s = cnt(rows), t = cnt(all), l = (document.documentElement.lang || 'ru').slice(0, 2);
-  const W = l === 'ru' ? ['1-й тайм больше 1', 'из', 'по всей базе'] : l === 'uk' ? ['1-й тайм більше 1', 'з', 'по всій базі'] : ['1st half over 1', 'of', 'whole database'];
-  box.innerHTML = `${W[0]}: <b>${s[0]} ${W[1]} ${s[1]} (${s[2]})</b>` + (rows.length !== all.length ? ` · ${W[2]} ${t[2]}` : '');
-}
-const _r = render;
-render = function(){ try { if (DATA) mark(); } catch(e){ console.error(e); } const out = _r.apply(this, arguments); try { stat(); } catch(e){ console.error(e); } return out; };
-if (DATA && DATA.length){ try { buildHead(); render(); } catch(e){ console.error(e); } }
+MK.ht1 = '1Т>1';
+if (typeof TXD === 'object' && !TXD['1Т>1']) TXD['1Т>1'] = ['1Т>1', '1H>1'];
+const oz = box.querySelector('input[value="oz"]'), lab = '<label><input type="checkbox" value="ht1">1Т&gt;1</label>';
+if (oz) oz.closest('label').insertAdjacentHTML('afterend', lab); else box.insertAdjacentHTML('beforeend', lab);
+const _out = betOut, _stat = betStat, _rf = renderFilters;
+betOut = function(bet, r, f){ if (bet !== 'ht1') return _out(bet, r, f); const n = h1g(r); return n == null ? null : n > 1 ? 'w' : 'l'; };
+betStat = function(f, bet){
+  bet = bet || betsOf(f)[0]; if (bet !== 'ht1') return _stat(f, bet);
+  let cnt = 0, n = 0, w = 0;
+  for (const r of DATA){ if (!fMatch(f, r)) continue; cnt++; const x = betOut('ht1', r, f); if (x){ n++; if (x === 'w') w++; } }
+  return {cnt, n, w, roi: null};
+};
+/* раздел «Фильтры»: рядом с прогнозом — сколько раз зашло */
+renderFilters = function(){
+  _rf.apply(this, arguments);
+  const L = mySF(), trs = el('ftb').rows;
+  L.forEach((f, i) => { const j = betsOf(f).indexOf('ht1'); if (j < 0 || !trs[i]) return;
+    const c = trs[i].cells[trs[i].cells.length - 1].querySelectorAll('.chip')[j], s = betStat(f, 'ht1');
+    if (c && s.n) c.insertAdjacentHTML('beforeend', `<span> · ${s.w}/${s.n} (${Math.round(s.w / s.n * 100)}%)</span>`); });
+};
+if (DATA && DATA.length && !el('v-filters').hidden) renderFilters();
+if (DATA && DATA.length && !el('v-combo').hidden) renderCombo();
 })();
