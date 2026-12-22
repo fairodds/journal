@@ -138,7 +138,6 @@ const css = document.createElement('style'); css.textContent = `
 .od-tag{align-self:flex-start;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--lime)}
 .od-n{margin:6px 12px 0;font-size:11px;color:var(--muted)}
 .od-why h2{color:var(--lime)}
-.od-why .od-wy{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink)}
 .od-why .note{margin-top:4px}
 @media(min-width:900px){.od-s{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.od-one .od-s{grid-template-columns:minmax(0,1fr)}.od-dots{display:none}}`;
 document.head.appendChild(css);
@@ -152,22 +151,16 @@ document.addEventListener('keydown', e => { const s = document.activeElement; if
 
 /* ДОБАВЛЕНО 22.12.26 по просьбе Игоря: в карточке матча — почему он попал в «Открытие дня».
    Только показ: читает тот же зафиксированный файл дня, отбор и расчёты не меняются. */
-function why(p){
-  if (p.kind === 'ill_f' || p.kind === 'ill_b'){ const i = p.fav === 0 ? 0 : p.p.length - 1;
-    return [`Рынок делает фаворитом команду, которая ниже соперника и по рейтингу за 10 сезонов, и по месту в таблице. Среди таких матчей дня здесь рынок увереннее всего: ${p.p[i]}% на фаворита.`]; }
-  if (p.kind === 'top') return ['Обе команды — гранды или середняки, а явного фаворита у рынка нет (не больше 65%). Среди таких матчей дня этот самый ровный.'];
-  if (p.kind === 'goals') return [`Больше всего ожидаемых голов среди матчей дня по калькулятору голов: ${Number(p.lt).toFixed(1)}. Вероятность «больше 2.5» по модели — ${p.o25}%.`];
-  if (p.kind === 'eq'){ const a = p.p[0], b = p.p[p.p.length - 1], out = [`Шансы хозяев и гостей по оценке рынка ближе всего друг к другу среди матчей дня: ${a}% и ${b}%.`];
-    // порог 20 п.п. действует с open-day v3.1; у дней, зафиксированных раньше, эту строку не пишем
-    if (Math.abs(a - b) <= 21) out.push('Интригой считаем матч, где разница шансов хозяев и гостей не больше 20 процентных пунктов.');
-    out.push(p.tier === 'reserve' ? 'В 10 главных лигах подходящего матча не было, поэтому он взят из остальных лиг.' : 'Сначала смотрим 10 главных лиг, потом остальные.');
-    return out; }
-  return [];
+function why(p){   // ИЗМЕНЕНО 22.12.26 (Игорь): одна короткая фраза
+  const main = p.tier !== 'reserve';
+  if (p.kind === 'ill_f' || p.kind === 'ill_b') return 'Рынок считает фаворитом команду, которая ниже соперника и по рейтингу, и в таблице.';
+  if (p.kind === 'top') return 'Обе команды — гранды или середняки, явного фаворита у рынка нет.';
+  if (p.kind === 'goals') return `Больше всего ожидаемых голов ${main ? 'в 10 главных лигах сегодня' : 'сегодня вне 10 главных лиг'}: ${Number(p.lt).toFixed(1)}.`;
+  return `Самые близкие шансы хозяев и гостей ${main ? 'в 10 главных лигах сегодня' : 'сегодня вне 10 главных лиг'}: ${p.p[0]}% и ${p.p[p.p.length - 1]}%.`;
 }
 function whyHtml(p){
   const [ic, lb] = KINDS[p.kind];
-  return `<section class="box od-why"><h2>${ic} <span>${lb}</span></h2><p class="od-wy"><span>Почему матч в «Открытии дня»</span></p>${why(p).map(t => `<p class="note"><span>${t}</span></p>`).join('')}
-    <p class="note"><span>Отбор автоматический, по одному правилу каждый день, и фиксируется утром. Это статистика, а не рекомендация.</span></p></section>`;
+  return `<section class="box od-why"><h2>${ic} <span>${lb}</span></h2><p class="note"><span>${why(p)}</span></p></section>`;
 }
 const origM = viewMatch;
 viewMatch = function(r){ origM(r);

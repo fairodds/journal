@@ -283,6 +283,7 @@ const SCL = (side, c, sz) => { const t = side === 0 ? -20 : 20, d = side === 0 ?
   return `<svg class="scl" width="${sz || 20}" height="${sz || 20}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 12v25M15 39h18"/><path d="M10 16h28" transform="rotate(${t} 24 16)"/></g><g stroke="${c}" stroke-width="2.4" stroke-linecap="round">${pan(13, d)}${pan(35, -d)}</g><circle cx="24" cy="11" r="3" fill="${c}"/></svg>`; };
 
 let ALL = [], MATCHES = [], DONE = [];
+const SIG = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + '.' + h; };   // короткий отпечаток текста
 let day = 0, sport = 'f';
 try { const s = sessionStorage.getItem('chk_ui'); if (s){ const o = JSON.parse(s); day = o.day || 0; sport = o.sport || 'f'; } } catch(e){}
 const saveUi = () => { try { sessionStorage.setItem('chk_ui', JSON.stringify({day, sport})); } catch(e){} };
@@ -590,7 +591,7 @@ function viewGuide(){
     ${it.map(([t, d], i) => `<section class="box"><div class="gi"><span>${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></div></section>`).join('')}</main>`;
 }
 
-fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot)
+fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => { window.BASE_SIG = SIG(t); boot(JSON.parse(t)); })   // ИЗМЕНЕНО 22.12.26: отпечаток базы — для автообновления
   .catch(() => { $('app').innerHTML = '<div class="empty">Не удалось загрузить данные. Проверьте интернет и откройте приложение ещё раз.</div>'; });
 
 /* ДОБАВЛЕНО 21.12.26 (Игорь): меню приложения ☰ — отзыв в Google Play, написать разработчику, поделиться, разделы */
@@ -642,5 +643,6 @@ new MutationObserver(() => addMenuBtn()).observe($('app'), {childList: true});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 <script src="open_day.js"></script>
+<script src="update.js"></script><!-- ДОБАВЛЕНО 22.12.26: автообновление при входе -->
 </body>
 </html>
