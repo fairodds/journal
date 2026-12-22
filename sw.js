@@ -10,8 +10,10 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
     fetch(r, fresh(r)).then(res => {
+      // ИЗМЕНЕНО: сервер ответил ошибкой (5xx) — берём последнюю сохранённую копию, если она есть. 404 — это «файла ещё нет», его не подменяем
+      if (res.status >= 500) return caches.match(r, {ignoreSearch: true}).then(c => c || res);
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
       return res;
-    }).catch(() => caches.match(r, {ignoreSearch: true}))
+    }).catch(() => caches.match(r, {ignoreSearch: true}).then(c => c || Response.error()))
   );
 });

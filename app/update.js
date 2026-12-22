@@ -11,7 +11,7 @@ let code0 = null, stamp0 = null, day0 = new Date().toDateString(), last = Date.n
 const stamp = () => fetch('./', {method: 'HEAD', cache: 'no-store'}).then(r => r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : Promise.reject(r.status));
 const text = u => fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.text() : Promise.reject(r.status));
 const codeSig = () => Promise.all(CODE.map(text)).then(a => a.map(SIG).join('|'));
-const idle = () => (location.hash === '' || location.hash === '#/') && !onlyIll && !document.querySelector('.msheet.on');
+const idle = () => ['', '#/', '#/list'].includes(location.hash) && !onlyIll && !document.querySelector('.msheet.on');
 function apply(){
   if (!need || !idle() || document.visibilityState !== 'visible') return;
   try { const t = +sessionStorage.getItem('chk_upd') || 0; if (Date.now() - t < GAP) return; sessionStorage.setItem('chk_upd', Date.now()); } catch(e){}

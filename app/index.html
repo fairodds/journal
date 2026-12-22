@@ -23,13 +23,21 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+body{min-height:100vh;padding-bottom:var(--nav,calc(60px + env(safe-area-inset-bottom,0px)))}
 button{font:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:560px;margin:0 auto}
-.ban{display:block;width:100%;height:auto;aspect-ratio:1600/533;background:#000}
+/* ИЗМЕНЕНО 22.12.26 (прототип): шапка ниже на 30%, пропорции те же */
+.banw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 6px 4px;background:#000}
+.ban{display:block;flex:0 1 300px;min-width:0;width:100%;max-width:300px;height:auto;aspect-ratio:1600/533}   /* логотип целиком на любом экране, не выше 100 px */
+.banw .mbtn{flex:none;margin-left:auto;background:none;border-color:transparent}
+/* Футбол и Баскетбол — строго пополам */
+.sw.sp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;background:none;padding:0}
+.sw.sp button{height:auto;min-height:48px;justify-content:center;font-size:15px;min-width:0;white-space:normal;border-radius:14px;background:var(--card);gap:8px;overflow-wrap:anywhere}
+.sw.sp button svg{display:block;width:18px;height:18px;flex:none}
+.sw.sp button[aria-pressed="true"]{font-weight:600 !important}
 header{background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;position:sticky;top:0;z-index:5}
-header.ls{padding-top:10px;border-bottom:1px solid var(--line)}
+header.ls{padding-inline:10px;padding-top:10px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:10px}
 .hrow h1{margin:0;font-size:20px;font-weight:800;line-height:1.2}
 .hrow p{margin:2px 0 0;font-size:12px;color:var(--muted)}
@@ -147,8 +155,8 @@ select{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);pa
 .gi>span{width:36px;height:36px;border-radius:10px;background:var(--cell);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
 .gi h3{margin:0 0 3px;font-size:14px;font-weight:700}
 .gi p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
-nav.tab{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0f1912;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:6}
-nav.tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted)}
+nav.tab{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;min-height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0f1912;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:6}
+nav.tab a{min-width:0;text-align:center;line-height:1.1;padding:7px 2px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted)}
 nav.tab a[aria-current="page"]{color:var(--lime);font-weight:700}
 @media(min-width:600px){html,body{background:#050906}.wrap{background:var(--bg);min-height:100vh}}
 /* Карточка матча 3.0 — стили изолированы от остальных экранов. */
@@ -255,18 +263,45 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
 .msep{height:1px;background:var(--line);margin:6px 16px}
 .mver{margin-top:auto;padding:14px 18px 0;color:var(--muted);font-size:12px;text-align:center}
 .mtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);color:var(--ink);padding:10px 16px;border-radius:10px;z-index:70;font-size:13px}
+/* ПРОТОТИП 22.12.26: увеличенный шрифт телефона и узкие экраны — подписи переносятся, а не обрезаются */
+.c3{grid-template-columns:minmax(40px,auto) minmax(0,1fr) 40px 40px 40px}
+.c2{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 40px 40px}
+.hb,.match-page .hb{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(36px,auto)}
+.xg b{font-size:clamp(22px,7.5vw,30px)}
+.row .tm{white-space:nowrap}
+.row .nm span.brk{min-width:0;overflow-wrap:anywhere}
+.gh i{white-space:normal;line-height:1.15}
+.chips2 button,.chips2 a{height:auto;min-height:36px;white-space:normal;line-height:1.15;text-align:center;padding:4px 8px}
+.xg small{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.match-page .trio p{overflow-wrap:anywhere;hyphens:auto}
+.match-page .trio div{padding-inline:2px}
+.match-page .cat{overflow-wrap:anywhere}
+.match-page .vs .t b,.od-t{overflow-wrap:anywhere}
+.match-page .pair{grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto}
+@media(max-width:340px){.match-page .trio p{font-size:11px}}
+/* ПРОТОТИП 22.12.26: пояснения обозначений на экране «Матчи» */
+@media(max-width:340px){.chips2 button,.chips2 a{font-size:11.5px;padding:0 4px;gap:4px}}
+.lgd{background:var(--card);border-radius:12px;padding:4px 12px}
+.lgd summary{min-height:36px !important}
+.lgd summary::after{content:'+';margin-left:auto;font-size:18px;color:var(--lime)}
+.lgd[open] summary::after{content:'−'}
+.lgd dl{margin:0 0 8px;display:grid;gap:10px}
+.lgd dt{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lgd dd{margin:3px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.mlist i svg{width:20px;height:20px;display:block;margin:0 auto;color:var(--lime)}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="empty">Загрузка…</div></div>
 <nav class="tab" aria-label="Разделы">
-  <a href="#/" data-t="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Матчи</a>
+  <a href="#/" data-t="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
+  <a href="#/list" data-t="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Матчи</a>
   <a href="#/stats" data-t="stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Итоги</a>
   <a href="#/guide" data-t="guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>Как читать</a>
 </nav>
-<script src="/names.js"></script>
-<script src="i18n.js"></script>
-<script src="chk_core.js"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
+<script src="/names.js?v=405124b0"></script>
+<script src="i18n.js?v=1ef6711f"></script>
+<script src="chk_core.js?v=cb0715f0"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
 <script>
 /* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
 const $ = id => document.getElementById(id);
@@ -274,9 +309,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const NM = (s, k) => { try { if (typeof nameIn === 'function'){ const v = nameIn(s, window.APP_LANG || 'ru', k); /* ИЗМЕНЕНО 21.12.26: имена на языке приложения */ if (v) return v; } } catch(e){} return s; };
 const CATC = c => ({'гранд':'cg','середняк':'cs','аутсайдер':'ca'})[c] || 'cn';
 const CATB = c => `<span class="cat ${CATC(c)}">${esc(c || 'без рейтинга')}</span>`;
-const BACK = '<a class="back" href="#/" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
+let FROM = '#/';   // откуда открыли карточку: «Главная», «Матчи» или «Фокус дня» — туда и ведёт «Назад»
+const BACK = () => '<a class="back" href="' + FROM + '" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
 const XBTN = '<a class="xbtn" href="#/" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>';
-const HEAD = (title, sub, opt) => `<header><div class="hrow">${opt && opt.back ? BACK : ''}<div style="min-width:0"><p class="k">ChK SPORTS</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${opt && opt.pro ? '<span class="prot">PRO</span>' : ''}${opt && opt.close ? XBTN : ''}</div></header>`;
+const HEAD = (title, sub, opt) => `<header><div class="hrow">${opt && opt.back ? BACK() : ''}<div style="min-width:0"><p class="k">ChK SPORTS</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${opt && opt.pro ? '<span class="prot">PRO</span>' : ''}${opt && opt.close ? XBTN : ''}</div></header>`;
 
 /* ДОБАВЛЕНО 08.12.26: весы ЧК — чаша опускается у той команды, к которой сдвинулся рынок (side 0 — хозяева/левая, 1 — гости/правая) */
 const SCL = (side, c, sz) => { const t = side === 0 ? -20 : 20, d = side === 0 ? 7 : -7, pan = (x, dy) => `<g transform="translate(0 ${dy})"><path d="M${x} 16l-6 11M${x} 16l6 11" fill="none"/><path d="M${x - 7} 27h14a7 4.5 0 0 1-14 0Z" stroke="none" fill="${c}"/></g>`;
@@ -324,14 +360,17 @@ function route(){
   const h = location.hash || '#/';
   const m = h.match(/^#\/m\/(\d+)$/);
   $('app').classList.toggle('match-view', !!(m && ALL[+m[1]]));
-  const t = m ? 'list' : h === '#/guide' ? 'guide' : h === '#/stats' ? 'stats' : 'list';
+  if (h === '#/' || h === '#' || h === '#/list') FROM = h === '#/list' ? '#/list' : '#/';
+  const t = m ? (FROM === '#/list' ? 'list' : 'home') : h === '#/guide' ? 'guide' : h === '#/stats' ? 'stats' : h === '#/list' ? 'list' : 'home';
   document.querySelectorAll('nav.tab a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (h === '#/pro'){ viewPro(); window.scrollTo(0, 0); return; }
   if (h === '#/calc'){ document.querySelectorAll('nav.tab a').forEach(a => a.removeAttribute('aria-current')); viewCalc(); window.scrollTo(0, 0); return; }
   if (m && ALL[+m[1]]) viewMatch(ALL[+m[1]]);
   else if (t === 'guide') viewGuide();
   else if (t === 'stats') viewStats();
-  else viewList();
+  else if (t === 'list') viewList();
+  else if (h === '#/focus' && window.viewFocus) viewFocus();
+  else viewHome();
   addMenuBtn();
   window.scrollTo(0, 0);
 }
@@ -392,26 +431,33 @@ function euroNote(r){
 
 /* ИЗМЕНЕНО 08.12.26: список 2.0 — шапка-баннер, матчи сгруппированы по лигам, П1·Х·П2 ячейками (фаворит рынка зелёный), весы — к кому сдвинулся рынок */
 let showDone = false, onlyIll = false;
+const BANNER = '<div class="banw"><img class="ban" src="header-app.webp" alt="ChK Sports Analytics. Статистика. Анализ." width="1600" height="533"></div>';
+const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>';
+const BASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
+const SPORTSW = () => `<div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>`;
+/* пояснения обозначений: те же тексты, что в «Как читать» */
+const LEGEND = () => { const G = GUIDE, m = `<i class="cl top" style="width:34px;height:24px;font-size:12px">45</i>`;
+  const it = [[m, G[0]], [SCL(0, '#a1dd58', 22), G[1]], ['<i class="lt cg">Г</i><i class="lt cs">С</i><i class="lt ca">А</i>', G[2]], ['<i class="nk">АР</i>', G[5]]];
+  return `<details class="info lgd"><summary>Обозначения</summary><dl>${it.map(([ic, [t, d]]) => `<div><dt>${ic}<span>${t}</span></dt><dd>${d}</dd></div>`).join('')}</dl></details>`; };
 /* ДОБАВЛЕНО 21.12.26: фильтр аномалий — отдельный шаг в истории, кнопка «Назад» телефона возвращает ко всем матчам */
-const onList = () => !location.hash || location.hash === '#' || location.hash === '#/';
+const onList = () => location.hash === '#/list';
 function illOn(){ onlyIll = true; try { history.pushState({ill: 1}, ''); } catch(e){} viewList(); }
 function illOff(){ if (history.state && history.state.ill){ history.back(); return; } onlyIll = false; viewList(); }
-window.addEventListener('popstate', () => { const v = !!(history.state && history.state.ill); if (v !== onlyIll){ onlyIll = v; if (onList()) viewList(); } });
+window.addEventListener('popstate', () => { const v = onList() && !!(history.state && history.state.ill); if (v !== onlyIll){ onlyIll = v; if (onList()) viewList(); } });
 function viewList(){
   const d0 = today0() + day * 86400000;
   const all = ALL.filter(r => r.sp === sport && localDay(r.ts) === d0), nIll = all.filter(r => ILL(r) && !goals(r)).length;
   if (!PRO) onlyIll = false;
   const rows = onlyIll ? all.filter(r => ILL(r)) : all;
   const dates = [-1, 0, 1].map(i => new Date(today0() + i * 86400000).toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'}));
-  const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>';
-  const BASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
-  let html = `<img class="ban" src="header-app.webp" alt="ChK Sports Analytics. Статистика. Анализ." width="1600" height="533">
-    <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div></div>
+  let html = `${BANNER}
+    <header class="ls"><div class="hrow">${SPORTSW()}</div>
     <div class="hrow drow"><div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
     <div class="chips2"><button class="pc${PRO && onlyIll ? ' on' : ''}" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
   // ДОБАВЛЕНО 21.12.26: в режиме «Аномалия рынка» — полоса с ✕ для возврата ко всем матчам
   if (onlyIll) html += `<button class="allbar" data-all type="button"><span>Только аномалии рынка</span><b>✕ Все матчи · ${all.length}</b></button>`;
   if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день аномалий рынка нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
+  if (rows.length) html += LEGEND();
   const f = sport === 'f', cols = f ? 'c3' : 'c2', labs = f ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
   const LT = c => `<i class="lt ${CATC(c)}">${({'гранд':'Г','середняк':'С','аутсайдер':'А'})[c] || '–'}</i>`;
   const one = r => {
@@ -430,8 +476,9 @@ function viewList(){
   G.forEach((list, name) => {
     html += `<div class="grp"><div class="gh ${cols}"><span class="gn">${esc(name)} <span>· ${list.length}</span></span>${labs.map(l => `<i>${l}, %</i>`).join('')}</div>${list.map(one).join('')}</div>`;
   });
-  if (rows.length) html += `<p class="legend">Г — гранд, С — середняк, А — аутсайдер (рейтинг за 10 сезонов). Зелёная ячейка — фаворит рынка (это оценка рынка, а не рекомендация). Весы с числом — к кому рынок сдвинул шанс с открытия, в процентных пунктах.</p>`;
   $('app').innerHTML = html + '</main>';
+  /* одно слово длиннее всей строки (узкий экран или крупный шрифт) — только его разрешаем перенести по буквам */
+  $('app').querySelectorAll('.nm').forEach(n => { const w = n.getBoundingClientRect().right + .5; n.querySelectorAll('span').forEach(e => { if (e.getBoundingClientRect().right > w) e.classList.add('brk'); }); });
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
   $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
   const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { if (!PRO){ location.hash = '#/pro'; return; } onlyIll ? illOff() : illOn(); };
@@ -439,16 +486,17 @@ function viewList(){
 }
 
 /* ДОБАВЛЕНО 07.12.26: калькулятор голов — те же данные и формулы, что на странице calc/ сайта (5 завершённых сезонов, Пуассон) */
-let CALC = null, CALCP = null;
+let CALC = null, CALCP = null, CALC_FAIL = false;   // CALC_FAIL: данные не загрузились (это не «нет данных для пары»); при следующем переходе пробуем снова
+window.addEventListener('hashchange', () => { if (CALC_FAIL){ CALC = CALCP = null; CALC_FAIL = false; } }, true);
 function loadCalc(){
-  if (!CALCP) CALCP = Promise.all([1, 2, 3].map(i => fetch('../calc/data' + i + '.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))))
+  if (!CALCP) CALCP = Promise.all([1, 2, 3].map(i => fetch('../calc/data' + i + '.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => { CALC_FAIL = true; return {}; })))
     .then(ps => { CALC = {}; ps.forEach(x => Object.assign(CALC, x)); return CALC; });
   return CALCP;
 }
 function calcBox(r){
   if (r.sp !== 'f') return '';
   const m = calcFind(r);
-  if (!m) return `<section class="box"><h2>Ожидаемые голы</h2><p class="note">${CALC ? 'Для этой пары команд нет данных: в расчёте только команды, у которых в лиге хотя бы 2 сезона.' : 'Загрузка…'}</p></section>`;
+  if (!m) return `<section class="box"><h2>Ожидаемые голы</h2><p class="note">${CALC_FAIL ? 'Не удалось загрузить данные калькулятора.' : CALC ? 'Для этой пары команд нет данных: в расчёте только команды, у которых в лиге хотя бы 2 сезона.' : 'Загрузка…'}</p></section>`;
   return calcHtml(m.L, m.H, m.A, r._h, r._a);
 }
 /* ИЗМЕНЕНО 08.12.26: вид 2.0 — крупные ожидаемые голы с подписями и полоски вероятностей. Формулы те же. */
@@ -575,8 +623,7 @@ function viewPro(){
     <section class="box"><h2>${PRO ? 'Pro открыт на этом устройстве' : 'Подписка появится в следующей версии'}</h2><p class="note">${PRO ? 'Спасибо!' : 'Сейчас все остальные разделы приложения бесплатные.'}</p></section></main>`;
 }
 
-function viewGuide(){
-  const it = [
+const GUIDE = [
     ['Рынок в процентах', 'Как рынок оценивает шансы: П1 — победа хозяев, Х — ничья, П2 — победа гостей. Сумма — 100%, наценка уже убрана. Зелёная ячейка — фаворит рынка.'],
     ['Весы — движение рынка', 'Куда сдвинулся рынок с открытия и на сколько процентных пунктов. В списке весы с числом стоят возле той команды, чьи шансы выросли, и чаша опускается на её сторону.'],
     ['Категории', 'Г — гранд, С — середняк, А — аутсайдер: по местам команды за последние 10 сезонов внутри своего чемпионата, а не по одной игре.'],
@@ -587,35 +634,42 @@ function viewGuide(){
     ['Итоги', 'Как часто фаворит рынка на самом деле побеждал — по всем завершённым матчам базы.'],
     ['Это не совет', 'ЧК показывает только статистику. Приложение не принимает ставки, не продаёт прогнозы и не гарантирует результат.']
   ];
+function viewGuide(){
+  const it = GUIDE;
   $('app').innerHTML = HEAD('Как читать ЧК', 'Что значат цифры на экранах', {close: true}) + `<main>
     ${it.map(([t, d], i) => `<section class="box"><div class="gi"><span>${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></div></section>`).join('')}</main>`;
 }
 
-fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => { window.BASE_SIG = SIG(t); boot(JSON.parse(t)); })   // ИЗМЕНЕНО 22.12.26: отпечаток базы — для автообновления
-  .catch(() => { $('app').innerHTML = '<div class="empty">Не удалось загрузить данные. Проверьте интернет и откройте приложение ещё раз.</div>'; });
+/* база из кэша может прийти раньше, чем загрузится open_day.js с главным экраном, — ждём все скрипты страницы */
+/* нижнее меню может стать выше при крупном шрифте — отступ страницы равен его настоящей высоте */
+if (window.ResizeObserver) new ResizeObserver(() => document.body.style.setProperty('--nav', document.querySelector('nav.tab').offsetHeight + 'px')).observe(document.querySelector('nav.tab'));
+const READY = new Promise(ok => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ok, {once: true}) : ok());
+fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => READY.then(() => { window.BASE_SIG = SIG(t); boot(JSON.parse(t)); }))   // ИЗМЕНЕНО 22.12.26: отпечаток базы — для автообновления
+  .catch(() => { $('app').innerHTML = '<div class="empty">Не удалось загрузить данные. Проверьте интернет и откройте приложение ещё раз.</div><button type="button" class="od-all" style="margin:0 auto;padding:12px 24px;background:none;border:1px solid var(--lime);border-radius:14px;color:var(--lime);display:block" onclick="location.reload()">Повторить</button>'; });
 
 /* ДОБАВЛЕНО 21.12.26 (Игорь): меню приложения ☰ — отзыв в Google Play, написать разработчику, поделиться, разделы */
 const APP_ID = 'com.fairkoef.app', APP_VER = '1.0', DEV_MAIL = 'igorravskij1@gmail.com';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=' + APP_ID;
 function addMenuBtn(){
-  const row = document.querySelector('#app header .hrow'); if (!row || row.querySelector('.mbtn')) return;
+  const row = document.querySelector('#app .banw, #app header .hrow'); if (!row || row.querySelector('.mbtn')) return;
   row.insertAdjacentHTML('beforeend', '<button type="button" class="mbtn" aria-label="Меню" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>');
 }
 function toast(t){ const d = document.createElement('div'); d.className = 'mtoast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 function menuHtml(){
   return `<div class="mpanel" role="dialog" aria-modal="true" aria-label="Меню"><div class="mtop"><b>ChK Sports Analytics</b><button type="button" class="xbtn mclose" aria-label="Закрыть меню"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mlist">
-    <a href="#/"><i>⚽</i><span>Матчи</span></a>
-    <a href="#/calc"><i>🧮</i><span>Калькулятор голов</span></a>
-    <a href="#/stats"><i>📊</i><span>Итоги базы</span></a>
-    <a href="#/guide"><i>❓</i><span>Как читать<small>Что значат цифры на экранах</small></span></a>
+    <a href="#/"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></i><span>Главная</span></a>
+    <a href="#/list"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg></i><span>Матчи</span></a>
+    <a href="#/calc"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i><span>Калькулятор голов</span></a>
+    <a href="#/stats"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span>Итоги базы</span></a>
+    <a href="#/guide"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></i><span>Как читать<small>Что значат цифры на экранах</small></span></a>
     <div class="msep"></div>
-    <a href="${PLAY_URL}" target="_blank" rel="noopener"><i>⭐</i><span>Оценить приложение<small>Оставить отзыв в Google Play</small></span></a>
-    <a href="mailto:${DEV_MAIL}?subject=${encodeURIComponent('ChK Sports Analytics — отзыв')}"><i>✉️</i><span>Написать разработчику<small>Идеи, ошибки, пожелания</small></span></a>
-    <button type="button" class="mshare"><i>🔗</i><span>Поделиться приложением</span></button>
-    <label class="mlang"><i>🌐</i><span>Язык</span><select aria-label="Язык">${(window.APP_LANGS || [['ru', 'RU · Русский']]).map(([c, n]) => `<option value="${c}"${c === (window.APP_LANG || 'ru') ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <a href="${PLAY_URL}" target="_blank" rel="noopener"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i><span>Оценить приложение<small>Оставить отзыв в Google Play</small></span></a>
+    <a href="mailto:${DEV_MAIL}?subject=${encodeURIComponent('ChK Sports Analytics — отзыв')}"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></i><span>Написать разработчику<small>Идеи, ошибки, пожелания</small></span></a>
+    <button type="button" class="mshare"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a4.2 4.2 0 0 1 6 6l-2 2M14 18l-2 2a4.2 4.2 0 0 1-6-6l2-2"/></svg></i><span>Поделиться приложением</span></button>
+    <label class="mlang"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></i><span>Язык</span><select aria-label="Язык">${(window.APP_LANGS || [['ru', 'RU · Русский']]).map(([c, n]) => `<option value="${c}"${c === (window.APP_LANG || 'ru') ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="msep"></div>
-    <a href="/privacy.html" target="_blank" rel="noopener"><i>🔒</i><span>Политика конфиденциальности</span></a>
+    <a href="/privacy.html" target="_blank" rel="noopener"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Политика конфиденциальности</span></a>
   </div>
   <p class="mver">Версия ${APP_VER} · Это статистика, а не гарантия результата.</p></div>`;
 }
@@ -642,7 +696,7 @@ window.addEventListener('hashchange', closeMenu);
 new MutationObserver(() => addMenuBtn()).observe($('app'), {childList: true});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
-<script src="open_day.js"></script>
-<script src="update.js"></script><!-- ДОБАВЛЕНО 22.12.26: автообновление при входе -->
+<script src="open_day.js?v=c910ebed"></script>
+<script src="update.js?v=7b5d96cf"></script><!-- ДОБАВЛЕНО 22.12.26: автообновление при входе -->
 </body>
 </html>
