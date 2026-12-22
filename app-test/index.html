@@ -304,7 +304,7 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
 <script>/* ТЕСТ: дата закреплена на 22.12.2026, рубрики — из daily_test/ */
 window.OD_DEMO=true;(()=>{const D=Date,o=D.parse('2026-12-22T12:00:00+02:00')-D.now();class X extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}}window.Date=X})();</script>
 <script src="/names.js?v=405124b0"></script>
-<script src="i18n.js?v=5c9ac825"></script>
+<script src="i18n.js?v=27ced0eb"></script>
 <script src="chk_core.js?v=cb0715f0"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
 <script>
 /* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
@@ -700,7 +700,7 @@ window.addEventListener('hashchange', closeMenu);
 new MutationObserver(() => addMenuBtn()).observe($('app'), {childList: true});
 if (false) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
-<script src="open_day.js?v=34f750ce"></script>
+<script src="open_day.js?v=45da8e88"></script>
 <script src="update.js?v=b70ae519"></script><!-- ДОБАВЛЕНО 22.12.26: автообновление при входе -->
 </body>
 </html>

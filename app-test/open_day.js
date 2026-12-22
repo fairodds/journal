@@ -67,25 +67,24 @@ function status(r){
 const longDate = k => { const t = new Date(k + 'T12:00:00Z'), l = window.APP_LANG || 'ru'; try { return t.toLocaleDateString(l === 'en' ? 'en-GB' : l, {timeZone: 'UTC', day: 'numeric', month: 'long'}); } catch(e){ return dm(k); } };
 const names = r => `<span class="od-t">${esc(r._h)} — ${esc(r._a)}</span><span class="od-m">${esc(r._ch)} · ${hm(r.ts)} ${status(r)}</span>`;
 const head = (ic, lb, right) => `<span class="od-k">${ic}<span>${lb}</span>${right ? `<small>${right}</small>` : ''}</span>`;
-const line = r => `<span class="od-t od-t1">${esc(r._h)} — ${esc(r._a)}</span>`;
+const line = r => `<span class="od-t2"><span>${esc(r._h)}</span><span>${esc(r._a)}</span></span>`;
 const cells = p => { const L = p.length === 3 ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
   return `<span class="od-cells">${p.map((v, i) => `<span><small><span>${L[i]}</span></small><b>${pct(v)}</b></span>`).join('')}</span>`; };
-const val = (n, t, w) => `<span class="od-v"><b>${n}</b><span><span>${t}</span>${w ? `<small><span>${w}</span></small>` : ''}</span></span>`;
+const val = (n, t, w) => `<span class="od-p"><span class="od-ev"><span><span>${t}</span></span>${w ? `<small><span>${w}</span></small>` : ''}</span><b>${n}</b></span>`;
 const illType = p => { const r = find(p); return p.type || (r && ILL(r) || {}).kind; };   // в файлах до 23.12 типа нет — берём по той же функции ILL
 const short = p => { const t = illType(p); return t === 'A' ? 'Фаворит ниже в рейтинге и таблице' : t === 'B' ? 'Команды равны, но рынок явно за одну' : 'Рынок расходится с рейтингом и таблицей'; };
 function card(p){
   const r = find(p); if (!r) return '';
   const [ic, lb] = KINDS[p.kind], ill = p.kind === 'ill_f' || p.kind === 'ill_b';
-  const body = ill ? val(pct(p.p[p.fav === 0 ? 0 : p.p.length - 1]), p.fav === 0 ? 'Оценка победы хозяев рынком' : 'Оценка победы гостей рынком', short(p))
+  const body = ill ? val(pct(p.p[p.fav === 0 ? 0 : p.p.length - 1]), p.fav === 0 ? 'Победа хозяев' : 'Победа гостей', 'Оценка рынка') + `<span class="od-few"><span>${short(p)}</span></span>`
     : p.kind === 'goals' ? val(Number(p.lt).toFixed(1), 'ожидаемых гола') : cells(p.p);
-  return `<a class="od-c" href="#/m/${r._i}">${head(ic, lb, `${hm(r.ts)} ${status(r)}`)}${line(r)}${body}</a>`;
+  return `<a class="od-c" href="#/m/${r._i}">${head(ic, lb, `${hm(r.ts)} ${status(r)}`)}<span class="od-m">${esc(r._ch)}</span>${line(r)}${body}<span class="od-more"><span>Подробнее</span></span></a>`;
 }
 function focusCard(F){
   const L = F.map(f => [f, find(f)]).filter(x => x[1]); if (!L.length) return '';
   const one = L.length === 1, few = L.some(([f]) => f.n < FEW);
-  return `<a class="od-c od-f${one ? ' one' : ''}" href="#/focus">${head(I_FOCUS, 'Фокус дня', one ? `${hm(L[0][1].ts)} ${status(L[0][1])}` : `<span>Матчей: ${L.length}</span>`)}${L.map(([f, r]) => `<span class="od-fm">
-    <span class="od-m">${esc(r._ch)}${one ? '' : ` · ${hm(r.ts)} ${status(r)}`}</span><span class="od-t2"><span>${esc(r._h)}</span><span>${esc(r._a)}</span></span>
-    <span class="od-p"><span class="od-ev"><span><span>${EV[f.ev][0]}</span></span><small><span>Расчётная вероятность</span></small></span><b>${pct(f.mk)}</b></span></span>`).join('')}
+  return `<a class="od-c od-f" href="#/focus">${head(I_FOCUS, 'Фокус дня', one ? `${hm(L[0][1].ts)} ${status(L[0][1])}` : `<span>Матчей: ${L.length}</span>`)}${L.map(([f, r]) => `<span class="od-fm">
+    <span class="od-m">${esc(r._ch)}${one ? '' : ` · ${hm(r.ts)} ${status(r)}`}</span>${line(r)}${val(pct(f.mk), EV[f.ev][0], 'Расчётная вероятность')}</span>`).join('')}
     ${few ? '<span class="od-few"><span>Небольшая историческая выборка</span></span>' : ''}<span class="od-more"><span>Подробнее</span></span></a>`;
 }
 
@@ -199,22 +198,15 @@ header.ls.hm{border-bottom:0}
 .od-sc{font-style:normal;color:var(--ink);margin-left:4px}
 .od-w{color:var(--muted)}
 .od-fm{display:flex;flex-direction:column;gap:6px}
-.od-fm+.od-fm{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
-.od-t2{display:flex;flex-direction:column;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
-.one .od-t2{font-size:20px;font-weight:600;line-height:1.25}
-.od-p{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.od-p>b{font-size:30px;font-weight:700;line-height:1;color:var(--lime);flex:none}
-.one .od-p{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}.one .od-p>b{font-size:44px}
+.od-fm+.od-fm{border-top:6px solid var(--bg);margin:10px -16px 0;padding:16px 16px 0}
+.od-t2{display:flex;flex-direction:column;font-size:20px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.od-p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+.od-p>b{font-size:44px;font-weight:700;line-height:1;color:var(--lime);flex:none}
 .od-ev{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:15px}
 .od-ev small{font-size:13px;color:var(--muted)}
 .od-few{font-size:13px;color:var(--muted)}
 .od-more{color:var(--lime);font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:space-between;min-height:28px}
-.od-more::after,.od-all::after,.od-v::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin:0 3px 0 10px}
-.od-v::after{margin-left:auto;color:var(--lime)}
-.od-v{display:flex;align-items:center;gap:14px}
-.od-v>b{font-size:28px;font-weight:600;line-height:1.1;flex:none}
-.od-v>span{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
-.od-v small{font-size:13px;color:var(--muted)}
+.od-more::after,.od-all::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin:0 3px 0 10px}
 .od-cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:2px}
 .od-cells>span{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card2);border-radius:10px;padding:8px 4px}
 .od-cells small{font-size:12px;color:var(--muted)}.od-cells b{font-size:22px;font-weight:600;line-height:1.2}
