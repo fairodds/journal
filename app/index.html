@@ -407,7 +407,7 @@ function viewList(){
   let html = `<img class="ban" src="header-app.webp" alt="ChK Sports Analytics. Статистика. Анализ." width="1600" height="533">
     <header class="ls"><div class="hrow"><div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div></div>
     <div class="hrow drow"><div class="sw dy"><button data-day="-1" aria-pressed="${day === -1}" title="${dates[0]}">Вчера</button><button data-day="0" aria-pressed="${day === 0}" title="${dates[1]}">Сегодня</button><button data-day="1" aria-pressed="${day === 1}" title="${dates[2]}">Завтра</button></div></div>
-    <div class="chips2"><button class="pc on" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
+    <div class="chips2"><button class="pc${PRO && onlyIll ? ' on' : ''}" data-ill aria-pressed="${PRO && onlyIll}">${PRO ? '' : LOCKI}Аномалия рынка${nIll ? `<b>${nIll}</b>` : ''}</button><a class="pc" href="#/calc">${PRO ? '' : LOCKI}Калькулятор голов</a></div></header><main>`;
   // ДОБАВЛЕНО 21.12.26: в режиме «Аномалия рынка» — полоса с ✕ для возврата ко всем матчам
   if (onlyIll) html += `<button class="allbar" data-all type="button"><span>Только аномалии рынка</span><b>✕ Все матчи · ${all.length}</b></button>`;
   if (!rows.length) html += `<div class="empty">${onlyIll ? 'На этот день аномалий рынка нет.' : 'На этот день матчей в базе пока нет.'}</div>`;
@@ -491,7 +491,7 @@ function viewMatch(r){
   const pr = p ? round100(p) : null, f = r.sp === 'f';
   const labels = f ? ['Хозяева', 'Ничья', 'Гости'] : ['Хозяева', 'Гости'];
   const form = value => {
-    const raw = String(value || '').toUpperCase();
+    const raw = [...String(value || '').toUpperCase()].reverse().join('');   // ИЗМЕНЕНО 22.12.26: последний матч слева, как на Flashscore
     if (!/^[WDL]+$/.test(raw)) return '';
     const names = {W:'Победа', D:'Ничья', L:'Поражение'}, letters = {W:'В', D:'Н', L:'П'};
     return `<div class="team-form" role="img" aria-label="Форма: ${[...raw].map(c => names[c]).join(', ')}">${[...raw].map(c => `<span class="${c}" title="${names[c]}" aria-hidden="true">${letters[c]}</span>`).join('')}</div>`;

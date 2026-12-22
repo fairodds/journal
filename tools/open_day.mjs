@@ -10,7 +10,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import path from 'node:path';
 
 const argv = process.argv.slice(2), has = k => argv.includes(k), arg = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3', TOP_N = 10, WINDOW = [9, 11];
+const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3.1', TOP_N = 10, WINDOW = [9, 11], EQ_MAX = 20;   // v3.1 (22.12.26): порог интриги
 const DEMO = has('--demo'), MOCK = has('--mock'), FORCE = has('--force');
 if (MOCK && !DEMO){ console.error('--mock разрешён только вместе с --demo'); process.exit(1); }
 if (DEMO && !arg('--day')){ console.error('--demo требует --day'); process.exit(1); }
@@ -94,7 +94,8 @@ const X = r => { const m = F.calcFind(r); return m ? F.xg(m.L, m.H, m.A) : null;
 take('goals', pool.filter(r => r.sp === 'f'), r => { const x = X(r); return x ? -x.lt : null; },
   r => { const x = X(r); return {lh: +x.lh.toFixed(2), la: +x.la.toFixed(2), lt: +x.lt.toFixed(2), o25: Math.round((1 - F.cdf(x.lt, 2)) * 100)}; }, true);
 // 4) интрига — минимальная разница П1−П2
-take('eq', pool.filter(r => r.sp === 'f' && !F.CUP.test(r.ch)), r => { const p = F.probs(r, false); return Math.abs(p[0] - p[2]); }, r => ({p: pr(r)}), true);
+// ИЗМЕНЕНО 22.12.26 (одобрено Игорем): только если разница не больше EQ_MAX п.п.; нет такого в главных лигах — из остальных; нигде нет — интриги в этот день нет
+take('eq', pool.filter(r => r.sp === 'f' && !F.CUP.test(r.ch)), r => { const p = F.probs(r, false), d = Math.abs(p[0] - p[2]); return d <= EQ_MAX ? d : null; }, r => ({p: pr(r)}), true);
 
 const res = {day, tz: TZ, frozen_at: new Date(now * 1000).toISOString(), algo: ALGO, ...(MOCK ? {mock: true} : {}),
   base_rows: ALL.length, day_rows: ofDay.length, candidates: pool.length, picks};

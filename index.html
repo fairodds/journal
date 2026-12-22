@@ -829,7 +829,8 @@ const PL = v => v == null ? '' : ', ' + v + ' м.';
 const TEAM = (n, bet, cat, rt, pl) => { const L = LET(cat); return `<div class="tm"><span class="cat c${L}" title="${cat || ''}">${L}</span><span class="nm">${bet ? '<strong>' + esc(n) + '</strong>' : esc(n)}</span><span class="mt"><span>рейт</span> ${rt == null ? '—' : Number(rt).toFixed(1)}</span><span class="mt"><span>место</span> ${pl == null ? '—' : pl}</span></div>`; };
 const R1 = v => v == null ? '—' : Number(v).toFixed(1);
 // ДОБАВЛЕНО 13.12.26: форма "WDLWW" → кружочки 🟢🟡🔴 (слева старый матч, справа свежий)
-const FMH = f => f ? `<span class="fm" title="${esc(f.replace(/W/g, '🟢').replace(/D/g, '🟡').replace(/L/g, '🔴'))}">${[...String(f)].map(c => `<i class="${c === 'W' ? 'w' : c === 'L' ? 'l' : 'd'}"></i>`).join('')}</span>` : '';
+// ИЗМЕНЕНО 22.12.26 (Игорь): форма как на Flashscore — последний матч слева (в данных он справа)
+const FMH = f => f ? `<span class="fm" title="${esc([...String(f)].reverse().join('').replace(/W/g, '🟢').replace(/D/g, '🟡').replace(/L/g, '🔴'))}">${[...String(f)].reverse().map(c => `<i class="${c === 'W' ? 'w' : c === 'L' ? 'l' : 'd'}"></i>`).join('')}</span>` : '';
 // ДОБАВЛЕНО 14.12.26: вкладка «Нелогичный кф» (её добавляет decision.js) — в таблице показываем форму команд
 const FMV = () => { const v = VIEWS.find(x => x[0] === view); return !!v && /нелогич/i.test(String(v[1])); };
 const CAT = c => { const L = LET(c); return `<span class="cat c${L}" title="${c || ''}">${L}</span>`; };
