@@ -63,26 +63,30 @@ function status(r){
   const age = Date.now() / 1000 - r.ts; if (age < 0) return '';
   return age < (r.sp === 'f' ? 3 * 3600 : 3.5 * 3600) ? '<i class="od-sc"><span>идёт</span></i>' : '<i class="od-sc od-w"><span>ожидается результат</span></i>';
 }
-const MORE = '<span class="od-more"><span>Подробный анализ</span></span>';
-const cells = p => { const mx = Math.max(...p), L = p.length === 3 ? ['П1, %', 'Х, %', 'П2, %'] : ['П1, %', 'П2, %'];
-  return `<span class="od-cells">${p.map((v, i) => `<span><small><span>${L[i]}</span></small><b class="cl${v === mx ? ' top' : ''}">${Number(v)}</b></span>`).join('')}</span>`; };
-function big(p, r){
-  if (p.kind === 'goals') return `<span class="od-b"><b>${Number(p.lt).toFixed(1)}</b><small><span>ожидаемых гола</span></small></span>`;
-  if (p.kind === 'ill_f' || p.kind === 'ill_b'){ const i = p.fav === 0 ? 0 : p.p.length - 1;
-    return `<span class="od-b"><b>${pct(p.p[i])}</b><small><span>рынок за</span></small><small class="od-nm">${esc(p.fav === 0 ? r._h : r._a)}</small></span>`; }
-  return cells(p.p);
-}
+/* Главная — коротко: что за матч, одно число, одна строка. Полные объяснения — в карточке матча и на экране «Фокус дня» */
+const longDate = k => { const t = new Date(k + 'T12:00:00Z'), l = window.APP_LANG || 'ru'; try { return t.toLocaleDateString(l === 'en' ? 'en-GB' : l, {timeZone: 'UTC', day: 'numeric', month: 'long'}); } catch(e){ return dm(k); } };
 const names = r => `<span class="od-t">${esc(r._h)} — ${esc(r._a)}</span><span class="od-m">${esc(r._ch)} · ${hm(r.ts)} ${status(r)}</span>`;
+const head = (ic, lb, right) => `<span class="od-k">${ic}<span>${lb}</span>${right ? `<small>${right}</small>` : ''}</span>`;
+const line = r => `<span class="od-t od-t1">${esc(r._h)} — ${esc(r._a)}</span>`;
+const cells = p => { const L = p.length === 3 ? ['П1', 'Х', 'П2'] : ['П1', 'П2'];
+  return `<span class="od-cells">${p.map((v, i) => `<span><small><span>${L[i]}</span></small><b>${pct(v)}</b></span>`).join('')}</span>`; };
+const val = (n, t, w) => `<span class="od-v"><b>${n}</b><span><span>${t}</span>${w ? `<small><span>${w}</span></small>` : ''}</span></span>`;
+const illType = p => { const r = find(p); return p.type || (r && ILL(r) || {}).kind; };   // в файлах до 23.12 типа нет — берём по той же функции ILL
+const short = p => { const t = illType(p); return t === 'A' ? 'Фаворит ниже в рейтинге и таблице' : t === 'B' ? 'Команды равны, но рынок явно за одну' : 'Рынок расходится с рейтингом и таблицей'; };
 function card(p){
   const r = find(p); if (!r) return '';
-  const [ic, lb] = KINDS[p.kind];
-  return `<a class="od-c" href="#/m/${r._i}"><span class="od-k">${ic}<span>${lb}</span></span>${names(r)}${big(p, r)}<span class="od-w1"><span>${why(p)}</span></span>${MORE}</a>`;
+  const [ic, lb] = KINDS[p.kind], ill = p.kind === 'ill_f' || p.kind === 'ill_b';
+  const body = ill ? val(pct(p.p[p.fav === 0 ? 0 : p.p.length - 1]), p.fav === 0 ? 'Оценка победы хозяев рынком' : 'Оценка победы гостей рынком', short(p))
+    : p.kind === 'goals' ? val(Number(p.lt).toFixed(1), 'ожидаемых гола') : cells(p.p);
+  return `<a class="od-c" href="#/m/${r._i}">${head(ic, lb, `${hm(r.ts)} ${status(r)}`)}${line(r)}${body}</a>`;
 }
 function focusCard(F){
   const L = F.map(f => [f, find(f)]).filter(x => x[1]); if (!L.length) return '';
-  return `<a class="od-c od-f" href="#/focus"><span class="od-k">${I_FOCUS}<span>Фокус дня</span><small><span>Матчей: ${L.length}</span></small></span>${L.map(([f, r]) => `<span class="od-fm">${names(r)}
-    <span class="od-b"><b>${pct(f.mk)}</b><span class="od-ev"><strong><span>${EV[f.ev][0]}</span></strong><small><span>Расчётная вероятность</span></small></span></span></span>`).join('')}
-    ${L.every(([f]) => agree(f)) ? '<span class="od-w1"><span>Рынок, калькулятор и статистика согласуются.</span></span>' : ''}${L.some(([f]) => f.n < FEW) ? `<span class="od-w1 od-few"><span>Историческая частота — по малой выборке: меньше ${FEW} матчей.</span></span>` : ''}${MORE}</a>`;
+  const one = L.length === 1, few = L.some(([f]) => f.n < FEW);
+  return `<a class="od-c od-f${one ? ' one' : ''}" href="#/focus">${head(I_FOCUS, 'Фокус дня', one ? `${hm(L[0][1].ts)} ${status(L[0][1])}` : `<span>Матчей: ${L.length}</span>`)}${L.map(([f, r]) => `<span class="od-fm">
+    <span class="od-m">${esc(r._ch)}${one ? '' : ` · ${hm(r.ts)} ${status(r)}`}</span><span class="od-t2"><span>${esc(r._h)}</span><span>${esc(r._a)}</span></span>
+    <span class="od-p"><span class="od-ev"><span><span>${EV[f.ev][0]}</span></span><small><span>Расчётная вероятность</span></small></span><b>${pct(f.mk)}</b></span></span>`).join('')}
+    ${few ? '<span class="od-few"><span>Небольшая историческая выборка</span></span>' : ''}<span class="od-more"><span>Подробнее</span></span></a>`;
 }
 
 /* итог вчера: первоначальная оценка (из файла) рядом с фактом. Никаких «ошибок модели»:
@@ -106,7 +110,7 @@ function yRow(p){
     shown = p.p[o]; all = p.p;
   }
   const mx = Math.max(...all), uniq = all.filter(v => v === mx).length === 1;
-  const tag = uniq && shown === mx ? `<i class="od-tag"><span>это был самый вероятный исход по оценке</span></i>` : '';
+  const tag = uniq && shown === mx ? `<i class="od-tag q"><span>это был самый вероятный исход по оценке</span></i>` : '';
   return `<a class="od-yr" href="#/m/${r._i}"><span class="od-yk">${ic}</span><span class="od-yt"><b>${esc(r._h)} ${g[0]}:${g[1]} ${esc(r._a)}</b><small>${est}</small><small>${fact}</small>${tag}</span></a>`;
 }
 
@@ -125,13 +129,14 @@ window.openDayHtml = function(sp){
   const st = state(K.today), hourIL = +new Intl.DateTimeFormat('en-GB', {timeZone: TZ, hour: '2-digit', hourCycle: 'h23'}).format(new Date());
   const none = T ? 'Сегодня подходящих матчей для рубрик нет.' : st === 'loading' ? 'Загрузка…' : failed(st) ? 'Не удалось загрузить открытие дня. Проверьте интернет.' : hourIL < 12 ? 'Открытие дня появится утром.' : 'Сегодня открытие дня не зафиксировано.';
   const n = ALL.filter(r => r.sp === sp && localDay(r.ts) === today0()).length;
+  const ys = state(K.yesterday), yOpen = !!document.querySelector('.od-yd[open]');
   return `<section class="od" aria-label="Открытие дня от ЧК">
-    <div class="od-h"><h2><span>Открытие дня от ЧК</span> · ${dm(K.today)}${tzNote}</h2>${DEMO ? '<small class="od-demo"><span>ДЕМО — не настоящая фиксация</span></small>' : when ? `<small><span>зафиксировано</span> ${when}</small>` : ''}</div>
-    ${cards.length ? `<div class="od-s">${cards.join('')}</div>` : `<p class="od-none"><span>${none}</span></p>${!T && failed(st) ? RETRY : ''}`}
-    <p class="od-n">Статистика и оценка рынка, не рекомендация.</p></section>
-    <a class="od-all" href="#/list" data-today><span>Все матчи сегодня · ${n}</span></a>
-    <section class="od od-yy" aria-label="Итог вчерашнего открытия"><div class="od-h"><h2><span>Итог вчерашнего открытия</span> · ${dm(K.yesterday)}</h2></div>
-    ${rows.length ? `<div class="od-y">${rows.join('')}</div>` : `<p class="od-none"><span>${state(K.yesterday) === 'loading' ? 'Загрузка…' : failed(state(K.yesterday)) ? 'Не удалось загрузить вчерашние итоги.' : 'За вчера зафиксированной аналитики нет.'}</span></p>`}</section>`;
+    <div class="od-h"><h2><span>Сегодня</span></h2><span class="od-d">${longDate(K.today)}${tzNote}</span>${DEMO ? '<small class="od-demo"><span>ДЕМО — не настоящая фиксация</span></small>' : ''}</div>
+    ${cards.length ? `<div class="od-s">${cards.join('')}</div>` : `<div class="od-c"><p class="od-none"><span>${none}</span></p>${!T && failed(st) ? RETRY : ''}</div>`}</section>
+    <a class="od-all" href="#/list" data-today><span>Все матчи сегодня</span><i>${n}</i></a>
+    <details class="od-yd"${yOpen ? ' open' : ''}><summary>${IC('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7.5V12l3 2"/>')}<span><span>Итоги вчера</span><small>${longDate(K.yesterday)}</small></span></summary>
+    ${rows.length ? `<div class="od-y">${rows.join('')}</div>` : `<p class="od-none"><span>${ys === 'loading' ? 'Загрузка…' : failed(ys) ? 'Не удалось загрузить вчерашние итоги.' : 'За вчера зафиксированной аналитики нет.'}</span></p>`}</details>
+    <p class="od-n"><span>Аналитическая оценка, не рекомендация.</span>${when && !DEMO ? `<br><span>зафиксировано</span> ${when}` : ''}</p>`;
 };
 
 /* ошибка сети или повреждённый файл — это не «матчей нет»: так и пишем, с кнопкой повтора; при возврате в приложение и появлении сети пробуем сами */
@@ -143,7 +148,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- экран «Главная» ---------- */
 window.viewHome = function(){
   const K = OD_keys(), home = () => !location.hash || location.hash === '#' || location.hash === '#/';
-  $('app').innerHTML = `${BANNER}<header class="ls"><div class="hrow">${SPORTSW()}</div></header><main class="home"></main>`;
+  $('app').innerHTML = `${BANNER}<header class="ls hm"><div class="hrow">${SPORTSW()}</div></header><main class="home"></main>`;
   const put = () => { const m = document.querySelector('#app main.home'); if (m && home()) m.innerHTML = window.openDayHtml(sport); };
   document.querySelectorAll('#app [data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewHome(); });
   Promise.all([load(K.today), load(K.yesterday)]).then(put); put();
@@ -172,55 +177,76 @@ window.viewFocus = function(){
 document.addEventListener('click', e => { if (e.target.closest('[data-from]')) FROM = '#/focus'; });
 
 const css = document.createElement('style'); css.textContent = `
-.od{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0 8px;margin:10px 0 12px}
-.od-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;padding:0 12px 8px;flex-wrap:wrap}
-.od-h h2{margin:0;font-size:15px;font-weight:800;color:var(--lime)}
-.od-h small{color:var(--muted);font-size:12px}
-.od-tz{font-weight:500}
-.od-demo{color:#ffd166 !important;font-weight:700}
-.od-s{display:flex;flex-direction:column;gap:8px;padding:0 12px 2px}
-.od-c{background:var(--cell);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;color:var(--ink);text-decoration:none;min-width:0}
-.od-k{font-size:13px;font-weight:700;color:var(--lime);display:flex;align-items:center;gap:6px}
-.od-k>small{margin-left:auto;color:var(--muted);font-weight:500;font-size:12px}
+.home{gap:12px !important;padding-bottom:20px}
+header.ls.hm{border-bottom:0}
+.od-h{display:flex;align-items:baseline;gap:2px 8px;padding:2px 2px 10px;flex-wrap:wrap}
+.od-h{justify-content:space-between}
+.od-demo{flex-basis:100%;margin-left:0 !important}
+.od-h h2{margin:0;font-size:20px;font-weight:600;color:var(--ink)}
+.od-d{font-size:14px;color:var(--muted)}
+.od-h>small{margin-left:auto;color:var(--muted);font-size:12px}
+.od-tz{font-size:12px}
+.od-demo{color:#ffd166 !important}
+.od-s{display:flex;flex-direction:column;gap:12px}
+.od-c{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;color:var(--ink);text-decoration:none;min-width:0}
+.od-k{font-size:14px;font-weight:500;color:var(--lime);display:flex;align-items:center;gap:8px}
+.od-k .od-i{color:var(--lime)}
+.od-k>small{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);text-align:right}
 .od-i{flex:none}
-.od-t{font-size:15px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.od-m{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.od-sc{font-style:normal;color:var(--ink);font-weight:700;margin-left:4px}
+.od-t{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.od-t1{font-weight:500}
+.od-m{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.od-sc{font-style:normal;color:var(--ink);margin-left:4px}
 .od-w{color:var(--muted)}
-.od-b{display:flex;align-items:baseline;gap:4px 6px;margin-top:4px;min-width:0;flex-wrap:wrap}
-.od-b b{font-size:24px;font-weight:800}
-.od-f .od-b{align-items:center;gap:12px;flex-wrap:nowrap}
-.od-f .od-b b{font-size:32px;color:var(--lime);line-height:1.1}
-.od-ev{display:flex;flex-direction:column;min-width:0}.od-ev strong{font-size:15px;font-weight:700}
-.od-b small{font-size:12px;color:var(--muted)}
-.od-fm{display:flex;flex-direction:column;gap:3px}.od-fm+.od-fm{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
-.od-cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:6px}
-.od-cells>span{display:flex;flex-direction:column;gap:3px;text-align:center}.od-cells small{font-size:11px;font-weight:700;color:var(--muted)}
-.od-cells .cl{background:var(--card2)}.od-cells .cl.top{background:var(--lime)}
-.od-w1{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
-.od-more{font-size:13px;font-weight:700;color:var(--lime);margin-top:4px;min-height:24px;display:flex;align-items:center}
-.od-more::after,.od-all::after{content:'›';margin-left:6px;font-size:1.15em;line-height:1}
-.od-all{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--lime);color:var(--lime);font-size:15px;font-weight:700;text-align:center}
-.od-re{margin:0 12px 8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--lime);background:none;color:var(--lime);font-weight:700}
-.od-few{color:#f2d56b}
-.od-none{margin:0 12px 4px;font-size:13px;color:var(--muted);line-height:1.45}
-.home{gap:12px !important;padding-bottom:16px}.home .od{margin:0}
-.od-also{display:flex;flex-wrap:wrap;gap:6px}.od-tag{display:inline-flex;align-items:center;gap:4px}.od-tag .od-i{width:13px;height:13px}.od-tag.no{color:var(--red-d)}
+.od-fm{display:flex;flex-direction:column;gap:6px}
+.od-fm+.od-fm{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.od-t2{display:flex;flex-direction:column;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.one .od-t2{font-size:20px;font-weight:600;line-height:1.25}
+.od-p{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.od-p>b{font-size:30px;font-weight:700;line-height:1;color:var(--lime);flex:none}
+.one .od-p{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}.one .od-p>b{font-size:44px}
+.od-ev{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:15px}
+.od-ev small{font-size:13px;color:var(--muted)}
+.od-few{font-size:13px;color:var(--muted)}
+.od-more{color:var(--lime);font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.od-more::after,.od-all::after,.od-v::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin:0 3px 0 10px}
+.od-v::after{margin-left:auto;color:var(--lime)}
+.od-v{display:flex;align-items:center;gap:14px}
+.od-v>b{font-size:28px;font-weight:600;line-height:1.1;flex:none}
+.od-v>span{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.od-v small{font-size:13px;color:var(--muted)}
+.od-cells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:2px}
+.od-cells>span{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card2);border-radius:10px;padding:8px 4px}
+.od-cells small{font-size:12px;color:var(--muted)}.od-cells b{font-size:22px;font-weight:600;line-height:1.2}
+.od-all{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:16px;border:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:500;text-align:center;text-decoration:none}
+.home>.od-all{background:var(--lime);border-color:var(--lime);color:var(--lime-d);min-height:52px}
+.od-all i{font-style:normal;opacity:.7;margin-left:8px}
+.od-re{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--lime);background:none;color:var(--lime);font-weight:500}
+.od-none{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.od-yd{background:var(--card);border-radius:16px;padding:0 16px}
+.od-yd summary{display:flex;align-items:center;gap:12px;min-height:64px;font-size:15px;font-weight:500;cursor:pointer;list-style:none}
+.od-yd summary>span{display:flex;flex-direction:column;gap:2px}.od-yd summary .od-i{color:var(--lime);width:20px;height:20px}
+.od-yd summary::-webkit-details-marker{display:none}
+.od-yd summary small{font-size:13px;font-weight:400;color:var(--muted)}
+.od-yd summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}
+.od-yd[open] summary::after{transform:rotate(225deg)}
+.od-yd .od-none{padding-bottom:16px}
+.od-also{display:flex;flex-wrap:wrap;gap:6px}.od-tag{display:inline-flex;align-items:center;gap:4px}.od-tag .od-i{width:13px;height:13px}.od-tag.no{color:var(--red-d)}.od-tag.q{color:var(--muted)}
 .fd .od-t{font-size:18px}
-.fd-ev{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--cell);border-radius:12px;padding:12px 14px}
-.fd-ev>span{display:flex;flex-direction:column;gap:2px;min-width:0}.fd-ev b{font-size:16px}.fd-ev small{font-size:12px;color:var(--muted)}.fd-ev strong{font-size:34px;line-height:1;color:var(--lime);font-weight:800}
+.fd-ev{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.fd-ev>span{display:flex;flex-direction:column;gap:2px;min-width:0}.fd-ev b{font-size:16px;font-weight:600}.fd-ev small{font-size:12px;color:var(--muted)}.fd-ev strong{font-size:40px;line-height:1;color:var(--lime);font-weight:700}
 .pb .r small{color:var(--muted);font-weight:500;font-size:12px}
 .od-why h2{display:flex;align-items:center;gap:6px}
-.od-y{margin:0 12px}
+.od-y{border-top:1px solid var(--line)}
 .od-yr{display:flex;align-items:flex-start;gap:8px;padding:9px 0;min-height:44px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 .od-yr:last-child{border-bottom:0}
-.od-yk{flex:none;width:20px;text-align:center;padding-top:1px}
+.od-yk{flex:none;width:20px;text-align:center;padding-top:1px;color:var(--muted)}
 .od-yt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.od-yt b{font-size:13px;overflow-wrap:anywhere}
+.od-yt b{font-size:14px;font-weight:500;overflow-wrap:anywhere}
 .od-yt small{font-size:12px;color:var(--muted);line-height:1.35}
-.od-tag{align-self:flex-start;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--lime)}
-.od-n{margin:6px 12px 0;font-size:11px;color:var(--muted)}
-.od-why h2{color:var(--lime)}
+.od-tag{align-self:flex-start;margin-top:3px;font-style:normal;font-size:12px;font-weight:500;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--lime)}
+.od-n{margin:2px 4px 0;font-size:12px;color:var(--muted);text-align:center}
+.od-why h2 .od-i{color:var(--lime)}
 .od-why .note{margin-top:4px}`;
 document.head.appendChild(css);
 
@@ -229,7 +255,7 @@ document.head.appendChild(css);
 function why(p){   // ИЗМЕНЕНО 22.12.26 (Игорь): одна короткая фраза
   const main = p.tier !== 'reserve';
   if (p.kind === 'ill_f' || p.kind === 'ill_b') {   // причина — по типу аномалии: A — фаворит ниже и по рейтингу, и в таблице; B — равные команды (баскетбол), а рынок явно за одну
-    const r = find(p), t = p.type || (r && ILL(r) || {}).kind;   // в файлах до 23.12 типа нет — берём по той же функции ILL
+    const t = illType(p);
     return t === 'A' ? 'Рынок считает фаворитом команду, которая ниже соперника и по рейтингу, и в таблице.'
       : t === 'B' ? 'Команды одной категории и рядом в таблице, но рынок явно выделяет одну из них.' : 'Оценка рынка расходится с рейтингом и таблицей.'; }
   if (p.kind === 'top') return 'Обе команды — гранды или середняки, явного фаворита у рынка нет.';
