@@ -72,11 +72,18 @@ const cells = p => { const L = p.length === 3 ? ['П1', 'Х', 'П2'] : ['П1', '
   return `<span class="od-cells">${p.map((v, i) => `<span><small><span>${L[i]}</span></small><b>${pct(v)}</b></span>`).join('')}</span>`; };
 const val = (n, t, w) => `<span class="od-p"><span class="od-ev"><span><span>${t}</span></span>${w ? `<small><span>${w}</span></small>` : ''}</span><b>${n}</b></span>`;
 const illType = p => { const r = find(p); return p.type || (r && ILL(r) || {}).kind; };   // в файлах до 23.12 типа нет — берём по той же функции ILL
+/* «Матч дня» с 23.12.26 — матч с ясным перевесом (в файле есть fav). Старые файлы без fav показываются как раньше. Переводы — здесь же, чтобы не трогать i18n.js */
+const TX = {
+  s: {ru: 'Выше и в рейтинге, и в таблице', uk: 'Вище і в рейтингу, і в таблиці', en: 'Higher in both rating and table', es: 'Por encima en ranking y tabla', pt: 'Acima no ranking e na tabela', de: 'In Rating und Tabelle vorn', fr: 'Devant au ranking et au classement', it: 'Più in alto in ranking e classifica', pl: 'Wyżej w rankingu i w tabeli', tr: 'Hem sıralamada hem tabloda üstte'},
+  w: {ru: 'Рынок, рейтинг и таблица указывают на одну и ту же команду.', uk: 'Ринок, рейтинг і таблиця вказують на одну й ту саму команду.', en: 'The market, the rating and the table all point to the same team.', es: 'El mercado, el ranking y la tabla señalan al mismo equipo.', pt: 'O mercado, o ranking e a tabela apontam para a mesma equipe.', de: 'Markt, Rating und Tabelle zeigen auf dasselbe Team.', fr: 'Le marché, le ranking et le classement désignent la même équipe.', it: 'Mercato, ranking e classifica indicano la stessa squadra.', pl: 'Rynek, ranking i tabela wskazują tę samą drużynę.', tr: 'Piyasa, sıralama ve tablo aynı takımı gösteriyor.'}};
+const tx = k => TX[k][window.APP_LANG] || TX[k].ru;
+const isFav = p => p.kind === 'top' && (p.fav === 0 || p.fav === 1);
 const short = p => { const t = illType(p); return t === 'A' ? 'Фаворит ниже в рейтинге и таблице' : t === 'B' ? 'Команды равны, но рынок явно за одну' : 'Рынок расходится с рейтингом и таблицей'; };
 function card(p){
   const r = find(p); if (!r) return '';
   const [ic, lb] = KINDS[p.kind], ill = p.kind === 'ill_f' || p.kind === 'ill_b';
   const body = ill ? val(pct(p.p[p.fav === 0 ? 0 : p.p.length - 1]), p.fav === 0 ? 'Победа хозяев' : 'Победа гостей', 'Оценка рынка') + `<span class="od-few"><span>${short(p)}</span></span>`
+    : isFav(p) ? val(pct(p.p[p.fav === 0 ? 0 : p.p.length - 1]), p.fav === 0 ? 'Победа хозяев' : 'Победа гостей', 'Оценка рынка') + `<span class="od-few"><span>${tx('s')}</span></span>`
     : p.kind === 'goals' ? val(Number(p.lt).toFixed(1), 'ожидаемых гола') : cells(p.p);
   return `<a class="od-c" href="#/m/${r._i}">${head(ic, lb, `${hm(r.ts)} ${status(r)}`)}<span class="od-m">${esc(r._ch)}</span>${line(r)}${body}<span class="od-more"><span>Подробнее</span></span></a>`;
 }
@@ -279,6 +286,7 @@ function why(p){   // ИЗМЕНЕНО 22.12.26 (Игорь): одна коро�
     const t = illType(p);
     return t === 'A' ? 'Рынок считает фаворитом команду, которая ниже соперника и по рейтингу, и в таблице.'
       : t === 'B' ? 'Команды одной категории и рядом в таблице, но рынок явно выделяет одну из них.' : 'Оценка рынка расходится с рейтингом и таблицей.'; }
+  if (isFav(p)) return tx('w');
   if (p.kind === 'top') return 'Обе команды — гранды или середняки, явного фаворита у рынка нет.';
   if (p.kind === 'goals') return `Больше всего ожидаемых голов ${main ? 'в 10 главных лигах сегодня' : 'сегодня вне 10 главных лиг'}: ${Number(p.lt).toFixed(1)}.`;
   return `Самые близкие шансы хозяев и гостей ${main ? 'в 10 главных лигах сегодня' : 'сегодня вне 10 главных лиг'}: ${p.p[0]}% и ${p.p[p.p.length - 1]}%.`;
