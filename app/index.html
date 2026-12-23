@@ -440,7 +440,7 @@ const LEGEND = () => { const G = GUIDE, m = `<i class="cl top" style="width:34px
   const it = [[m, G[0]], [SCL(0, '#a1dd58', 22), G[1]], ['<i class="lt cg">Г</i><i class="lt cs">С</i><i class="lt ca">А</i>', G[2]], ['<i class="nk">АР</i>', G[5]]];
   return `<details class="info lgd"><summary>Обозначения</summary><dl>${it.map(([ic, [t, d]]) => `<div><dt>${ic}<span>${t}</span></dt><dd>${d}</dd></div>`).join('')}</dl></details>`; };
 /* ДОБАВЛЕНО 21.12.26: фильтр аномалий — отдельный шаг в истории, кнопка «Назад» телефона возвращает ко всем матчам */
-const onList = () => location.hash === '#/list';
+const onList = () => location.hash === '#/list' || (!!window.HOME_LIST && ['', '#', '#/'].includes(location.hash));   // ИЗМЕНЕНО 23.12.26: список может стоять и на Главной
 function illOn(){ onlyIll = true; try { history.pushState({ill: 1}, ''); } catch(e){} viewList(); }
 function illOff(){ if (history.state && history.state.ill){ history.back(); return; } onlyIll = false; viewList(); }
 window.addEventListener('popstate', () => { const v = onList() && !!(history.state && history.state.ill); if (v !== onlyIll){ onlyIll = v; if (onList()) viewList(); } });
@@ -476,11 +476,11 @@ function viewList(){
   G.forEach((list, name) => {
     html += `<div class="grp"><div class="gh ${cols}"><span class="gn">${esc(name)} <span>· ${list.length}</span></span>${labs.map(l => `<i>${l}, %</i>`).join('')}</div>${list.map(one).join('')}</div>`;
   });
-  $('app').innerHTML = html + '</main>';
+  $('app').innerHTML = html + (window.HOME_LIST && !onlyIll ? homeYesterday() : '') + '</main>';
   /* одно слово длиннее всей строки (узкий экран или крупный шрифт) — только его разрешаем перенести по буквам */
   $('app').querySelectorAll('.nm').forEach(n => { const w = n.getBoundingClientRect().right + .5; n.querySelectorAll('span').forEach(e => { if (e.getBoundingClientRect().right > w) e.classList.add('brk'); }); });
   $('app').querySelectorAll('[data-day]').forEach(b => b.onclick = () => { day = +b.dataset.day; saveUi(); viewList(); });
-  $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewList(); });
+  $('app').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); window.HOME_LIST ? viewHome() : viewList(); });
   const ib = $('app').querySelector('[data-ill]'); if (ib) ib.onclick = () => { if (!PRO){ location.hash = '#/pro'; return; } onlyIll ? illOff() : illOn(); };
   const ab = $('app').querySelector('[data-all]'); if (ab) ab.onclick = illOff;
 }
@@ -696,7 +696,7 @@ window.addEventListener('hashchange', closeMenu);
 new MutationObserver(() => addMenuBtn()).observe($('app'), {childList: true});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
-<script src="open_day.js?v=c910ebed"></script>
+<script src="open_day.js?v=3d11a864"></script>
 <script src="update.js?v=7b5d96cf"></script><!-- ДОБАВЛЕНО 22.12.26: автообновление при входе -->
 </body>
 </html>
