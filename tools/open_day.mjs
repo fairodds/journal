@@ -10,7 +10,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import path from 'node:path';
 
 const argv = process.argv.slice(2), has = k => argv.includes(k), arg = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3.2', TOP_N = 10, WINDOW = [9, 11], EQ_MAX = 20;   // v3.1 (22.12.26): порог интриги
+const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3.3', TOP_N = 10, WINDOW = [9, 11], EQ_MAX = 20;   // v3.1 (22.12.26): порог интриги
 const DEMO = has('--demo'), MOCK = has('--mock'), FORCE = has('--force');
 if (MOCK && !DEMO){ console.error('--mock разрешён только вместе с --demo'); process.exit(1); }
 if (DEMO && !arg('--day')){ console.error('--demo требует --day'); process.exit(1); }
@@ -87,10 +87,13 @@ const pFav = r => { const p = F.probs(r, false), f = F.ILL(r).fav; return f === 
 // 1) аномалия — первой и отдельно по видам спорта; сильнее та, где рынок увереннее в «слабом» фаворите (ILL не меняется)
 take('ill_f', pool.filter(r => r.sp === 'f' && F.ILL(r)), r => -pFav(r), r => ({p: pr(r), fav: F.ILL(r).fav, type: F.ILL(r).kind}), true);
 take('ill_b', pool.filter(r => r.sp === 'b' && F.ILL(r)), r => -pFav(r), r => ({p: pr(r), fav: F.ILL(r).fav, type: F.ILL(r).kind}), false);
-// 2) матч дня — обе команды гранд/середняк; фаворит рынка ≤ 65% (по НЕокруглённой вероятности); пара грандов выше, затем более равный рынок
-const W = {'гранд': 0, 'середняк': 1};
-take('top', pool.filter(r => r.sp === 'f' && r.ch_ in W && r.ca in W && !F.CUP.test(r.ch)),
-  r => { const p = F.probs(r, false); return Math.max(...p) > 65 ? null : (W[r.ch_] + W[r.ca]) * 100 + Math.abs(p[0] - p[2]); }, r => ({p: pr(r)}), true);
+// 2) матч дня — ИЗМЕНЕНО 23.12.26 (Игорь): не «две сильные команды», а матч с ясным перевесом.
+// Фаворит рынка (по НЕокруглённой вероятности) не ниже TOP_MIN %, при этом он выше соперника и по рейтингу, и в таблице; берём самый высокий процент. Нет такого — рубрики в этот день нет.
+const TOP_MIN = 65;
+const edge = r => { if (F.CUP.test(r.ch) || [r.rh, r.ra, r.ph, r.pa].some(v => v == null)) return null;
+  const p = F.probs(r, false), fav = p[0] >= p[2] ? 0 : 1, q = fav ? p[2] : p[0];
+  return q >= TOP_MIN && (fav ? r.ra < r.rh && r.pa < r.ph : r.rh < r.ra && r.ph < r.pa) ? {fav, q} : null; };
+take('top', pool.filter(r => r.sp === 'f'), r => { const e = edge(r); return e ? -e.q : null; }, r => ({p: pr(r), fav: edge(r).fav}), true);
 // 3) голевой — наибольшие ожидаемые голы калькулятора (общая функция xg)
 const X = r => { const m = F.calcFind(r); return m ? F.xg(m.L, m.H, m.A) : null; };
 take('goals', pool.filter(r => r.sp === 'f'), r => { const x = X(r); return x ? -x.lt : null; },
