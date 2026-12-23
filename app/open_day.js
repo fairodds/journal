@@ -118,23 +118,30 @@ function yFocus(f){
   if (ok == null) return `<div class="od-yr"><span class="od-yk">${I_FOCUS}</span><span class="od-yt"><b>${nm}</b><small><span>${r ? 'результат ещё не внесён в базу' : 'матч не найден в текущей базе'}</span></small></span></div>`;
   return `<a class="od-yr" href="#/m/${r._i}"><span class="od-yk">${I_FOCUS}</span><span class="od-yt"><b>${esc(r._h)} ${g[0]}:${g[1]} ${esc(r._a)}</b><small><span>${EV[f.ev][0]}</span></small><small><span>Расчётная вероятность: ${f.mk}%</span></small><i class="od-tag${ok ? '' : ' no'}"><span>${ok ? 'Событие произошло' : 'Событие не произошло'}</span></i></span></a>`;
 }
+const mine = (j, sp) => j ? j.picks.filter(p => p.sp === sp) : [];
+function todayCards(sp){
+  const T = (C[OD_keys().today] || {}).data; if (!T) return [];
+  return [sp === 'f' ? focusCard(T.focus) : ''].concat(mine(T, sp).map(card)).filter(Boolean);
+}
+function yHtml(sp){
+  const K = OD_keys(), Y = C[K.yesterday] && C[K.yesterday].data, ys = state(K.yesterday), yOpen = !!document.querySelector('.od-yd[open]');
+  const rows = (Y && sp === 'f' ? Y.focus.map(yFocus) : []).concat(mine(Y, sp).map(yRow)).filter(Boolean);
+  return `<details class="od-yd"${yOpen ? ' open' : ''}><summary>${IC('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7.5V12l3 2"/>')}<span><span>Итоги вчера</span><small>${longDate(K.yesterday)}</small></span></summary>
+    ${rows.length ? `<div class="od-y">${rows.join('')}</div>` : `<p class="od-none"><span>${ys === 'loading' ? 'Загрузка…' : failed(ys) ? 'Не удалось загрузить вчерашние итоги.' : 'За вчера зафиксированной аналитики нет.'}</span></p>`}</details>`;
+}
 window.openDayHtml = function(sp){
-  const K = OD_keys(), T = C[K.today] && C[K.today].data, Y = C[K.yesterday] && C[K.yesterday].data;
-  const mine = j => j ? j.picks.filter(p => p.sp === sp) : [];
-  const foc = T && sp === 'f' ? focusCard(T.focus) : '', yfoc = Y && sp === 'f' ? Y.focus.map(yFocus) : [];
-  const cards = [foc].concat(mine(T).map(card)).filter(Boolean), rows = yfoc.concat(mine(Y).map(yRow)).filter(Boolean);
+  const K = OD_keys(), T = C[K.today] && C[K.today].data;
+  const cards = todayCards(sp);
   const when = T ? new Date(T.frozen_at).toLocaleTimeString('ru-RU', {timeZone: TZ, hour: '2-digit', minute: '2-digit'}) : '';
   const tzNote = K.local !== K.today ? ` <small class="od-tz"><span>по времени Израиля</span></small>` : '';
   const st = state(K.today), hourIL = +new Intl.DateTimeFormat('en-GB', {timeZone: TZ, hour: '2-digit', hourCycle: 'h23'}).format(new Date());
   const none = T ? 'Сегодня подходящих матчей для рубрик нет.' : st === 'loading' ? 'Загрузка…' : failed(st) ? 'Не удалось загрузить открытие дня. Проверьте интернет.' : hourIL < 12 ? 'Открытие дня появится утром.' : 'Сегодня открытие дня не зафиксировано.';
   const n = ALL.filter(r => r.sp === sp && localDay(r.ts) === today0()).length;
-  const ys = state(K.yesterday), yOpen = !!document.querySelector('.od-yd[open]');
   return `<section class="od" aria-label="Открытие дня от ЧК">
     <div class="od-h"><h2><span>Сегодня</span></h2><span class="od-d">${longDate(K.today)}${tzNote}</span>${DEMO ? '<small class="od-demo"><span>ДЕМО — не настоящая фиксация</span></small>' : ''}</div>
     ${cards.length ? `<div class="od-s">${cards.join('')}</div>` : `<div class="od-c"><p class="od-none"><span>${none}</span></p>${!T && failed(st) ? RETRY : ''}</div>`}</section>
     <a class="od-all" href="#/list" data-today><span>Все матчи сегодня</span><i>${n}</i></a>
-    <details class="od-yd"${yOpen ? ' open' : ''}><summary>${IC('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7.5V12l3 2"/>')}<span><span>Итоги вчера</span><small>${longDate(K.yesterday)}</small></span></summary>
-    ${rows.length ? `<div class="od-y">${rows.join('')}</div>` : `<p class="od-none"><span>${ys === 'loading' ? 'Загрузка…' : failed(ys) ? 'Не удалось загрузить вчерашние итоги.' : 'За вчера зафиксированной аналитики нет.'}</span></p>`}</details>
+    ${yHtml(sp)}
     <p class="od-n"><span>Аналитическая оценка, не рекомендация.</span>${when && !DEMO ? `<br><span>зафиксировано</span> ${when}` : ''}</p>`;
 };
 
@@ -145,13 +152,35 @@ addEventListener('online', () => { if (failed(state(OD_keys().today))) again(); 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && C[OD_keys().today] && C[OD_keys().today].state !== 'ok' && Date.now() - C[OD_keys().today].at > 60000) again(); });
 
 /* ---------- экран «Главная» ---------- */
+/* ИЗМЕНЕНО 23.12.26 (Игорь): пока «Открытия дня» нет, на Главной — страница матчей, внизу «Итоги вчера».
+   Как только файл дня появился, Главная сама возвращается к обычному виду. Отбор и расчёты не меняются. */
+const home = () => ['', '#', '#/'].includes(location.hash);
+let fromCard = false;                                    // вернулись из карточки — день и фильтр в списке не сбрасываем
+addEventListener('hashchange', e => { fromCard = /#\/(m\/|calc)/.test(e.oldURL); if (!home()) window.HOME_LIST = false; }, true);
+window.homeYesterday = () => yHtml(sport);
 window.viewHome = function(){
-  const K = OD_keys(), home = () => !location.hash || location.hash === '#' || location.hash === '#/';
-  $('app').innerHTML = `${BANNER}<header class="ls hm"><div class="hrow">${SPORTSW()}</div></header><main class="home"></main>`;
-  const put = () => { const m = document.querySelector('#app main.home'); if (m && home()) m.innerHTML = window.openDayHtml(sport); };
-  document.querySelectorAll('#app [data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewHome(); });
-  Promise.all([load(K.today), load(K.yesterday)]).then(put); put();
+  const K = OD_keys();
+  const draw = () => {
+    if (!home()) return;
+    const st = state(K.today), wait = st === 'loading';
+    if (wait && window.HOME_LIST) return;                // повторная проверка в фоне: список не дёргаем
+    if (!wait && !todayCards(sport).length){
+      if (!window.HOME_LIST && !fromCard){ day = 0; onlyIll = false; }
+      window.HOME_LIST = true; viewList(); return;
+    }
+    if (window.HOME_LIST){ window.HOME_LIST = false; onlyIll = false; day = 0; window.scrollTo(0, 0); }
+    $('app').innerHTML = `${BANNER}<header class="ls hm"><div class="hrow">${SPORTSW()}</div></header><main class="home">${window.openDayHtml(sport)}</main>`;
+    document.querySelectorAll('#app [data-sp]').forEach(b => b.onclick = () => { sport = b.dataset.sp; saveUi(); viewHome(); });
+  };
+  const a = load(K.today), b = load(K.yesterday); draw();
+  Promise.all([a, b]).then(draw);
 };
+/* пока на Главной список — раз в минуту тихо проверяем, не вышло ли «Открытие дня» */
+setInterval(() => {
+  if (!window.HOME_LIST || !home() || document.visibilityState !== 'visible') return;
+  const k = OD_keys().today; if (C[k] && C[k].state === 'ok') return;
+  load(k).then(d => { if (d && home() && window.HOME_LIST && !document.querySelector('.msheet.on')) viewHome(); });
+}, 61000);
 document.addEventListener('click', e => { if (e.target.closest('[data-today]')){ day = 0; onlyIll = false; saveUi(); } });
 
 /* ---------- экран «Фокус дня» ---------- */
