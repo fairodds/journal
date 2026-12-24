@@ -262,6 +262,8 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
 .mlang select{margin-left:auto;max-width:60%;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
 .msep{height:1px;background:var(--line);margin:6px 16px}
 .mver{margin-top:auto;padding:14px 18px 0;color:var(--muted);font-size:12px;text-align:center}
+.mref.spin svg{animation:mrot .9s linear infinite}
+@keyframes mrot{to{transform:rotate(360deg)}}
 .mtoast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);color:var(--ink);padding:10px 16px;border-radius:10px;z-index:70;font-size:13px}
 /* ПРОТОТИП 22.12.26: увеличенный шрифт телефона и узкие экраны — подписи переносятся, а не обрезаются */
 .c3{grid-template-columns:minmax(40px,auto) minmax(0,1fr) 40px 40px 40px}
@@ -644,7 +646,7 @@ function viewGuide(){
 /* нижнее меню может стать выше при крупном шрифте — отступ страницы равен его настоящей высоте */
 if (window.ResizeObserver) new ResizeObserver(() => document.body.style.setProperty('--nav', document.querySelector('nav.tab').offsetHeight + 'px')).observe(document.querySelector('nav.tab'));
 const READY = new Promise(ok => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ok, {once: true}) : ok());
-fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => READY.then(() => { window.BASE_SIG = SIG(t); boot(JSON.parse(t)); }))   // ИЗМЕНЕНО 22.12.26: отпечаток базы — для автообновления
+fetch('../base/data/base.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => READY.then(() => { window.BASE_SIG = SIG(t); boot(JSON.parse(t)); refreshDone(); }))   // ИЗМЕНЕНО 22.12.26: отпечаток базы — для автообновления
   .catch(() => { $('app').innerHTML = '<div class="empty">Не удалось загрузить данные. Проверьте интернет и откройте приложение ещё раз.</div><button type="button" class="od-all" style="margin:0 auto;padding:12px 24px;background:none;border:1px solid var(--lime);border-radius:14px;color:var(--lime);display:block" onclick="location.reload()">Повторить</button>'; });
 
 /* ДОБАВЛЕНО 21.12.26 (Игорь): меню приложения ☰ — отзыв в Google Play, написать разработчику, поделиться, разделы */
@@ -655,9 +657,37 @@ function addMenuBtn(){
   row.insertAdjacentHTML('beforeend', '<button type="button" class="mbtn" aria-label="Меню" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>');
 }
 function toast(t){ const d = document.createElement('div'); d.className = 'mtoast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+/* ДОБАВЛЕНО 24.12.26 (отзыв тестировщика): пункт меню «Обновить» — свежие матчи и кф по нажатию. Тексты на 10 языках здесь же, i18n.js не менялся. */
+const REF_T = {
+  ru: ['Обновить', 'Загрузить свежие матчи и данные', 'Обновляю…', 'Данные обновлены', 'Нет интернета. Попробуйте позже.'],
+  uk: ['Оновити', 'Завантажити свіжі матчі й дані', 'Оновлюю…', 'Дані оновлено', 'Немає інтернету. Спробуйте пізніше.'],
+  en: ['Refresh', 'Load the latest matches and data', 'Refreshing…', 'Data updated', 'No internet. Please try again later.'],
+  es: ['Actualizar', 'Cargar los partidos y datos más recientes', 'Actualizando…', 'Datos actualizados', 'Sin internet. Inténtalo más tarde.'],
+  pt: ['Atualizar', 'Carregar os jogos e dados mais recentes', 'Atualizando…', 'Dados atualizados', 'Sem internet. Tente mais tarde.'],
+  de: ['Aktualisieren', 'Neueste Spiele und Daten laden', 'Wird aktualisiert…', 'Daten aktualisiert', 'Kein Internet. Bitte später erneut versuchen.'],
+  fr: ['Actualiser', 'Charger les derniers matchs et données', 'Actualisation…', 'Données actualisées', 'Pas d’internet. Réessayez plus tard.'],
+  it: ['Aggiorna', 'Carica le partite e i dati più recenti', 'Aggiornamento…', 'Dati aggiornati', 'Nessuna connessione. Riprova più tardi.'],
+  pl: ['Odśwież', 'Wczytaj najnowsze mecze i dane', 'Odświeżanie…', 'Dane zaktualizowane', 'Brak internetu. Spróbuj później.'],
+  tr: ['Yenile', 'En yeni maçları ve verileri yükle', 'Yenileniyor…', 'Veriler güncellendi', 'İnternet yok. Daha sonra deneyin.']
+};
+const refT = n => (REF_T[window.APP_LANG] || REF_T.ru)[n];
+let refBusy = false;
+function refreshApp(btn){
+  if (refBusy) return; refBusy = true;
+  const sm = btn.querySelector('small'); btn.classList.add('spin'); if (sm) sm.textContent = refT(2);
+  const stop = () => { refBusy = false; btn.classList.remove('spin'); if (sm) sm.textContent = refT(1); toast(refT(4)); };
+  // HEAD идёт мимо сервис-воркера, прямо в сеть: без интернета страницу не перезагружаем
+  const ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 10000);
+  fetch('../base/data/base.json', {method: 'HEAD', cache: 'no-store', signal: ctl ? ctl.signal : undefined})
+    .then(r => { clearTimeout(tm); if (!r.ok) throw new Error(r.status); try { sessionStorage.setItem('chk_ref', '1'); } catch(e){} location.reload(); })
+    .catch(() => { clearTimeout(tm); stop(); });
+}
+function refreshDone(){ try { if (sessionStorage.getItem('chk_ref')){ sessionStorage.removeItem('chk_ref'); toast(refT(3)); } } catch(e){} }
 function menuHtml(){
   return `<div class="mpanel" role="dialog" aria-modal="true" aria-label="Меню"><div class="mtop"><b>ChK Sports Analytics</b><button type="button" class="xbtn mclose" aria-label="Закрыть меню"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mlist">
+    <button type="button" class="mref"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4L21 14.5M21 20v-5.5h-5.5"/></svg></i><span>${refT(0)}<small>${refT(1)}</small></span></button>
+    <div class="msep"></div>
     <a href="#/"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></i><span>Главная</span></a>
     <a href="#/list"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg></i><span>Матчи</span></a>
     <a href="#/calc"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i><span>Калькулятор голов</span></a>
@@ -679,6 +709,7 @@ function openMenu(){
     const ls = m.querySelector('.mlang select'); if (ls) ls.onchange = e => { if (window.setAppLang) setAppLang(e.target.value); }; // ДОБАВЛЕНО 21.12.26
     m.addEventListener('click', e => {
       if (e.target === m || e.target.closest('.mclose') || e.target.closest('.mlist a')) closeMenu();
+      const rb = e.target.closest('.mref'); if (rb){ refreshApp(rb); return; }   // ДОБАВЛЕНО 24.12.26
       if (e.target.closest('.mshare')){
         const d = {title: 'ChK Sports Analytics', text: (window.TR ? TR('Футбол и баскетбол в цифрах') : 'Футбол и баскетбол в цифрах'), url: PLAY_URL};
         if (navigator.share) navigator.share(d).catch(() => {});
