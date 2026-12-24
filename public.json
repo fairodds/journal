@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 11:24 UTC",
+  "generated_at": "2026-12-24 16:57 UTC",
   "bank": 105.71,
   "n": 678,
   "wins": 325,
@@ -7974,7 +7974,19 @@
       "best_streak": 6,
       "worst_streak": -7,
       "current_streak": 4,
-      "pending": []
+      "pending": [
+        {
+          "h": "Dubai",
+          "a": "KK Bosna",
+          "t": "Dubai Ф(−16.5)",
+          "k": "Dubai Ф(−16.5)",
+          "o": 1.83,
+          "l": "НЛБ",
+          "c": null,
+          "link": "https://t.me/chesnyi_koef_basketball",
+          "d": "25.12.26 17:30"
+        }
+      ]
     }
   }
 }
