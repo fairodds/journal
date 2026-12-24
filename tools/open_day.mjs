@@ -2,7 +2,7 @@
 //
 // Запуск из корня репозитория journal:
 //   node tools/open_day.mjs                    — рабочий режим (GitHub Action). Пишет daily/<дата Израиля>.json + .sha256
-//   node tools/open_day.mjs --force            — ручной запуск вне окна 09:00–11:59 по Израилю
+//   node tools/open_day.mjs --force            — ручной запуск вне окна 04:00–11:59 по Израилю
 //   node tools/open_day.mjs --demo --day D --now ISO [--mock]  — ДЕМО: пишет только в daily_demo/, файл помечен "mock"
 //
 // Формулы не копируются и не вырезаются из страницы: скрипт подключает тот же app/chk_core.js, что и приложение.
@@ -10,7 +10,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import path from 'node:path';
 
 const argv = process.argv.slice(2), has = k => argv.includes(k), arg = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3.3', TOP_N = 10, WINDOW = [9, 11], EQ_MAX = 20;   // v3.1 (22.12.26): порог интриги
+const TZ = 'Asia/Jerusalem', MIN_GAP = 30 * 60, ALGO = 'open-day v3.4', TOP_N = 10, WINDOW = [4, 11], EARLY = 7, FIRST_HOUR = 8, EQ_MAX = 20;   // v3.1 (22.12.26): порог интриги
 const DEMO = has('--demo'), MOCK = has('--mock'), FORCE = has('--force');
 if (MOCK && !DEMO){ console.error('--mock разрешён только вместе с --demo'); process.exit(1); }
 if (DEMO && !arg('--day')){ console.error('--demo требует --day'); process.exit(1); }
@@ -70,7 +70,8 @@ const ofDay = ALL.filter(r => dayKey(r.ts) === day);
 if (!ofDay.length){ console.error('в базе нет матчей на', day, '— данные не готовы, повторить позже'); process.exit(2); }
 
 // ---- отбор ----
-const pool = ofDay.filter(r => r.ts >= now + MIN_GAP && (MOCK || !F.goals(r)) && F.probs(r, false));
+// 24.12.26 (Игорь): фиксация с 04:00, чтобы утром рубрика уже была. Ночные матчи (НБА до 08:00) не берём: к утру они уже сыграны.
+const pool = ofDay.filter(r => r.ts >= now + MIN_GAP && hourIL(r.ts) >= FIRST_HOUR && (MOCK || !F.goals(r)) && F.probs(r, false));
 const topSet = new Set(F.PRIO.f.filter(c => !F.CUP.test(c)).slice(0, TOP_N));   // первые 10 НАЦИОНАЛЬНЫХ лиг списка приоритетов
 const used = new Set(), picks = [];
 const key = r => ({sp: r.sp, ts: r.ts, h: r.h, a: r.a, ch: r.ch});
@@ -110,6 +111,9 @@ try {
   focus = makeFocus({F, B: RAWF, REC}).select(pool.filter(r => r.sp === 'f'), now)
     .map(c => ({...key(c.r), ev: c.ev, mk: Math.round(c.p * 100), calc: Math.round(c.pc * 100), w: c.w, n: c.n}));
 } catch(e){ focus = []; console.error('::warning::«Фокус дня» не посчитан:', e.message); }
+
+// до 07:00 день без единой футбольной карточки не фиксируем: ждём следующего обновления базы
+if (!DEMO && !FORCE && hourIL(now) < EARLY && !focus.length && !picks.some(p => p.sp === 'f')){ console.log('рано: футбольных карточек пока нет, повторить при следующем обновлении'); process.exit(0); }
 
 const res = {day, tz: TZ, frozen_at: new Date(now * 1000).toISOString(), algo: ALGO, ...(MOCK ? {mock: true} : {}),
   base_rows: ALL.length, day_rows: ofDay.length, candidates: pool.length, picks, focus};
