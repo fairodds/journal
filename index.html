@@ -684,8 +684,7 @@ Object.assign(TXD, {
   'Введите название фильтра.': ['Введіть назву фільтра.', 'Enter a filter name.'],
   'Задайте фильтры в таблице: кэфы, день, чемпионат. Нажмите «Создать фильтр» под таблицей, дайте название и отметьте один или несколько прогнозов (до 3), например П1 и ТМ2.5. У каждого прогноза в фильтре свой результат. Матчи, которые подходят под сохранённые фильтры, подсвечиваются жёлтым в колонке ДН.': ['Задайте фільтри в таблиці: кефи, день, чемпіонат. Натисніть «Створити фільтр» під таблицею, дайте назву й відмітьте один або кілька прогнозів (до 3), наприклад П1 і ТМ2.5. У кожного прогнозу у фільтрі свій результат. Матчі, які підходять під збережені фільтри, підсвічуються жовтим у колонці ДТ.', 'Set filters in the table: odds, day, league. Press “Create filter” under the table, give it a name and choose one or more picks (up to 3), for example 1 and U2.5. Each pick in the filter has its own result. Matches that fit your saved filters are highlighted yellow in the Day column.']
 });
-// ДОБАВЛЕНО 15.12.26 (Игорь): прогноз «ТС» — точный счёт
-Object.assign(TXD, {
+// ДОБАВЛЕНО 15.12.26 (Игорь): прогноз «ТС» — точный счётObject.assign(TXD, {
   'ТС': ['ТР', 'CS'],
   'Точный счёт': ['Точний рахунок', 'Correct score'],
   'Можно несколько через запятую. Зашло — если финальный счёт совпал с одним из них': ['Можна кілька через кому. Зайшло — якщо фінальний рахунок збігся з одним із них', 'You can enter several, separated by commas. It wins if the final score matches one of them'],
@@ -1123,7 +1122,9 @@ function render(){
   el('pager').innerHTML = all ? `<span class="rec">Записи с ${from + 1} до ${Math.min(from + PP, all)} из ${all} записей${(Object.keys(filters).length || Q || DQ !== 'all') ? ` (отфильтровано из ${DATA.filter(VIEWS.find(v => v[0] === view)[2]).length} записей)` : ''}</span><span class="pn"><button type="button" data-p="${page - 1}"${page ? '' : ' disabled'}>Предыдущая</button>${nums[0] > 0 ? '<button type="button" data-p="0">1</button>' + (nums[0] > 1 ? '<span>…</span>' : '') : ''}${nums.map(p => `<button type="button" data-p="${p}"${p === page ? ' aria-current="page"' : ''}>${p + 1}</button>`).join('')}${nums[nums.length - 1] < pages - 1 ? (nums[nums.length - 1] < pages - 2 ? '<span>…</span>' : '') + `<button type="button" data-p="${pages - 1}">${pages}</button>` : ''}<button type="button" data-p="${page + 1}"${page < pages - 1 ? '' : ' disabled'}>Следующая</button></span>` : '';
   el('pager').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; page = +b.dataset.p; render(); el('wrap').scrollTop = 0; el('wrap').scrollIntoView({block:'start'}); };
   rows = rows.slice(from, from + PP);
-  const emp = new Set((view === 'bsk' ? OPT : [...OPT, 'bfl', 'bf1', 'bfl2', 'bf2', 'p1o', 'xo', 'p2o', 'scl']).filter(k => !filters[k] && rows.every(r => { const c = COLS.find(x => x.k === k); return k === 'scl' ? SHIFT(r) == null : raw(c, r) == null; })));
+  // ИЗМЕНЕНО 26.12.26 (Арыстан): под фильтр нет матчей — колонки не прячутся, чтобы можно было дописать фильтр
+  const erows = rows.length ? rows : DATA.filter(VIEWS.find(v => v[0] === view)[2]);
+  const emp = new Set((view === 'bsk' ? OPT : [...OPT, 'bfl', 'bf1', 'bfl2', 'bf2', 'p1o', 'xo', 'p2o', 'scl']).filter(k => !filters[k] && erows.every(r => { const c = COLS.find(x => x.k === k); return k === 'scl' ? SHIFT(r) == null : raw(c, r) == null; })));
   if ([...emp].join() !== [...EMPTY].join()){
     const ae = document.activeElement, id = ae && ae.id, pos = ae && ae.selectionStart;
     EMPTY = emp; buildHead();
