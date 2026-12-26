@@ -303,7 +303,7 @@ body:has(#app.match-view) nav.tab{max-width:1120px}
 </nav>
 <script src="/names.js?v=405124b0"></script>
 <script src="i18n.js?v=1ef6711f"></script>
-<script src="chk_core.js?v=cb0715f0"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
+<script src="chk_core.js?v=10bbb825"></script><!-- общие формулы: приложение и скрипт фиксации --><!-- ДОБАВЛЕНО 21.12.26: языки -->
 <script>
 /* ЧК — приложение (07.12.26). Только чтение базы сайта; никаких ссылок на сторонние сайты. */
 const $ = id => document.getElementById(id);
@@ -492,13 +492,24 @@ let CALC = null, CALCP = null, CALC_FAIL = false;   // CALC_FAIL: данные �
 window.addEventListener('hashchange', () => { if (CALC_FAIL){ CALC = CALCP = null; CALC_FAIL = false; } }, true);
 function loadCalc(){
   if (!CALCP) CALCP = Promise.all([1, 2, 3].map(i => fetch('../calc/data' + i + '.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => { CALC_FAIL = true; return {}; })))
-    .then(ps => { CALC = {}; ps.forEach(x => Object.assign(CALC, x)); return CALC; });
+    .then(ps => { CALC = {}; ps.forEach(x => Object.assign(CALC, x));
+      // ДОБАВЛЕНО 26.12.26 (Игорь): новички лиг, у которых нет 2 полных сезонов, — отдельный файл data4.json (от 10 матчей, с пометкой «мало данных»)
+      return fetch('../calc/data4.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(nw => {
+        for (const lg in nw) if (CALC[lg]) for (const t in nw[lg]) if (!CALC[lg].T[t]) CALC[lg].T[t] = nw[lg][t];
+        return CALC; }); });
   return CALCP;
 }
+const LT = o => o[Math.max(0, ['ru', 'uk', 'en', 'es', 'pt', 'de', 'fr', 'it', 'pl', 'tr'].indexOf(window.APP_LANG || 'ru'))];
+const CALC_NO = ['Для этой пары команд пока нет данных: команда попадает в расчёт после 10 матчей в лиге.', 'Для цієї пари команд поки немає даних: команда потрапляє в розрахунок після 10 матчів у лізі.', 'No data for this pair of teams yet: a team is included after 10 matches in the league.', 'Aún no hay datos para este par: un equipo entra en el cálculo tras 10 partidos en la liga.', 'Ainda não há dados para este par: a equipe entra no cálculo após 10 jogos na liga.', 'Noch keine Daten für diese Paarung: ein Team wird nach 10 Ligaspielen berücksichtigt.', 'Pas encore de données pour ces équipes : une équipe est prise en compte après 10 matchs de championnat.', 'Ancora nessun dato per questa coppia: una squadra entra nel calcolo dopo 10 partite di campionato.', 'Brak jeszcze danych dla tej pary: drużyna jest liczona po 10 meczach w lidze.', 'Bu iki takım için henüz veri yok: takım ligde 10 maçtan sonra hesaba katılır.'];
+const CALC_FEW = ['Мало данных: {t}. Расчёт приблизительный.', 'Мало даних: {t}. Розрахунок приблизний.', 'Limited data: {t}. The estimate is approximate.', 'Pocos datos: {t}. El cálculo es aproximado.', 'Poucos dados: {t}. O cálculo é aproximado.', 'Wenige Daten: {t}. Die Berechnung ist ungefähr.', 'Peu de données : {t}. Le calcul est approximatif.', 'Pochi dati: {t}. Il calcolo è approssimativo.', 'Mało danych: {t}. Wynik jest przybliżony.', 'Az veri: {t}. Hesap yaklaşıktır.'];
+const CALC_M = ['матчей в лиге', 'матчів у лізі', 'league matches', 'partidos de liga', 'jogos na liga', 'Ligaspiele', 'matchs de championnat', 'partite di campionato', 'meczów w lidze', 'lig maçı'];
+const plM = n => { const l = window.APP_LANG || 'ru', a = n % 10, b = n % 100; if (l !== 'ru' && l !== 'uk') return LT(CALC_M);
+  const f = b > 10 && b < 20 ? 2 : a === 1 ? 0 : a > 1 && a < 5 ? 1 : 2; return (l === 'ru' ? ['матч', 'матча', 'матчей'] : ['матч', 'матчі', 'матчів'])[f] + (l === 'ru' ? ' в лиге' : ' у лізі'); };
+const fewNote = (H, A, hn, an) => { const w = [[H, hn], [A, an]].filter(x => x[0].n); return w.length ? `<p class="warn">${esc(LT(CALC_FEW).replace('{t}', () => w.map(([t, n]) => `${n} — ${t.n} ${plM(t.n)}`).join(', ')))}</p>` : ''; };
 function calcBox(r){
   if (r.sp !== 'f') return '';
   const m = calcFind(r);
-  if (!m) return `<section class="box"><h2>Ожидаемые голы</h2><p class="note">${CALC_FAIL ? 'Не удалось загрузить данные калькулятора.' : CALC ? 'Для этой пары команд нет данных: в расчёте только команды, у которых в лиге хотя бы 2 сезона.' : 'Загрузка…'}</p></section>`;
+  if (!m) return `<section class="box"><h2>Ожидаемые голы</h2><p class="note">${CALC_FAIL ? 'Не удалось загрузить данные калькулятора.' : CALC ? LT(CALC_NO) : 'Загрузка…'}</p></section>`;
   return calcHtml(m.L, m.H, m.A, r._h, r._a);
 }
 /* ИЗМЕНЕНО 08.12.26: вид 2.0 — крупные ожидаемые голы с подписями и полоски вероятностей. Формулы те же. */
@@ -510,7 +521,7 @@ function calcHtml(L, H, A, hn, an){
   const P = [['Больше 1.5', pc(tb(1.5))], ['Больше 2.5', pc(tb(2.5))], ['Больше 3.5', pc(tb(3.5))], ['Обе забьют', pc((1 - pois(lh, 0)) * (1 - pois(la, 0)))], ['Гол в 1-м тайме', pc(1 - pois(l1, 0))]];
   return `<section class="box"><div class="bh"><h2>Ожидаемые голы</h2><span>Пуассон · 5 сезонов</span></div>
     <div class="xg"><div><b>${f2(lh)}</b><small>${esc(hn)}</small></div><div class="mid"><small>всего</small><b>${f2(lt)}</b></div><div><b>${f2(la)}</b><small>${esc(an)}</small></div></div>
-    <p class="note" style="text-align:center">1-й тайм: ${f2(lh1)} : ${f2(la1)}</p></section>
+    <p class="note" style="text-align:center">1-й тайм: ${f2(lh1)} : ${f2(la1)}</p>${fewNote(H, A, hn, an)}</section>
     <section class="box"><h2>Вероятности по модели</h2>${P.map(([l, v]) => `<div class="pb"><div class="r"><span>${l}</span><b>${v}%</b></div><div class="tr"><i style="width:${v}%"></i></div></div>`).join('')}
     <details class="info"><summary>ⓘ Как считается</summary><p class="note">Голы хозяев = забивают дома × соперник пропускает в гостях ÷ среднее лиги. Для гостей так же. Вероятности по Пуассону. «Всего» считается по точным, неокруглённым значениям, поэтому может отличаться от суммы двух чисел на 0.01.</p></details></section>`;
 }
