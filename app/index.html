@@ -82,6 +82,9 @@ details.info[open] summary{color:var(--ink);margin-bottom:4px}
 .row .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.25}
 .row .tm small{display:block;font-size:11px}
 .row .tm b{display:block;color:var(--ink);font-size:13px}
+/* ДОБАВЛЕНО 27.12.26 (Игорь): под временем матча — «⇄ сдвиг», если рынок заметно изменился с утра; снежинка — данные рынка зафиксированы перед матчем */
+.mvd{display:block;width:max-content;margin-top:2px;padding:1px 4px;border-radius:5px;font-size:10px;font-weight:700;line-height:1.35;color:#e9b44c;background:rgba(233,180,76,.17);font-style:normal}
+.fzd{display:flex;width:max-content;align-items:center;gap:2px;margin-top:2px;color:#7cc4f5;font-size:10.5px;font-weight:600;line-height:1.3;font-style:normal}.fzd svg{width:12px;height:12px;flex:none}
 .row .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
 .row .nm div{display:flex;align-items:center;gap:2px 6px;min-width:0;flex-wrap:wrap} /* ИЗМЕНЕНО 21.12.26 (V3): значки АР/весы уходят на новую строку, имя не рвётся */
 .row .nm span{font-size:13px;font-weight:600;line-height:17px;flex:1 1 0;min-width:min-content;overflow-wrap:normal} /* ИЗМЕНЕНО 21.12.26 (V3): длинное имя команды переносится целиком, без «…» */
@@ -438,8 +441,33 @@ const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const BASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
 const SPORTSW = () => `<div class="sw sp"><button data-sp="f" aria-pressed="${sport === 'f'}">${BALL}Футбол</button><button data-sp="b" aria-pressed="${sport === 'b'}">${BASK}Баскетбол</button></div>`;
 /* пояснения обозначений: те же тексты, что в «Как читать» */
+/* ДОБАВЛЕНО 27.12.26 (Игорь): значок ещё не начавшегося матча. mo — рынок сегодняшнего утра, fz — время фиксации (base.json).
+   Сдвиг — шанс любого исхода изменился с утра на 2 п.п. и больше. Тексты на 10 языках здесь же, i18n.js не менялся. */
+const MARK_T = {
+  ru: ['сдвиг', 'Сдвиг', 'С сегодняшнего утра рынок заметно изменил шансы этого матча. До начала они ещё могут поменяться.', 'Зафиксировано', 'Шансы зафиксированы в это время и в приложении больше не меняются. До начала матча рынок ещё может сдвинуться.'],
+  uk: ['зсув', 'Зсув', 'Від сьогоднішнього ранку ринок помітно змінив шанси цього матчу. До початку вони ще можуть помінятися.', 'Зафіксовано', 'Шанси зафіксовано в цей час, і в застосунку вони більше не змінюються. До початку матчу ринок ще може зрушити.'],
+  en: ['moved', 'Moved', 'The market has clearly changed the chances for this match since this morning. They may still change before kick-off.', 'Fixed', 'The chances were fixed at this time and no longer change in the app. The market may still move before kick-off.'],
+  es: ['cambio', 'Cambio', 'Desde esta mañana el mercado ha variado claramente las probabilidades de este partido. Aún pueden cambiar antes del inicio.', 'Fijado', 'Las probabilidades se fijaron a esta hora y ya no cambian en la aplicación. El mercado aún puede moverse antes del inicio.'],
+  pt: ['mudou', 'Mudança', 'Desde esta manhã o mercado alterou claramente as probabilidades deste jogo. Elas ainda podem mudar antes do início.', 'Fixado', 'As probabilidades foram fixadas neste horário e não mudam mais no aplicativo. O mercado ainda pode se mover antes do início.'],
+  de: ['bewegt', 'Bewegung', 'Seit heute Morgen hat der Markt die Chancen für dieses Spiel deutlich verändert. Bis zum Anpfiff können sie sich noch ändern.', 'Fixiert', 'Die Chancen wurden zu dieser Zeit fixiert und ändern sich in der App nicht mehr. Bis zum Anpfiff kann sich der Markt noch bewegen.'],
+  fr: ['bougé', 'Mouvement', 'Depuis ce matin, le marché a nettement modifié les chances de ce match. Elles peuvent encore changer avant le coup d’envoi.', 'Figé', 'Les chances ont été figées à cette heure et ne changent plus dans l’application. Le marché peut encore bouger avant le coup d’envoi.'],
+  it: ['mosso', 'Movimento', 'Da stamattina il mercato ha cambiato nettamente le probabilità di questa partita. Possono ancora variare prima dell’inizio.', 'Fissato', 'Le probabilità sono state fissate a quest’ora e nell’app non cambiano più. Il mercato può ancora muoversi prima dell’inizio.'],
+  pl: ['ruch', 'Ruch', 'Od dzisiejszego rana rynek wyraźnie zmienił szanse w tym meczu. Do rozpoczęcia mogą się jeszcze zmienić.', 'Zapisane', 'Szanse zapisano o tej godzinie i w aplikacji już się nie zmieniają. Rynek może się jeszcze ruszyć przed rozpoczęciem.'],
+  tr: ['değişti', 'Değişim', 'Bu sabahtan beri piyasa bu maçın olasılıklarını belirgin biçimde değiştirdi. Maç başlayana kadar hâlâ değişebilir.', 'Sabitlendi', 'Olasılıklar bu saatte sabitlendi ve uygulamada artık değişmiyor. Piyasa maç başlayana kadar hâlâ hareket edebilir.']
+};
+const markT = n => (MARK_T[window.APP_LANG] || MARK_T.ru)[n];
+const SNOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FROZEN = s => `<i class="fzd">${SNOW}${s}</i>`;
+const MOVED = () => `<i class="mvd">⇄ ${markT(0)}</i>`;
+function markOf(r){
+  if (goals(r) || r.ts <= Date.now() / 1000) return '';
+  if (r.fz) return FROZEN(hm(r.fz));
+  const a = r.mo && probs(r.sp === 'b' ? {sp: 'b', p1: r.mo[0], p2: r.mo[1]} : {sp: 'f', p1: r.mo[0], x: r.mo[1], p2: r.mo[2]}, false), b = a && probs(r, false);
+  return a && b && a.some((v, i) => Math.abs(b[i] - v) >= 2) ? MOVED() : '';
+}
 const LEGEND = () => { const G = GUIDE, m = `<i class="cl top" style="width:34px;height:24px;font-size:12px">45</i>`;
   const it = [[m, G[0]], [SCL(0, '#a1dd58', 22), G[1]], ['<i class="lt cg">Г</i><i class="lt cs">С</i><i class="lt ca">А</i>', G[2]], ['<i class="nk">АР</i>', G[5]]];
+  it.splice(2, 0, [MOVED(), [markT(1), markT(2)]], [FROZEN('18:35'), [markT(3), markT(4)]]);
   return `<details class="info lgd"><summary>Обозначения</summary><dl>${it.map(([ic, [t, d]]) => `<div><dt>${ic}<span>${t}</span></dt><dd>${d}</dd></div>`).join('')}</dl></details>`; };
 /* ДОБАВЛЕНО 21.12.26: фильтр аномалий — отдельный шаг в истории, кнопка «Назад» телефона возвращает ко всем матчам */
 const onList = () => location.hash === '#/list' || (!!window.HOME_LIST && ['', '#', '#/'].includes(location.hash));   // ИЗМЕНЕНО 23.12.26: список может стоять и на Главной
@@ -466,7 +494,7 @@ function viewList(){
     const p = probs(r, false), g = goals(r), s = shift(r), pr = p ? round100(p) : null, il = PRO && ILL(r);
     const top = pr ? Math.max(...pr) : -1;
     const mv = side => s && (side === 0 ? s > 0 : s < 0) ? `<em class="mv">${SCL(side, '#a1dd58', 22)}${Math.abs(s)}</em>` : '';
-    const st = g ? `<b>${g[0]}:${g[1]}</b><small>итог</small>` : hm(r.ts) + (r.ts <= Date.now() / 1000 ? (Date.now() / 1000 - r.ts < (f ? 7200 : 9000) ? '<small>идёт</small>' : '<small>ждём</small>') : '');
+    const st = g ? `<b>${g[0]}:${g[1]}</b><small>итог</small>` : hm(r.ts) + (r.ts <= Date.now() / 1000 ? (Date.now() / 1000 - r.ts < (f ? 7200 : 9000) ? '<small>идёт</small>' : '<small>ждём</small>') : '') + markOf(r);
     return `<a class="row ${cols}${g ? ' done' : ''}" href="#/m/${r._i}">
       <div class="tm">${st}</div>
       <div class="nm"><div>${LT(r.ch_)}<span>${esc(r._h)}</span>${il && il.fav === 0 ? '<i class="nk">АР</i>' : ''}${mv(0)}</div><div>${LT(r.ca)}<span>${esc(r._a)}</span>${il && il.fav === 1 ? '<i class="nk">АР</i>' : ''}${mv(1)}</div></div>
@@ -650,7 +678,7 @@ const GUIDE = [
 function viewGuide(){
   const it = GUIDE;
   $('app').innerHTML = HEAD('Как читать ЧК', 'Что значат цифры на экранах', {close: true}) + `<main>
-    ${it.map(([t, d], i) => `<section class="box"><div class="gi"><span>${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></div></section>`).join('')}</main>`;
+    ${it.slice(0, 2).concat([['⇄ ' + markT(1), markT(2)], [`<i class="fzd" style="display:inline-flex;vertical-align:-1px;font-size:inherit">${SNOW}18:35</i> · ` + markT(3), markT(4)]], it.slice(2)).map(([t, d], i) => `<section class="box"><div class="gi"><span>${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></div></section>`).join('')}</main>`;
 }
 
 /* база из кэша может прийти раньше, чем загрузится open_day.js с главным экраном, — ждём все скрипты страницы */

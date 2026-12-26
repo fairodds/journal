@@ -310,6 +310,10 @@ td.tapk{cursor:pointer}
 .sct,.tg{cursor:pointer;border-radius:3px;padding:1px 2px}
 .tg:hover,.sct:hover{outline:1px solid var(--lime)}
 .sct.ht{color:var(--muted)}
+/* ДОБАВЛЕНО 27.12.26 (Игорь): несыгранный матч — «⇄ сдвиг», если кф заметно ушёл с утра; снежинка со временем — кф зафиксирован перед матчем */
+.mvd{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:var(--accent);background:rgba(224,184,74,.16)}
+.fzd{display:inline-flex;align-items:center;gap:3px;color:#7cc4f5;font-size:11px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.fzd svg{width:14px;height:14px;flex:none}:root[data-theme="light"] .fzd{color:#1f78b4}
+#tbl td.scm{text-align:center}#tbl td.nwk{color:var(--accent);font-weight:700}.mco b.nwk{color:var(--accent)}
 .sct.qs{display:block;width:max-content;margin:2px auto 0;font-size:11.5px;line-height:1.25}
 .clear.primary{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
 [hidden]{display:none!important}
@@ -548,6 +552,9 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
   <div><b>Место</b><span>место в турнирной таблице</span></div>
   <div><b>П1 Х П2</b><span>кф на победу хозяев, ничью и победу гостей</span></div>
   <div><b>откр</b><span>кф на открытии линии</span></div>
+  <div><b><span class="mvd">⇄ сдвиг</span></b><span>кф заметно изменился с сегодняшнего утра</span></div>
+  <div><b><span class="fzd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>18:35</span></b><span>кф зафиксирован в это время и на сайте больше не меняется; у букмекера до начала матча он ещё может измениться</span></div>
+  <div><b style="color:var(--accent)">2.02</b><span>жёлтый кф: заметно изменился, сравните с колонками «откр»</span></div>
   <div><b>Весы</b><span>куда рынок сдвинул шанс с открытия, в процентных пунктах</span></div>
   <div><b>Ф1(0) Ф2(0)</b><span>фора 0: при ничьей возврат</span></div>
   <div><b>ТМ ТБ</b><span>тотал меньше и больше</span></div>
@@ -609,6 +616,9 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
 <dl>
   <dt>ДН</dt><dd>День недели. Под заголовком можно выбрать один день, как на Бет-Базе.</dd>
   <dt>Счёт</dt><dd>Итоговый счёт, в скобках счёт первого тайма.</dd>
+  <dt><span class="mvd">⇄ сдвиг</span></dt><dd>Стоит в колонке «Счёт» до матча: с сегодняшнего утра кф заметно изменился и до начала ещё может меняться. Нет значка — большого движения не было.</dd>
+  <dt><span class="fzd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>18:35</span></dt><dd>Кф зафиксирован в это время и на сайте больше не меняется. У букмекера до начала матча он ещё может измениться.</dd>
+  <dt style="color:var(--accent)">Жёлтый кф</dt><dd>Кф на П1, Х или П2, который изменился: сравните его с колонками «откр». Так отмечены только матчи с заметным движением.</dd>
   <dt>Пари</dt><dd>Хозяева сверху, гости снизу. Жирным выделена команда, на которую был прогноз.</dd>
   <dt>Кат</dt><dd>Категория команды по рейтингу за 10 сезонов: Г гранд, С середняк, А аутсайдер.</dd>
   <dt>Рейт</dt><dd>Рейтинг за 10 сезонов. Чем меньше число, тем сильнее команда.</dd>
@@ -1161,7 +1171,9 @@ function render(){
         const d = Math.round((r[c.k] - r[c.k + 'o']) * 100) / 100;
         if (d) cl.push('kmov');
       }
+      if (['p1','x','p2'].includes(c.k) && NEWK(r, c.k)) cl.push('nwk');
       if (KF.includes(c.k) && raw(c, r) != null){ cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="${c.k}" data-fv="${shown(c, r)}">${v}</td>`; }
+      if (c.k === 'sc' && !r.sc){ v = MARKH(r); cl.push('scm'); }
       if (c.k === 'sc' && r.sc){ const sh = shown(c, r), mn = sh.split(' ')[0], ht = (sh.match(/\(.*\)/) || [''])[0];
         // ИЗМЕНЕНО 17.11.26: баскетбол — все четверти под счётом, по две в строке
         const qs = r.sp === 'b' && ht.includes(',') ? ht.slice(1, -1).split(/,\s*/) : null;
@@ -1174,6 +1186,23 @@ function render(){
     }).join('') + '</tr>';
   }).join('');
 }
+
+// ДОБАВЛЕНО 27.12.26 (Игорь): значок несыгранного матча (футбол — все матчи, баскетбол): 'fz' зафиксирован / 'mv' сдвиг / ''.
+// mo — кф сегодняшнего утра, fz — время фиксации (journal_export.py). Сдвиг — шанс любого исхода без маржи ушёл на 2 п.п. и больше.
+const MOVE_PP = 2;
+const MOVD = r => { const n = r.sp === 'b' ? [r.p1, r.p2] : [r.p1, r.x, r.p2]; if (!r.mo || r.mo.concat(n).some(v => !(+v > 1))) return false;
+  const pr = t => { const s = t.reduce((q, v) => q + 1 / v, 0); return t.map(v => 100 / v / s); }, a = pr(r.mo), b = pr(n);
+  return a.some((v, i) => Math.abs(b[i] - v) >= MOVE_PP); };
+const MARK = r => !(r.el || r.bb) || r.sc ? '' : r.fz ? 'fz' : r.ts * 1000 > Date.now() && MOVD(r) ? 'mv' : '';
+const SNOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// время фиксации — в том же часовом поясе, что и время матча в строке (tz.js)
+function FZT(r){ const m = String(r.dt).match(/(\d\d):(\d\d)$/); if (!m) return '';
+  const k = ((+m[1] * 60 + +m[2] - Math.round((r.ts - r.fz) / 60)) % 1440 + 1440) % 1440; return String(Math.floor(k / 60)).padStart(2, '0') + ':' + String(k % 60).padStart(2, '0'); }
+function MARKH(r){ const m = MARK(r);
+  return m === 'mv' ? `<span class="mvd" title="${esc(tx('С утра кф изменился'))}">⇄ ${esc(tx('сдвиг'))}</span>`
+    : m === 'fz' ? `<span class="fzd" title="${esc(tx('Кф зафиксирован'))} ${FZT(r)}">${SNOW}${FZT(r)}</span>` : ''; }
+// у матча с меткой «сдвиг» новый кф жёлтый, если он отличается от открытия
+const NEWK = (r, k) => !!MARK(r) && MOVD(r) && r[k] != null && r[k + 'o'] != null && +r[k] !== +r[k + 'o'];
 
 // ДОБАВЛЕНО 13.11.26: сдвиг шанса хозяев от открытия, в процентных пунктах (без маржи)
 function SHIFT(r){
@@ -1407,19 +1436,49 @@ function route(){
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 route();
-function boot(d){
+function prep(d){
   DATA = d;
   // у одного матча бывает несколько карточек (ТВ + Правило + Мягкий) с тем же временем и хозяевами — К/М ищут строку по номеру
   DATA.forEach((r, i) => { r._i = i; r.scl = SHIFT(r) == null ? null : Math.abs(SHIFT(r)); r.bfl2 = r.bfl == null ? null : -r.bfl; r._o = {h: r.h, a: r.a, bt: r.bt, ch: r.ch}; NAMES(r, LANG); });
+}
+function stampTxt(){
   const last = DATA.reduce((m, r) => Math.max(m, r.ts || 0), 0);
   const ds = last ? new Date(last * 1000).toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit', year:'2-digit'}) : '';
   const up = UPD && !isNaN(UPD) ? ' · обновлено ' + UPD.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).replace(',', '') : '';
   el('stamp').textContent = `${DATA.length} карточек агента${up}`;
   el('fstamp').textContent = `Данные: ${DATA.length} карточек`;
+}
+function boot(d){
+  prep(d); stampTxt();
   DQ = defDQ(); syncDQ(); syncM(); buildTabs(); buildHead(); render(); route();
 }
-let UPD = null;
-fetch('base/data/base.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); const lm = r.headers.get('last-modified'); if (lm) UPD = new Date(lm); return r.json(); }).then(boot)
+let UPD = null, BTAG = null, BCHK = Date.now(), BBUSY = false;
+const TAG = r => r.headers.get('etag') || r.headers.get('last-modified') || '';
+/* ДОБАВЛЕНО 27.12.26 (Игорь): база обновляется сама — при возвращении на вкладку и раз в 5 минут, пока она открыта.
+   Фильтры, вкладка и страница таблицы остаются как были. Пока человек пишет в поле или открыто окно — не трогаем. */
+async function freshBase(){
+  if (!DATA.length || BBUSY || document.visibilityState !== 'visible' || Date.now() - BCHK < 60000) return;
+  const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || document.querySelector('dialog[open]');
+  if (typing()) return;
+  BBUSY = true; BCHK = Date.now();
+  try {
+    const u = 'base/data/base.json', h = await fetch(u, {method:'HEAD', cache:'no-store'});
+    if (h.ok && TAG(h) && TAG(h) !== BTAG){
+      const r = await fetch(u, {cache:'no-store'}); if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      if (!typing() && Array.isArray(d) && d.length){
+        const lm = r.headers.get('last-modified'); if (lm) UPD = new Date(lm); BTAG = TAG(r);
+        const key = x => x.sp + (x.el || '') + x.ts + '|' + (x._o || x).h, pk = PIN && key(PIN), y = el('wrap').scrollTop;
+        prep(d); if (pk) PIN = DATA.find(x => key(x) === pk) || null;
+        stampTxt(); buildTabs(); render(); el('wrap').scrollTop = y;
+      }
+    }
+  } catch(e){}
+  BBUSY = false;
+}
+document.addEventListener('visibilitychange', freshBase);
+setInterval(freshBase, 300000);
+fetch('base/data/base.json', {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); const lm = r.headers.get('last-modified'); if (lm) UPD = new Date(lm); BTAG = TAG(r); return r.json(); }).then(boot)
   .catch(() => { el('stamp').textContent = 'Не удалось загрузить базу. Обновите страницу.'; });
 </script>
 <script>
@@ -1465,6 +1524,15 @@ applyLangDom();
 (function(){
 'use strict';
 Object.assign(TXD, {
+  'жёлтый кф: заметно изменился, сравните с колонками «откр»': ['жовтий кф: помітно змінився, порівняйте з колонками «відкр»', 'yellow odds: clearly moved, compare with the “open” columns'],
+  'Стоит в колонке «Счёт» до матча: с сегодняшнего утра кф заметно изменился и до начала ещё может меняться. Нет значка — большого движения не было.': ['Стоїть у колонці «Рахунок» до матчу: від сьогоднішнього ранку кф помітно змінився і до початку ще може змінюватися. Немає значка — великого руху не було.', 'Shown in the “Score” column before the match: odds have clearly moved since this morning and may still change before kick-off. No badge means no big move.'],
+  'Кф зафиксирован в это время и на сайте больше не меняется. У букмекера до начала матча он ещё может измениться.': ['Кф зафіксовано в цей час, і на сайті він більше не змінюється. У букмекера до початку матчу він ще може змінитися.', 'Odds were fixed at this time and no longer change on the site. The bookmaker may still move them before kick-off.'],
+  'Жёлтый кф': ['Жовтий кф', 'Yellow odds'],
+  'Кф на П1, Х или П2, который изменился: сравните его с колонками «откр». Так отмечены только матчи с заметным движением.': ['Кф на П1, Х або П2, який змінився: порівняйте його з колонками «відкр». Так позначено лише матчі з помітним рухом.', 'Home, draw or away odds that have moved: compare them with the “open” columns. Only matches with a clear move are marked this way.'],
+  'Кф зафиксирован': ['Кф зафіксовано', 'Odds fixed at'],
+  'кф зафиксирован в это время и на сайте больше не меняется; у букмекера до начала матча он ещё может измениться': ['кф зафіксовано в цей час і на сайті більше не змінюється; у букмекера до початку матчу він ще може змінитися', 'odds were fixed at this time and no longer change on the site; the bookmaker may still move them before kick-off'],
+  '⇄ сдвиг': ['⇄ зсув', '⇄ moved'], 'сдвиг': ['зсув', 'moved'], 'С утра кф изменился': ['Від ранку кф змінився', 'Odds have moved since this morning'],
+'кф заметно изменился с сегодняшнего утра': ['кф помітно змінився від сьогоднішнього ранку', 'odds have clearly moved since this morning'],
   'Карточки': ['Картки', 'Cards'], 'Таблица': ['Таблиця', 'Table'], 'Колонки': ['Колонки', 'Columns'],
   'Во весь экран': ['На весь екран', 'Full screen'], 'Свернуть': ['Згорнути', 'Exit full screen'],
   'Обозначения и сокращения': ['Позначення і скорочення', 'Legend and abbreviations'],
@@ -1518,7 +1586,7 @@ syncTheme();
 /* ---------- показатели базы ---------- */
 let KPI_N = -1;
 function kpis(){
-  if (!DATA.length || KPI_N === DATA.length) return; KPI_N = DATA.length;
+  const kn = DATA.length + '|' + (+UPD || ''); if (!DATA.length || KPI_N === kn) return; KPI_N = kn;   // ИЗМЕНЕНО 27.12.26: и когда база обновилась сама
   const today = DATA.filter(r => dayDiff(r.dt) === 0).length;
   const dec = DATA.filter(r => r.res === 'w' || r.res === 'l'), w = dec.filter(r => r.res === 'w').length;
   const up = UPD && !isNaN(UPD) ? UPD.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).replace(',', '') : '—';
@@ -1541,9 +1609,9 @@ $('vmode').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b
 
 const RES = {w:'✓', l:'✕', p:'↩'};
 const trOf = i => el('tbl').tBodies[0].querySelector(`tr[data-pin="${i}"]`);
-function cell(lab, v, hit, open){
+function cell(lab, v, hit, open, nw){
   if (v == null) return '';
-  return `<div class="${hit ? 'hit' : ''}"><span>${lab}</span><b>${Number(v).toFixed(2)}</b>${open != null ? `<i>${Number(open).toFixed(2)} откр</i>` : ''}</div>`;
+  return `<div class="${hit ? 'hit' : ''}"><span>${lab}</span><b${nw ? ' class="nwk"' : ''}>${Number(v).toFixed(2)}</b>${open != null ? `<i>${Number(open).toFixed(2)} откр</i>` : ''}</div>`;
 }
 function pickOf(r){
   if (r.bo && r.ty) return [(String(r.ty).startsWith('Расх') ? 'Расх' : 'ТВ' + (r.vo ? ' ' + r.vo : '')) + ' · ' + r.bo, r.res];
@@ -1556,11 +1624,11 @@ function card(r, tr){
   const H = (n, side) => { const bet = r.bo === (side ? 'П2' : 'П1'), cat = side ? r.ca : r.ch_, rt = side ? r.ra : r.rh, pl = side ? r.pa : r.ph;
     const pull = s != null && (side ? s < 0 : s > 0);
     return `<div class="mt1">${CAT(cat)}<span class="nm${bet ? ' bet' : ''}${pull ? ' pull' : ''}">${esc(n)}</span>${rt != null || pl != null ? `<small>${rt != null ? Number(rt).toFixed(1) : '—'}${pl != null ? ' · ' + pl + ' ' + tx('м.') : ''}</small>` : ''}${FMH(side ? r.fa : r.fh)}</div>`; };
-  const sc = g ? `${g[0]}:${g[1]}${r.h1 ? `<small>(${esc(String(r.h1).replace(/\s*-\s*/, ':'))})</small>` : ''}` : '';
+  const sc = g ? `${g[0]}:${g[1]}${r.h1 ? `<small>(${esc(String(r.h1).replace(/\s*-\s*/, ':'))})</small>` : ''}` : MARKH(r);
   const hit = k => g && r[k] != null && HIT[k](g, r);
   const cells = b
-    ? [cell('П1', r.p1, hit('p1'), r.p1o), cell('П2', r.p2, hit('p2'), r.p2o), r.btl != null ? `<div><span>Тотал</span><b>${esc(r.btl)}</b>${r.bfl != null ? `<i>${tx('Фора 1')} ${r.bfl > 0 ? '+' : ''}${r.bfl}</i>` : ''}</div>` : '']
-    : [cell('П1', r.p1, hit('p1'), r.p1o), cell('Х', r.x, hit('x'), r.xo), cell('П2', r.p2, hit('p2'), r.p2o), cell('ТБ2.5', r.tb, hit('tb'))];
+    ? [cell('П1', r.p1, hit('p1'), r.p1o, NEWK(r, 'p1')), cell('П2', r.p2, hit('p2'), r.p2o, NEWK(r, 'p2')), r.btl != null ? `<div><span>Тотал</span><b>${esc(r.btl)}</b>${r.bfl != null ? `<i>${tx('Фора 1')} ${r.bfl > 0 ? '+' : ''}${r.bfl}</i>` : ''}</div>` : '']
+    : [cell('П1', r.p1, hit('p1'), r.p1o, NEWK(r, 'p1')), cell('Х', r.x, hit('x'), r.xo, NEWK(r, 'x')), cell('П2', r.p2, hit('p2'), r.p2o, NEWK(r, 'p2')), cell('ТБ2.5', r.tb, hit('tb'))];
   const cs = cells.filter(Boolean);
   const pk = pickOf(r), sv = SCALE(r);
   const ilg = tr && tr.querySelector('td.ilc .ilg'), dsv = tr && tr.querySelector('td.dsv'), km = tr && tr.querySelector('td .km'), dbtn = tr && tr.querySelector('button.dbtn');
