@@ -166,13 +166,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mvg b,.mvg span,.mvg i{display:block;font-style:normal}.mvg i{font-family:var(--f-num);color:var(--muted)}.mvg .g{background:var(--hit-soft);color:var(--hit-txt);border-color:transparent}.mvg .g i{color:inherit}.mvg .r i{color:var(--miss)}
 .mvl .rw{display:grid;grid-template-columns:52px minmax(150px,1.6fr) 60px repeat(3,1fr) 64px repeat(3,1fr);align-items:center;border-top:1px solid var(--line);min-height:42px;font-size:13.5px}
 .mvl .rw>*{text-align:center;padding:4px 3px}.mvl .rw>.n{text-align:left}.mvl .rw .k{font-family:var(--f-num);align-self:stretch;display:flex;align-items:center;justify-content:center}.mvl .rw .hit{background:var(--hit);color:#fff;font-weight:600}
-.mvl .rw .d{color:var(--muted);font-size:12px}.mvl .rw .c{font-weight:700;font-family:var(--f-num)}.mvl .hd{color:var(--muted);font-size:12px;border:0;min-height:26px}.mvl .hd .a3{grid-column:span 3}
-#msh .dhead{color:#eef3ef}#msh .dx{color:#eef3ef;border-color:rgba(255,255,255,.35)}
+.mvl .rw .d{color:var(--muted);font-size:12px}.mvl .rw .c{font-weight:700;font-family:var(--f-num)}.mvl .rw.me{background:var(--hit-soft);border:1.5px solid var(--accent);border-radius:9px;margin:2px 0 6px;font-weight:600}.mvl .rw.me .d,.mvl .rw.me .sct2{color:var(--ink)}.mvl .rw.me+.rw{border-top:0}
+.mvl .hd{color:var(--muted);font-size:12px;border:0;min-height:26px}.mvl .hd .a3{grid-column:span 3}
+#msh .dhead{color:#eef3ef}#msh .dhead #msht{flex:1;text-align:center;font-size:21px;line-height:1.25;padding-left:46px}#msh .dhead #msht small{font-size:13px}#msh .dx{color:#eef3ef;border-color:rgba(255,255,255,.35)}
 .mvsb{background:none;border:1px solid transparent;border-radius:9px;padding:3px 6px;margin:0 auto;cursor:pointer;color:inherit;font:inherit;display:inline-block}.mvsb:hover,.mvsb[aria-pressed=true]{border-color:var(--accent);background:var(--hit-soft)}.mvsb:focus-visible,.mvc:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .mvc{font:600 13px var(--f-ui);background:var(--hit-soft);color:var(--hit-txt);border:0;border-radius:999px;padding:4px 11px;cursor:pointer}
 .mvm{display:block;margin:10px auto 0}
 .mvg.b{grid-template-columns:repeat(6,1fr)}.mvl.b .rw{grid-template-columns:52px minmax(170px,1.8fr) 72px repeat(2,1fr) 64px repeat(2,1fr)}.mvl.b .hd .a3{grid-column:span 2}
-@media (max-width:760px){.mvg.b{grid-template-columns:repeat(3,1fr)}.mvl.b .rw{grid-template-columns:repeat(2,1fr) 62px repeat(2,1fr)}.mvl.b .rw .n{grid-column:2/5}.mvl.b .rw .c{grid-column:5}.mvg{grid-template-columns:repeat(4,1fr)}.mvl .rw{grid-template-columns:repeat(3,1fr) 62px repeat(3,1fr);padding:4px 0}.mvl .rw .d{grid-column:1;text-align:left;order:0}.mvl .rw .n{grid-column:2/7}.mvl .rw .c{grid-column:7}.mvl .rw .k{min-height:38px}.mvl .hd .d,.mvl .hd .n,.mvl .hd .c{display:none}}
+@media (max-width:760px){#msh .dhead #msht{font-size:17px}.mvg.b{grid-template-columns:repeat(3,1fr)}.mvl.b .rw{grid-template-columns:repeat(2,1fr) 62px repeat(2,1fr)}.mvl.b .rw .n{grid-column:2/5}.mvl.b .rw .c{grid-column:5}.mvg{grid-template-columns:repeat(4,1fr)}.mvl .rw{grid-template-columns:repeat(3,1fr) 62px repeat(3,1fr);padding:4px 0}.mvl .rw .d{grid-column:1;text-align:left;order:0}.mvl .rw .n{grid-column:2/7}.mvl .rw .c{grid-column:7}.mvl .rw .k{min-height:38px}.mvl .hd .d,.mvl .hd .n,.mvl .hd .c{display:none}}
 </style>`);
 
 /* ---------- окно матча ---------- */
@@ -189,9 +190,9 @@ function body(r){
   if (L.length) h += `<p class="mvh" style="margin:4px 0 0">${S('Нажмите на весы — останутся матчи с таким же сдвигом.')}</p>`;
   if (l.length) h += `<div class="mvg${BB(r) ? ' b' : ''}">${MKT(r).map(([n, m]) => { const z = l.filter(d => d[m] != null && !PUSH(m, d)); if (!z.length) return ''; const w = z.filter(d => HIT[m](goals(d), d)), f = w.reduce((s, d) => s + d[m], 0) - z.length;
     return `<div class="${l.length < MIN ? '' : f > 0 ? 'g' : 'r'}"><b>${n}</b><span>${w.length} ${S('из')} ${z.length}</span><i>${f > 0 ? '+' : ''}${n2(f)}</i></div>`; }).join('')}</div>`;
-  if (l.length){
+  {   // первой строкой — сам матч, который смотрим (ИЗМЕНЕНО 27.12.26, Игорь)
     h += `<div class="mvl${BB(r) ? ' b' : ''}"><div class="rw hd"><span class="d"></span><span class="n"></span><span class="c"></span><span class="a3">${S('Открытие')}</span><span>${S('Весы')}</span><span class="a3">${S('Перед матчем')}</span></div>` +
-      (ALL || SF != null ? l : l.slice(0, 15)).map(d => { const g = goals(d); return `<div class="rw"><span class="d">${esc(String(d.dt).slice(0, 5))}</span><span class="n">${esc(d.h)} – ${esc(d.a)}</span><span class="c">${g[0]}:${g[1]}</span>` + A.map(x => `<span class="k">${n2(d[x])}</span>`).join('') + `<span>${SBTN(d)}</span>` + B.map(x => `<span class="k${HIT[x](g, d) ? ' hit' : ''}">${n2(d[x])}</span>`).join('') + '</div>'; }).join('') + '</div>';
+      [r].concat(ALL || SF != null ? l : l.slice(0, 15)).map(d => { const g = goals(d), me = d === r; return `<div class="rw${me ? ' me' : ''}"><span class="d">${esc(String(d.dt).slice(0, 5))}</span><span class="n">${esc(d.h)} – ${esc(d.a)}</span><span class="c">${g ? g[0] + ':' + g[1] : esc(String(d.dt).slice(-5))}</span>` + A.map(x => `<span class="k">${n2(d[x])}</span>`).join('') + `<span>${SBTN(d)}</span>` + B.map(x => `<span class="k${g && HIT[x](g, d) ? ' hit' : ''}">${n2(d[x])}</span>`).join('') + '</div>'; }).join('') + '</div>';
     if (!ALL && SF == null && l.length > 15) h += `<button type="button" class="clear mvm" id="msall">${S('Показать все')} ${l.length}</button>`;
   }
   return h + `<p class="mvh" style="margin-top:12px">${S(BB(r) ? 'Совпадают первые цифры П1 и П2 на открытии и перед матчем. Победа — с овертаймом. Форы и тоталы у каждого матча свои. Это история, а не прогноз.' : 'Совпадают первые цифры П1, Х и П2 на открытии и перед матчем. Это история, а не прогноз.')}</p>`;
