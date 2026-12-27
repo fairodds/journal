@@ -5,6 +5,15 @@
 'use strict';
 /* переводы: [uk, en, es, pt, de, fr, it, pl, tr]. Словари других вкладок не меняются: сюда попадают только новые строки */
 const TL = ['uk', 'en', 'es', 'pt', 'de', 'fr', 'it', 'pl', 'tr'], TT = {
+  "Нажмите на весы — останутся матчи с таким же сдвигом.": ["Натисніть на ваги — залишаться матчі з таким самим зсувом.", "Tap the scales to keep only matches with the same shift.", "Toca la balanza y quedarán solo los partidos con el mismo desplazamiento.", "Toque na balança e ficam só os jogos com o mesmo deslocamento.", "Tippe auf die Waage: Es bleiben nur Spiele mit derselben Verschiebung.", "Touchez la balance : seuls restent les matchs avec le même décalage.", "Tocca la bilancia: restano solo le partite con lo stesso spostamento.", "Naciśnij wagę — zostaną mecze z takim samym przesunięciem.", "Teraziye dokunun: yalnızca aynı kaymaya sahip maçlar kalır."],
+  "⚽ Футбол": ["⚽ Футбол", "⚽ Football", "⚽ Fútbol", "⚽ Futebol", "⚽ Fußball", "⚽ Football", "⚽ Calcio", "⚽ Piłka nożna", "⚽ Futbol"],
+  "🏀 Баскетбол": ["🏀 Баскетбол", "🏀 Basketball", "🏀 Baloncesto", "🏀 Basquete", "🏀 Basketball", "🏀 Basket", "🏀 Basket", "🏀 Koszykówka", "🏀 Basketbol"],
+  "Баскетбол дня, где линия сдвинулась на цифру: например, П2 было 3., стало 2. Сравниваем только с баскетболом.": ["Баскетбол дня, де лінія зсунулась на цифру: наприклад, П2 було 3., стало 2. Порівнюємо лише з баскетболом.", "Basketball games of the day where the line moved by a digit: for example, 2 went from 3. to 2. Compared with basketball only.", "Baloncesto del día en el que la línea cambió de cifra: por ejemplo, el 2 pasó de 3. a 2. Se compara solo con baloncesto.", "Basquete do dia em que a linha mudou de algarismo: por exemplo, o 2 passou de 3. para 2. Compara-se só com basquete.", "Basketball des Tages, bei dem die Linie um eine Ziffer gesprungen ist: zum Beispiel 2 von 3. auf 2. Verglichen wird nur mit Basketball.", "Basket du jour où la ligne a changé de chiffre : par exemple, le 2 est passé de 3. à 2. Comparaison uniquement avec le basket.", "Basket del giorno in cui la linea ha cambiato cifra: per esempio, il 2 è passato da 3. a 2. Si confronta solo con il basket.", "Koszykówka dnia, w której linia zmieniła cyfrę: na przykład 2 było 3., jest 2. Porównujemy tylko z koszykówką.", "Oranın bir rakam değiştiği günün basketbol maçları: örneğin 2 oranı 3. iken 2. oldu. Yalnızca basketbolla karşılaştırılır."],
+  "Совпадают первые цифры П1 и П2 на открытии и перед матчем. Победа — с овертаймом. Форы и тоталы у каждого матча свои. Это история, а не прогноз.": ["Збігаються перші цифри П1 і П2 на відкритті та перед матчем. Перемога — з овертаймом. Фори й тотали в кожного матчу свої. Це історія, а не прогноз.", "The first digits of 1 and 2 match at opening and before the game. Wins include overtime. Each game has its own handicap and total. This is history, not a prediction.", "Coinciden las primeras cifras de 1 y 2 en la apertura y antes del partido. La victoria incluye la prórroga. Cada partido tiene su hándicap y su total. Es historial, no un pronóstico.", "Coincidem os primeiros algarismos de 1 e 2 na abertura e antes do jogo. A vitória inclui prolongamento. Cada jogo tem o seu handicap e total. É histórico, não um palpite.", "Die ersten Ziffern von 1 und 2 stimmen bei Eröffnung und vor dem Spiel überein. Sieg inklusive Verlängerung. Handicap und Total sind bei jedem Spiel eigene. Das ist Historie, keine Prognose.", "Les premiers chiffres de 1 et 2 coïncident à l’ouverture et avant le match. Victoire prolongation comprise. Handicap et total propres à chaque match. C’est un historique, pas un pronostic.", "Coincidono le prime cifre di 1 e 2 in apertura e prima della partita. La vittoria comprende i supplementari. Handicap e totale sono propri di ogni partita. È uno storico, non un pronostico.", "Zgadzają się pierwsze cyfry 1 i 2 na otwarciu i przed meczem. Wygrana z dogrywką. Handicap i total są własne dla każdego meczu. To historia, a nie prognoza.", "Açılışta ve maçtan önce 1 ve 2’nin ilk rakamları aynıdır. Galibiyete uzatma dahildir. Her maçın handikabı ve toplamı kendine aittir. Bu geçmiştir, tahmin değil."],
+  "Нажатие на весы": ["Натискання на ваги", "Tapping the scales", "Tocar la balanza", "Tocar na balança", "Tippen auf die Waage", "Toucher la balance", "Toccare la bilancia", "Naciśnięcie wagi", "Teraziye dokunma"],
+  "В окне матча весы можно нажать. Например, нажмите «хоз 2%»: останутся только похожие матчи, где линия сдвинулась к хозяевам на 2%, и все итоги пересчитаются по ним. Второе нажатие возвращает весь список.": ["У вікні матчу ваги можна натиснути. Наприклад, натисніть «хоз 2%»: залишаться лише схожі матчі, де лінія зсунулась до господарів на 2%, і всі підсумки перерахуються за ними. Друге натискання повертає весь список.", "The scales in the match window can be tapped. For example, tap “home 2%”: only similar matches where the line moved 2% towards the home side remain, and all results are recalculated for them. A second tap brings back the full list.", "La balanza de la ventana del partido se puede tocar. Por ejemplo, toca la de local 2%: quedan solo los partidos similares en los que la línea se movió un 2% hacia el local, y todos los resultados se recalculan. Un segundo toque devuelve la lista completa.", "A balança na janela do jogo pode ser tocada. Por exemplo, toque na de casa 2%: ficam só os jogos semelhantes em que a linha se moveu 2% para a equipa da casa, e todos os resultados são recalculados. Um segundo toque traz a lista completa.", "Die Waage im Spielfenster lässt sich antippen. Tippe zum Beispiel auf Heim 2%: Es bleiben nur ähnliche Spiele, bei denen sich die Linie um 2% zum Heimteam bewegt hat, und alle Ergebnisse werden neu berechnet. Erneutes Tippen zeigt wieder die ganze Liste.", "La balance de la fenêtre du match est cliquable. Par exemple, touchez domicile 2% : seuls restent les matchs similaires où la ligne a bougé de 2% vers l’équipe à domicile, et tous les résultats sont recalculés. Un second appui ramène toute la liste.", "La bilancia nella finestra della partita si può toccare. Per esempio, tocca casa 2%: restano solo le partite simili in cui la linea si è mossa del 2% verso la squadra di casa e tutti i risultati vengono ricalcolati. Un secondo tocco riporta l’elenco completo.", "Wagę w oknie meczu można nacisnąć. Na przykład naciśnij gospodarze 2%: zostaną tylko podobne mecze, w których linia przesunęła się o 2% w stronę gospodarzy, a wszystkie wyniki przeliczą się dla nich. Drugie naciśnięcie przywraca całą listę.", "Maç penceresindeki teraziye dokunulabilir. Örneğin ev sahibi %2’ye dokunun: yalnızca oranın ev sahibine %2 kaydığı benzer maçlar kalır ve tüm sonuçlar onlara göre yeniden hesaplanır. İkinci dokunuş listenin tamamını geri getirir."],
+  "Баскетбол отдельно": ["Баскетбол окремо", "Basketball is separate", "Baloncesto aparte", "Basquete à parte", "Basketball getrennt", "Le basket à part", "Basket a parte", "Koszykówka osobno", "Basketbol ayrı"],
+  "Внутри вкладки две кнопки: футбол и баскетбол. Они не смешиваются. В баскетболе нет ничьей, поэтому сравниваются четыре цифры: П1 и П2 на открытии и перед матчем.": ["Усередині вкладки дві кнопки: футбол і баскетбол. Вони не змішуються. У баскетболі немає нічиєї, тому порівнюються чотири цифри: П1 і П2 на відкритті та перед матчем.", "The tab has two buttons: football and basketball. They are never mixed. Basketball has no draw, so four digits are compared: 1 and 2 at opening and before the game.", "La pestaña tiene dos botones: fútbol y baloncesto. No se mezclan. En baloncesto no hay empate, por eso se comparan cuatro cifras: 1 y 2 en la apertura y antes del partido.", "A aba tem dois botões: futebol e basquete. Não se misturam. No basquete não há empate, por isso comparam-se quatro algarismos: 1 e 2 na abertura e antes do jogo.", "Im Reiter gibt es zwei Knöpfe: Fußball und Basketball. Sie werden nicht vermischt. Im Basketball gibt es kein Remis, daher werden vier Ziffern verglichen: 1 und 2 bei Eröffnung und vor dem Spiel.", "L’onglet a deux boutons : football et basket. Ils ne se mélangent pas. Au basket, il n’y a pas de nul ; on compare donc quatre chiffres : 1 et 2 à l’ouverture et avant le match.", "Nella scheda ci sono due pulsanti: calcio e basket. Non si mescolano. Nel basket non c’è pareggio, quindi si confrontano quattro cifre: 1 e 2 in apertura e prima della partita.", "W zakładce są dwa przyciski: piłka nożna i koszykówka. Nie są mieszane. W koszykówce nie ma remisu, więc porównywane są cztery cyfry: 1 i 2 na otwarciu i przed meczem.", "Sekmede iki düğme var: futbol ve basketbol. Birbirine karıştırılmaz. Basketbolda beraberlik yoktur, bu yüzden dört rakam karşılaştırılır: açılışta ve maçtan önce 1 ile 2."],
   '⚖ Похожие движения': ['⚖ Схожі рухи', '⚖ Similar moves', '⚖ Movimientos similares', '⚖ Movimentos semelhantes', '⚖ Ähnliche Bewegungen', '⚖ Mouvements similaires', '⚖ Movimenti simili', '⚖ Podobne ruchy', '⚖ Benzer hareketler'],
   'Похожих': ['Схожих', 'Similar', 'Similares', 'Semelhantes', 'Ähnliche', 'Similaires', 'Simili', 'Podobnych', 'Benzer'],
   'Чем закончились': ['Чим закінчились', 'How they ended', 'Cómo acabaron', 'Como terminaram', 'Wie sie endeten', 'Résultats', 'Come sono finite', 'Jak się skończyły', 'Nasıl bitti'],
@@ -122,21 +131,25 @@ NEW.forEach(k => { TXD[k] = [TT[k][0], TT[k][1]]; });
 const _tx = tx;
 tx = function(s){ const t = s && s.trim(), i = TL.indexOf(LANG); return i > 1 && NEW.has(t) ? s.replace(t, () => TT[t][i]) : _tx(s); };
 const S = s => { const i = TL.indexOf(LANG); return i >= 0 && TT[s] ? TT[s][i] : s; }, V = 'mov', DONE = 3 * 3600, MIN = 5, K6 = ['p1o', 'xo', 'p2o', 'p1', 'x', 'p2'];
-const KEY = r => { if (r._mk === undefined || r._mv !== r.p1 + '|' + r.x + '|' + r.p2){ r._mv = r.p1 + '|' + r.x + '|' + r.p2; r._mk = r.sp === 'f' && r.el && K6.every(k => +r[k] > 1) ? K6.map(k => Math.floor(+r[k])).join() : null; } return r._mk; };
-const MOVED = r => { const k = KEY(r); if (!k) return false; const a = k.split(','); return a.slice(0, 3).join() !== a.slice(3).join(); };
+// ДОБАВЛЕНО 27.12.26: баскетбол — отдельная вкладка внутри «Похожих движений», с футболом не смешивается (там 4 цифры: П1 и П2)
+const VB = 'mvk', MV = [V, VB], K4 = ['p1o', 'p2o', 'p1', 'p2'], BB = r => r.sp === 'b', KS = r => BB(r) ? K4 : K6, HF = r => KS(r).length / 2, OUT = r => BB(r) ? [['П1', 'p1'], ['П2', 'p2']] : [['П1', 'p1'], ['Х', 'x'], ['П2', 'p2']];
+const KEY = r => { if (r._mk === undefined || r._mv !== r.p1 + '|' + r.x + '|' + r.p2){ r._mv = r.p1 + '|' + r.x + '|' + r.p2; r._mk = (BB(r) || (r.sp === 'f' && r.el)) && KS(r).every(k => +r[k] > 1) ? KS(r).map(k => Math.floor(+r[k])).join() : null; } return r._mk; };
+const MOVED = r => { const k = KEY(r); if (!k) return false; const a = k.split(','); const n = a.length / 2; return a.slice(0, n).join() !== a.slice(n).join(); };
 let IDX = null, SRC = null;
 function similar(r){   // только матчи, которые ЗАКОНЧИЛИСЬ до начала этого (старт хотя бы на 3 часа раньше), новые сверху
   if (!IDX || SRC !== DATA){ IDX = new Map(); SRC = DATA; for (const d of DATA){ const k = goals(d) && KEY(d); if (k) IDX.has(k) ? IDX.get(k).push(d) : IDX.set(k, [d]); } IDX.forEach(l => l.sort((a, b) => b.ts - a.ts)); }
   return (IDX.get(KEY(r)) || []).filter(d => d.ts + DONE <= r.ts);
 }
-const cnt3 = l => ['p1', 'x', 'p2'].map(k => l.filter(d => HIT[k](goals(d), d)).length);
+const cnt3 = (l, r) => OUT(r).map(([, k]) => l.filter(d => HIT[k](goals(d), d)).length);
 
-VIEWS.push([V, '⚖ Похожие движения', r => { if (!MOVED(r)) return false; const d = dayDiff(r.dt); return view === V && DQ !== 't' ? true : d === 0; }]);
+VIEWS.push([V, '⚖ Похожие движения', r => { if (BB(r) || !MOVED(r)) return false; const d = dayDiff(r.dt); return view === V && DQ !== 't' ? true : d === 0; }]);
+VIEWS.push([VB, '🏀 Баскетбол', r => { if (!BB(r) || !MOVED(r)) return false; const d = dayDiff(r.dt); return view === VB && DQ !== 't' ? true : d === 0; }]);
 for (const c of COLS){
-  if (c.only){ if (['p1o', 'xo', 'p2o', 'scl'].includes(c.k)) c.only = c.only.concat(V); }
-  else if (!['dn', 'ch', 'dt', 'sc', 'pair', 'kc', 'kr', 'kp', 'p1', 'x', 'p2'].includes(c.k)) c.hide = (c.hide || []).concat(V);
+  if (c.only){ if (['p1o', 'xo', 'p2o', 'scl'].includes(c.k)) c.only = c.only.concat(c.k === 'xo' ? V : MV); }
+  else if (c.k === 'x') c.hide = (c.hide || []).concat(VB);
+  else if (!['dn', 'ch', 'dt', 'sc', 'pair', 'kc', 'kr', 'kp', 'p1', 'x', 'p2'].includes(c.k)) c.hide = (c.hide || []).concat(MV);
 }
-const MC = [{k:'mvn', only:[V], l:'Похожих', t:'num mvn', sep:true, nofilter:true, get: r => similar(r).length, f: v => String(v)}, {k:'mvr', only:[V], l:'Чем закончились', t:'txt mvr', nofilter:true, get: () => ''}];
+const MC = [{k:'mvn', only:MV, l:'Похожих', t:'num mvn', sep:true, nofilter:true, get: r => similar(r).length, f: v => String(v)}, {k:'mvr', only:MV, l:'Чем закончились', t:'txt mvr', nofilter:true, get: () => ''}];
 // на телефоне итоги — сразу после команд, чтобы не листать таблицу вправо
 if (PHN.matches) COLS.splice(COLS.findIndex(c => c.k === 'pair') + 1, 0, MC[1], MC[0]); else COLS.push(...MC);
 
@@ -155,47 +168,65 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mvl .rw>*{text-align:center;padding:4px 3px}.mvl .rw>.n{text-align:left}.mvl .rw .k{font-family:var(--f-num);align-self:stretch;display:flex;align-items:center;justify-content:center}.mvl .rw .hit{background:var(--hit);color:#fff;font-weight:600}
 .mvl .rw .d{color:var(--muted);font-size:12px}.mvl .rw .c{font-weight:700;font-family:var(--f-num)}.mvl .hd{color:var(--muted);font-size:12px;border:0;min-height:26px}.mvl .hd .a3{grid-column:span 3}
 #msh .dhead{color:#eef3ef}#msh .dx{color:#eef3ef;border-color:rgba(255,255,255,.35)}
+.mvsb{background:none;border:1px solid transparent;border-radius:9px;padding:3px 6px;margin:0 auto;cursor:pointer;color:inherit;font:inherit;display:inline-block}.mvsb:hover,.mvsb[aria-pressed=true]{border-color:var(--accent);background:var(--hit-soft)}.mvsb:focus-visible,.mvc:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mvc{font:600 13px var(--f-ui);background:var(--hit-soft);color:var(--hit-txt);border:0;border-radius:999px;padding:4px 11px;cursor:pointer}
 .mvm{display:block;margin:10px auto 0}
-@media (max-width:760px){.mvg{grid-template-columns:repeat(4,1fr)}.mvl .rw{grid-template-columns:repeat(3,1fr) 62px repeat(3,1fr);padding:4px 0}.mvl .rw .d{grid-column:1;text-align:left;order:0}.mvl .rw .n{grid-column:2/7}.mvl .rw .c{grid-column:7}.mvl .rw .k{min-height:38px}.mvl .hd .d,.mvl .hd .n,.mvl .hd .c{display:none}}
+.mvg.b{grid-template-columns:repeat(6,1fr)}.mvl.b .rw{grid-template-columns:52px minmax(170px,1.8fr) 72px repeat(2,1fr) 64px repeat(2,1fr)}.mvl.b .hd .a3{grid-column:span 2}
+@media (max-width:760px){.mvg.b{grid-template-columns:repeat(3,1fr)}.mvl.b .rw{grid-template-columns:repeat(2,1fr) 62px repeat(2,1fr)}.mvl.b .rw .n{grid-column:2/5}.mvl.b .rw .c{grid-column:5}.mvg{grid-template-columns:repeat(4,1fr)}.mvl .rw{grid-template-columns:repeat(3,1fr) 62px repeat(3,1fr);padding:4px 0}.mvl .rw .d{grid-column:1;text-align:left;order:0}.mvl .rw .n{grid-column:2/7}.mvl .rw .c{grid-column:7}.mvl .rw .k{min-height:38px}.mvl .hd .d,.mvl .hd .n,.mvl .hd .c{display:none}}
 </style>`);
 
 /* ---------- окно матча ---------- */
 document.body.insertAdjacentHTML('beforeend', '<div class="dsh" id="msh" hidden role="dialog" aria-modal="true" aria-labelledby="msht"><div class="dbox"><div class="dhead"><b id="msht"></b><button type="button" class="dx" id="msx" aria-label="Закрыть">×</button></div><div class="dbody" id="msb"></div></div></div>');
-const MKT = [['П1','p1'],['Х','x'],['П2','p2'],['ТМ2.5','tm'],['ТБ2.5','tb'],['ОЗ-Да','oz'],['ОЗ-Нет','ozn']], n2 = v => Number(v).toFixed(2);
-let OPEN = null, ALL = false;
+const MKT = r => BB(r) ? [['П1','p1'],['П2','p2'],['Ф1','bf1'],['Ф2','bf2'],['ТМ','btm'],['ТБ','btb']] : [['П1','p1'],['Х','x'],['П2','p2'],['ТМ2.5','tm'],['ТБ2.5','tb'],['ОЗ-Да','oz'],['ОЗ-Нет','ozn']],
+  PUSH = (m, d) => { const g = goals(d); return m === 'btm' || m === 'btb' ? d.btl == null || g[0] + g[1] === d.btl : m === 'bf1' || m === 'bf2' ? d.bfl == null || g[0] + d.bfl === g[1] : false; }, n2 = v => Number(v).toFixed(2);
+let OPEN = null, ALL = false, SF = null;   // SF — выбранный сдвиг весов: +2 = хоз 2%, −2 = гост 2%
+const SBTN = d => { const v = SHIFT(d), h = SCALE(d); return v && h ? `<button type="button" class="mvsb" data-s="${v}" aria-pressed="${v === SF}">${h}</button>` : h; };
 function body(r){
-  const l = similar(r), k = KEY(r).split(','), dg = a => a.map(x => x + '.').join(' / '), od = ks => ks.map(x => n2(r[x])).join(' · ');
+  const L = similar(r), l = SF == null ? L : L.filter(d => SHIFT(d) === SF), k = KEY(r).split(','), H = HF(r), A = KS(r).slice(0, H), B = KS(r).slice(H), dg = a => a.map(x => x + '.').join(' / '), od = ks => ks.map(x => n2(r[x])).join(' · ');
   const st = r.sc ? '' : r.fz ? MARKH(r) : `<small>${S('кф ещё двигается')}</small>`;
-  let h = `<div class="mvtop"><div><small>${S('Открытие')}</small><b>${dg(k.slice(0, 3))}</b><span class="o">${od(['p1o', 'xo', 'p2o'])}</span></div><div class="mvs">${SCALE(r)}</div><div><small>${S(r.sc || r.fz ? 'Перед матчем' : 'Сейчас')}</small><b>${dg(k.slice(3))}</b><span class="o">${od(['p1', 'x', 'p2'])}</span>${st}</div></div>`;
-  h += `<div>${S('С таким же движением в базе:')} <b>${l.length}</b>${l.length < MIN ? ` · <span class="d">${S('мало матчей')}</span>` : ''}</div>`;
-  if (l.length) h += `<div class="mvg">${MKT.map(([n, m]) => { const z = l.filter(d => d[m] != null); if (!z.length) return ''; const w = z.filter(d => HIT[m](goals(d), d)), f = w.reduce((s, d) => s + d[m], 0) - z.length;
+  let h = `<div class="mvtop"><div><small>${S('Открытие')}</small><b>${dg(k.slice(0, H))}</b><span class="o">${od(A)}</span></div><div class="mvs">${SBTN(r)}</div><div><small>${S(r.sc || r.fz ? 'Перед матчем' : 'Сейчас')}</small><b>${dg(k.slice(H))}</b><span class="o">${od(B)}</span>${st}</div></div>`;
+  h += `<div>${S('С таким же движением в базе:')} <b>${L.length}</b>${SF == null ? '' : ` · <button type="button" class="mvc" id="mssf"><span>${SF > 0 ? 'хоз' : 'гост'} ${Math.abs(SF)}%</span> <b>${l.length}</b> ×</button>`}${l.length < MIN ? ` · <span class="d">${S('мало матчей')}</span>` : ''}</div>`;
+  if (L.length) h += `<p class="mvh" style="margin:4px 0 0">${S('Нажмите на весы — останутся матчи с таким же сдвигом.')}</p>`;
+  if (l.length) h += `<div class="mvg${BB(r) ? ' b' : ''}">${MKT(r).map(([n, m]) => { const z = l.filter(d => d[m] != null && !PUSH(m, d)); if (!z.length) return ''; const w = z.filter(d => HIT[m](goals(d), d)), f = w.reduce((s, d) => s + d[m], 0) - z.length;
     return `<div class="${l.length < MIN ? '' : f > 0 ? 'g' : 'r'}"><b>${n}</b><span>${w.length} ${S('из')} ${z.length}</span><i>${f > 0 ? '+' : ''}${n2(f)}</i></div>`; }).join('')}</div>`;
   if (l.length){
-    h += `<div class="mvl"><div class="rw hd"><span class="d"></span><span class="n"></span><span class="c"></span><span class="a3">${S('Открытие')}</span><span>${S('Весы')}</span><span class="a3">${S('Перед матчем')}</span></div>` +
-      (ALL ? l : l.slice(0, 15)).map(d => { const g = goals(d); return `<div class="rw"><span class="d">${esc(String(d.dt).slice(0, 5))}</span><span class="n">${esc(d.h)} – ${esc(d.a)}</span><span class="c">${g[0]}:${g[1]}</span>` + ['p1o', 'xo', 'p2o'].map(x => `<span class="k">${n2(d[x])}</span>`).join('') + `<span>${SCALE(d)}</span>` + ['p1', 'x', 'p2'].map(x => `<span class="k${HIT[x](g, d) ? ' hit' : ''}">${n2(d[x])}</span>`).join('') + '</div>'; }).join('') + '</div>';
-    if (!ALL && l.length > 15) h += `<button type="button" class="clear mvm" id="msall">${S('Показать все')} ${l.length}</button>`;
+    h += `<div class="mvl${BB(r) ? ' b' : ''}"><div class="rw hd"><span class="d"></span><span class="n"></span><span class="c"></span><span class="a3">${S('Открытие')}</span><span>${S('Весы')}</span><span class="a3">${S('Перед матчем')}</span></div>` +
+      (ALL || SF != null ? l : l.slice(0, 15)).map(d => { const g = goals(d); return `<div class="rw"><span class="d">${esc(String(d.dt).slice(0, 5))}</span><span class="n">${esc(d.h)} – ${esc(d.a)}</span><span class="c">${g[0]}:${g[1]}</span>` + A.map(x => `<span class="k">${n2(d[x])}</span>`).join('') + `<span>${SBTN(d)}</span>` + B.map(x => `<span class="k${HIT[x](g, d) ? ' hit' : ''}">${n2(d[x])}</span>`).join('') + '</div>'; }).join('') + '</div>';
+    if (!ALL && SF == null && l.length > 15) h += `<button type="button" class="clear mvm" id="msall">${S('Показать все')} ${l.length}</button>`;
   }
-  return h + `<p class="mvh" style="margin-top:12px">${S('Совпадают первые цифры П1, Х и П2 на открытии и перед матчем. Это история, а не прогноз.')}</p>`;
+  return h + `<p class="mvh" style="margin-top:12px">${S(BB(r) ? 'Совпадают первые цифры П1 и П2 на открытии и перед матчем. Победа — с овертаймом. Форы и тоталы у каждого матча свои. Это история, а не прогноз.' : 'Совпадают первые цифры П1, Х и П2 на открытии и перед матчем. Это история, а не прогноз.')}</p>`;
 }
-function draw(){ el('msb').innerHTML = body(OPEN); const b = el('msall'); if (b) b.onclick = () => { ALL = true; draw(); }; applyLangDom(); }
-function show(r){ OPEN = r; ALL = false; el('msht').innerHTML = `${esc(r.h)} — ${esc(r.a)}<small>${esc(r.ch)} · ${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}${r.sc ? ' · ' + esc(String(r.sc).replace(/\s*-\s*/, ':')) : ''}</small>`; draw(); el('msh').hidden = false; el('msh').querySelector('.dbox').scrollTop = 0; document.body.style.overflow = 'hidden'; el('msx').focus(); }
+function draw(){ el('msb').innerHTML = body(OPEN); const b = el('msall'); if (b) b.onclick = () => { ALL = true; draw(); };
+  el('msb').onclick = e => { const w = e.target.closest('.mvsb, #mssf'); if (!w) return; const v = w.id ? null : +w.dataset.s; SF = v === SF ? null : v; draw(); if (SF != null) el('msh').querySelector('.dbox').scrollTop = 0; }; applyLangDom(); }
+function show(r){ OPEN = r; ALL = false; SF = null; el('msht').innerHTML = `${esc(r.h)} — ${esc(r.a)}<small>${esc(r.ch)} · ${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}${r.sc ? ' · ' + esc(String(r.sc).replace(/\s*-\s*/, ':')) : ''}</small>`; draw(); el('msh').hidden = false; el('msh').querySelector('.dbox').scrollTop = 0; document.body.style.overflow = 'hidden'; el('msx').focus(); }
 function hide(){ el('msh').hidden = true; document.body.style.overflow = ''; OPEN = null; }
 el('msx').onclick = hide;
 el('msh').addEventListener('click', e => { if (e.target.id === 'msh') hide(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('msh').hidden) hide(); });
+
+/* ---------- одна кнопка «Похожие движения», внутри — футбол и баскетбол, как у «📺 ТВ» ---------- */
+const _bt = buildTabs;
+buildTabs = function(){
+  _bt.apply(this, arguments);
+  const t = el('tabs'), a = t.querySelector(`button[data-v="${V}"]`), b = t.querySelector(`button[data-v="${VB}"]`), on = MV.includes(view), n = x => +x.querySelector('span').textContent || 0;
+  if (!a || !b) return;
+  const f = n(a), k = n(b); b.remove(); a.querySelector('span').textContent = f + k; a.append(on ? ' ▴' : ' ▾'); a.setAttribute('aria-pressed', on);
+  if (on){ const s = el('tabs2'); s.hidden = false; s.innerHTML = [[V, '⚽ Футбол', f], [VB, '🏀 Баскетбол', k]].map(([v, l, c]) => `<button type="button" data-v="${v}" aria-pressed="${v === view}">${l} <span style="opacity:.6">${c}</span></button>`).join(''); }
+  const h = t.onclick; el('tabs').onclick = el('tabs2').onclick = e => { h(e); if (view === VB && e.target.closest('button[data-v]')){ DQ = 't'; syncDQ(); buildTabs(); page = 0; render(); } };
+};
 
 /* ---------- после отрисовки: кнопка в строке и подпись над таблицей ---------- */
 const _render = render;
 render = function(){
   _render.apply(this, arguments);
   let n = el('mvnote');
-  if (view !== V){ if (n) n.remove(); return; }
+  if (!MV.includes(view)){ if (n) n.remove(); return; }
   if (!n){ n = document.createElement('p'); n.id = 'mvnote'; n.className = 'mvh'; el('wrap').before(n); }
-  n.textContent = ('Матчи дня, где линия сдвинулась на цифру: например, П2 было 5., стало 4. Нажмите на итоги, чтобы увидеть похожие матчи.');
+  n.textContent = view === VB ? 'Баскетбол дня, где линия сдвинулась на цифру: например, П2 было 3., стало 2. Сравниваем только с баскетболом.' : ('Матчи дня, где линия сдвинулась на цифру: например, П2 было 5., стало 4. Нажмите на итоги, чтобы увидеть похожие матчи.');
   el('tbl').tBodies[0].querySelectorAll('tr[data-pin]').forEach(tr => {
     const r = DATA[+tr.dataset.pin], t = tr.querySelector('td.mvr'); if (!r || !t) return;
-    const l = similar(r), c = cnt3(l);
-    t.innerHTML = `<button type="button" class="mvb" data-mv="${tr.dataset.pin}" aria-label="Показать похожие матчи">${l.length < MIN ? `<em>мало матчей</em>` : ['П1', 'Х', 'П2'].map((m, i) => `<i${c[i] === l.length ? ' class="z"' : ''}>${m} <b>${c[i]}</b></i>`).join('')}<u>›</u></button>`;
+    const l = similar(r), c = cnt3(l, r);
+    t.innerHTML = `<button type="button" class="mvb" data-mv="${tr.dataset.pin}" aria-label="Показать похожие матчи">${l.length < MIN ? `<em>мало матчей</em>` : OUT(r).map(([m], i) => `<i${c[i] === l.length ? ' class="z"' : ''}>${m} <b>${c[i]}</b></i>`).join('')}<u>›</u></button>`;
   });
   applyLangDom();
 };
@@ -207,6 +238,8 @@ el('tbl').tBodies[0].addEventListener('click', e => { const b = e.target.closest
     ['Что сравнивается', 'Шесть цифр: П1, Х и П2 на открытии и они же перед матчем. Запись «1. / 4. / 5.» значит: П1 от 1.00 до 1.99, Х от 4.00 до 4.99, П2 от 5.00 до 5.99. Должны совпасть все шесть.'],
     ['Похожих и чем закончились', 'Сколько таких матчей нашлось и сколько раз были П1, Х и П2. Зелёным отмечен исход, который был во всех похожих матчах, если их не меньше 5. Меньше 5 — «мало матчей».'],
     ['Окно матча', 'Нажмите на итоги: откроются все рынки и список похожих матчей. Число под рынком — плюс или минус в ставках, если каждый раз ставить одну и ту же сумму по кф перед матчем. Весы показывают, к кому сдвинулась линия, зелёный кф — что зашло.'],
+    ['Нажатие на весы', 'В окне матча весы можно нажать. Например, нажмите «хоз 2%»: останутся только похожие матчи, где линия сдвинулась к хозяевам на 2%, и все итоги пересчитаются по ним. Второе нажатие возвращает весь список.'],
+    ['Баскетбол отдельно', 'Внутри вкладки две кнопки: футбол и баскетбол. Они не смешиваются. В баскетболе нет ничьей, поэтому сравниваются четыре цифры: П1 и П2 на открытии и перед матчем.'],
     ['Когда смотреть', 'Пока кф двигается, набор похожих матчей может измениться. Окончательным он становится, когда у матча появилась снежинка ❄ с временем: кф на сайте зафиксирован.'],
     ['Без данных из будущего', 'Берутся только матчи, которые начались хотя бы за 3 часа до этого, то есть уже закончились. Для сыгранных матчей правило то же, поэтому их цифры не подгоняются задним числом.'],
     ['Что это не значит', 'Это не прогноз и не совет ставить. База пока небольшая, и даже 6 из 6 может быть совпадением. Смотрите вместе с категорией, местами и «Решением».']];
