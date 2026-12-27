@@ -961,7 +961,7 @@ function dayDiff(dt){
 }
 // ДОБАВЛЕНО 09.11.26: «Баскетбол» открывается с сегодняшних матчей и вниз, завтра — кнопками «Завтра» и «Все»
 // ИЗМЕНЕНО 18.11.26: порядок кнопок Все · Сегодня · Завтра · Вчера во всех вкладках; «Сегодня» везде = сегодня и вся история вниз
-const defDQ = () => view === 'bsk' ? 't' : 'all';
+const defDQ = () => view === 'bsk' || view === 'mov' ? 't' : 'all';
 function syncDQ(){
   const q = el('dq');
   q.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === DQ));
@@ -1518,6 +1518,7 @@ applyLangDom();
 </script>
 
 <script src="/decision.js"></script>
+<script src="/move.js"></script>
 <script>
 /* ===== ЧК 2.0 (добавлено 09.12.26): тема, показатели базы, карточки матчей, панель фильтров, выбор колонок, полный экран =====
    Только интерфейс: данные, фильтры, расчёты К/М, «Решение» и сохранённые фильтры — прежние функции страницы. */
@@ -1631,14 +1632,14 @@ function card(r, tr){
     : [cell('П1', r.p1, hit('p1'), r.p1o, NEWK(r, 'p1')), cell('Х', r.x, hit('x'), r.xo, NEWK(r, 'x')), cell('П2', r.p2, hit('p2'), r.p2o, NEWK(r, 'p2')), cell('ТБ2.5', r.tb, hit('tb'))];
   const cs = cells.filter(Boolean);
   const pk = pickOf(r), sv = SCALE(r);
-  const ilg = tr && tr.querySelector('td.ilc .ilg'), dsv = tr && tr.querySelector('td.dsv'), km = tr && tr.querySelector('td .km'), dbtn = tr && tr.querySelector('button.dbtn');
+  const ilg = tr && tr.querySelector('td.ilc .ilg'), dsv = tr && tr.querySelector('td.dsv'), km = tr && tr.querySelector('td .km'), dbtn = tr && tr.querySelector('button.dbtn'), mvb = tr && tr.querySelector('button.mvb');
   const kmh = tr ? [...tr.querySelectorAll('button.km')].map(x => x.outerHTML).join('') : '';
   const cls = ['mc']; if (tr && tr.classList.contains('flg')) cls.push('flg'); if (r.cc) cls.push('cc');
   return `<article class="${cls.join(' ')}" data-pin="${tr ? tr.dataset.pin : ''}">
     <div class="mch"><span class="lg" data-a="ch">${esc(r.ch)}</span><span class="dt"><span>${esc(String(r.dn || '').toUpperCase())}</span> ${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}</span></div>
     <div class="mcb"><div class="mtl" data-a="pair" title="Все встречи этих команд">${H(r.h, 0)}${H(r.a, 1)}</div><div class="msc">${sc}</div></div>
     ${cs.length ? `<div class="mco" style="--n:${cs.length}">${cs.join('')}</div>` : ''}
-    <div class="mcf">${sv ? `<span class="scl">${sv}</span>` : ''}${ilg ? ilg.outerHTML : ''}${dsv && dsv.textContent.trim() ? `<span class="pk">${esc(dsv.textContent.trim())}</span>` : ''}${pk ? `<span class="pk${pk[1] === 'w' ? ' won' : pk[1] === 'l' ? ' lost' : ''}">${esc(tok(pk[0]))} ${RES[pk[1]] || '…'}</span>` : ''}<span class="gap"></span>${km ? kmh : ''}${dbtn ? dbtn.outerHTML : ''}</div>
+    <div class="mcf">${sv ? `<span class="scl">${sv}</span>` : ''}${ilg ? ilg.outerHTML : ''}${dsv && dsv.textContent.trim() ? `<span class="pk">${esc(dsv.textContent.trim())}</span>` : ''}${pk ? `<span class="pk${pk[1] === 'w' ? ' won' : pk[1] === 'l' ? ' lost' : ''}">${esc(tok(pk[0]))} ${RES[pk[1]] || '…'}</span>` : ''}<span class="gap"></span>${km ? kmh : ''}${dbtn ? dbtn.outerHTML : ''}${mvb ? mvb.outerHTML : ''}</div>
   </article>`;
 }
 function drawCards(){
@@ -1655,6 +1656,7 @@ $('cards').addEventListener('click', e => {
   const a = e.target.closest('article.mc'); if (!a) return;
   const tr = trOf(a.dataset.pin); if (!tr) return;
   const km = e.target.closest('button.km'); if (km){ const t = tr.querySelector(`button.km[data-km="${km.dataset.km}"]`); if (t) t.click(); return; }
+  if (e.target.closest('button.mvb')){ const t = tr.querySelector('button.mvb'); if (t) t.click(); return; }
   if (e.target.closest('button.dbtn')){ const t = tr.querySelector('button.dbtn'); if (t) t.click(); return; }
   const x = e.target.closest('[data-a]'); if (!x) return;
   const t = x.dataset.a === 'ch' ? tr.querySelector('td.tap') : tr.querySelector('td[data-fk="pair"]');
