@@ -562,7 +562,7 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
   <div><b>ОЗ</b><span>обе забьют</span></div>
   <div><b>ТВ</b><span>стратегия «Теория вероятности», голоса 2/3 или 3/3</span></div>
   <div><b>Расх</b><span>расхождение: агент видит фаворита не там, где букмекер</span></div>
-  <div><b><span class="twn" style="cursor:default">1</span></b><span>двойники: сколько раньше было матчей с точно такими же П1, Х и П2. Нажмите, чтобы их увидеть</span></div>
+  <div><b><span class="twn" style="cursor:default">1</span></b><span>двойники: сколько раньше было матчей с точно такими же кф. Нажмите, чтобы их увидеть</span></div>
   <div><b>К / М</b><span>коридор и мат-модель: похожие карточки в базе</span></div>
   <div><b><i class="sw" style="background:#3f9a4e"></i></b><span>этот исход зашёл</span></div>
   <div><b>✓ ✕ ↩ …</b><span>зашло · не зашло · возврат · ещё не сыграно</span></div>
@@ -657,6 +657,7 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
   <dt>К</dt><dd>Коридор. Карточки, где П1, Х и П2 совпадают с этим матчем до второй цифры, во всех чемпионатах.</dd>
   <dt>М</dt><dd>Мат-модель. Карточки из того же чемпионата, где рынки совпадают по первой цифре. В баскетболе сравниваются П1 и П2 на открытии и сейчас, обе форы и кф на них.</dd>
   <dt>Двойники</dt><dd>Зелёный квадрат с числом слева от хозяев: столько в базе более ранних матчей с точно такими же П1, Х и П2. Нажмите, и останутся этот матч и его двойники. Нажмите ещё раз, чтобы вернуться. Форы и тотал могут отличаться. Это подсказка, а не прогноз.</dd>
+  <dt>Двойники в баскетболе</dt><dd>То же самое в баскетболе: совпадают П1, П2 и основной тотал. Форы могут отличаться.</dd>
 </dl>
 <p>Число на кнопке показывает, сколько таких карточек в базе. Пока база молодая, коридоры маленькие. Они растут вместе с ней.</p>
 
@@ -1203,12 +1204,14 @@ const MOVD = r => { const n = r.sp === 'b' ? [r.p1, r.p2] : [r.p1, r.x, r.p2]; i
   return a.some((v, i) => Math.abs(b[i] - v) >= MOVE_PP); };
 // ДОБАВЛЕНО 28.12.26 (Игорь): двойники — сколько в базе матчей более ранних матчей с точно такими же П1, Х и П2 (футбол)
 let TWM = null, TWD = null;
-const twKey = r => r.sp === 'f' && r.el && r.p1 && r.x && r.p2 ? [r.p1, r.x, r.p2].map(Number).join('|') : '';
+// ДОБАВЛЕНО 28.12.26 (Игорь): баскетбол — точно такие же П1, П2 и основной тотал (по одним П1 и П2 совпадает больше половины базы)
+const twK = r => r.sp === 'b' ? ['p1', 'p2', 'btl'] : ['p1', 'x', 'p2'];
+const twKey = r => (r.sp === 'b' || r.sp === 'f' && r.el) && twK(r).every(k => r[k]) ? r.sp + '|' + twK(r).map(k => Number(r[k])).join('|') : '';
 function TWN(r){
   if (TWD !== DATA){ TWD = DATA; TWM = new Map(); DATA.forEach(d => { const k = twKey(d); if (k){ if (!TWM.has(k)) TWM.set(k, []); TWM.get(k).push(d.ts); } }); }
   const k = twKey(r); return k ? TWM.get(k).filter(t => t < r.ts).length : 0;
 }
-const TWB = r => { const n = TWN(r); return n ? `<button type="button" class="twn" title="${esc(tx('Двойники: матчи с такими же П1, Х и П2'))}">${n}</button>` : ''; };
+const TWB = r => { const n = TWN(r); return n ? `<button type="button" class="twn" title="${esc(tx(r.sp === 'b' ? 'Двойники: матчи с такими же П1, П2 и тоталом' : 'Двойники: матчи с такими же П1, Х и П2'))}">${n}</button>` : ''; };
 const MARK = r => !(r.el || r.bb) || r.sc ? '' : r.fz ? 'fz' : r.ts * 1000 > Date.now() && MOVD(r) ? 'mv' : '';
 const SNOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // время фиксации — в том же часовом поясе, что и время матча в строке (tz.js)
@@ -1257,18 +1260,18 @@ function SCALE(r){
 let PIN = null, PINT = false, PINJ = false;
 el('tbl').tBodies[0].addEventListener('click', e => {
   const tr = e.target.closest('tr[data-pin]'); PINT = false;
-  if (view === 'bsk' && tr && !e.target.closest('a')){ PIN = DATA[+tr.dataset.pin]; page = 0; PINT = true; PINJ = true; }
+  if (view === 'bsk' && tr && !e.target.closest('a, button.twn')){ PIN = DATA[+tr.dataset.pin]; page = 0; PINT = true; PINJ = true; }
 }, true);
 el('tbl').tBodies[0].addEventListener('click', e => {
   const tw = e.target.closest('button.twn');
   if (tw){   // номерок: остаются этот матч и его двойники за все дни; повторное нажатие — обратно
-    const r = DATA[+tw.closest('tr').dataset.pin], val = k => shown(COLS.find(c => c.k === k), r), K3 = ['p1', 'x', 'p2'], on = K3.every(k => filters[k] === val(k));
+    const r = DATA[+tw.closest('tr').dataset.pin], val = k => (k === 'btl' ? '=' : '') + shown(COLS.find(c => c.k === k), r), K3 = twK(r), home = r.sp === 'b' ? 'bsk' : 'fea', on = K3.every(k => filters[k] === val(k));
     for (const k in filters) delete filters[k];
     document.querySelectorAll('#tbl input, #tbl select').forEach(i => { i.value = ''; i.classList.remove('on'); });
     Q = ''; el('q').value = ''; QDAY = null; DQ = on ? defDQ() : 'all'; syncDQ();
     if (!on) K3.forEach(k => { filters[k] = val(k); });
-    if (view !== 'fea'){ view = 'fea'; buildTabs(); }
-    if (!on) K3.forEach(k => document.querySelectorAll(`#tbl [data-k="${k}"]:is(input,select)`).forEach(i => { i.value = val(k); i.classList.add('on'); }));
+    if (view !== home){ view = home; buildTabs(); } PIN = null;
+    if (!on) K3.forEach(k => document.querySelectorAll(`#tbl [data-k="${k}"]:is(input,select)`).forEach(i => { i.value = DV(val(k)); i.classList.add('on'); }));
     page = 0; render(); el('wrap').scrollTop = 0; return;
   }
   const sp = e.target.closest('span.sct');
@@ -1554,6 +1557,10 @@ applyLangDom();
 Object.assign(TXD, {
   "Двойники: матчи с такими же П1, Х и П2": ["Двійники: матчі з такими самими П1, Х і П2", "Twins: matches with the same 1, X and 2 odds"],
   "Двойники": ["Двійники", "Twins"],
+  "Двойники: матчи с такими же П1, П2 и тоталом": ["Двійники: матчі з такими самими П1, П2 і тоталом", "Twins: matches with the same 1, 2 odds and total"],
+  "Двойники в баскетболе": ["Двійники в баскетболі", "Twins in basketball"],
+  "То же самое в баскетболе: совпадают П1, П2 и основной тотал. Форы могут отличаться.": ["Те саме в баскетболі: збігаються П1, П2 й основний тотал. Фори можуть відрізнятися.", "Same in basketball: 1, 2 and the main total are identical. Handicaps may differ."],
+  "двойники: сколько раньше было матчей с точно такими же кф. Нажмите, чтобы их увидеть": ["двійники: скільки раніше було матчів із точно такими самими кф. Натисніть, щоб їх побачити", "twins: how many earlier matches had exactly the same odds. Tap to see them"],
   "двойники: сколько раньше было матчей с точно такими же П1, Х и П2. Нажмите, чтобы их увидеть": ["двійники: скільки раніше було матчів із точно такими самими П1, Х і П2. Натисніть, щоб їх побачити", "twins: how many earlier matches had exactly the same 1, X and 2 odds. Tap to see them"],
   "Зелёный квадрат с числом слева от хозяев: столько в базе более ранних матчей с точно такими же П1, Х и П2. Нажмите, и останутся этот матч и его двойники. Нажмите ещё раз, чтобы вернуться. Форы и тотал могут отличаться. Это подсказка, а не прогноз.": ["Зелений квадрат із числом ліворуч від господарів: стільки в базі раніших матчів із точно такими самими П1, Х і П2. Натисніть, і залишаться цей матч та його двійники. Натисніть ще раз, щоб повернутися. Фори й тотал можуть відрізнятися. Це підказка, а не прогноз.", "The green square with a number to the left of the home team shows how many earlier matches in the database had exactly the same 1, X and 2 odds. Tap it to see this match and its twins. Tap again to go back. Handicaps and totals may differ. It is a hint, not a forecast."],
   'жёлтый кф: заметно изменился, сравните с колонками «откр»': ['жовтий кф: помітно змінився, порівняйте з колонками «відкр»', 'yellow odds: clearly moved, compare with the “open” columns'],
