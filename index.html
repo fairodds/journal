@@ -311,6 +311,7 @@ td.tapk{cursor:pointer}
 .tg:hover,.sct:hover{outline:1px solid var(--lime)}
 .sct.ht{color:var(--muted)}
 /* ДОБАВЛЕНО 27.12.26 (Игорь): несыгранный матч — «⇄ сдвиг», если кф заметно ушёл с утра; снежинка со временем — кф зафиксирован перед матчем */
+.twn{display:inline-block;min-width:17px;padding:0 4px;margin-right:5px;border:0;border-radius:4px;background:#1f8a3b;color:#fff;font:700 12px/17px inherit;font-family:inherit;text-align:center;cursor:pointer;vertical-align:1px}
 .mvd{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:var(--accent);background:rgba(224,184,74,.16)}
 .fzd{display:inline-flex;align-items:center;gap:3px;color:#7cc4f5;font-size:11px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.fzd svg{width:14px;height:14px;flex:none}:root[data-theme="light"] .fzd{color:#1f78b4}
 #tbl td.scm{text-align:center}#tbl td.nwk{color:var(--accent);font-weight:700}.mco b.nwk{color:var(--accent)}
@@ -510,7 +511,7 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
 <!-- ИЗМЕНЕНО 09.12.26: «Калькулятор голов» и «Онлайн баскетбол» перенесены в верхнее меню -->
 <div class="tools">
   <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Поиск: команда, чемпионат, дата" autocomplete="off" aria-label="Поиск"></label>
-  <div class="seg" id="dq" role="group" aria-label="Даты"><button type="button" data-d="all" aria-pressed="true">Все</button><button type="button" data-d="t">Сегодня</button><button type="button" data-d="m">Завтра</button><button type="button" data-d="y">Вчера</button></div>
+  <div class="seg" id="dq" role="group" aria-label="Даты"><button type="button" data-d="t" aria-pressed="true">Сегодня</button><button type="button" data-d="y">Вчера</button><button type="button" data-d="m">Завтра</button><button type="button" data-d="all">Все</button></div>
   <label class="per">Показать <select id="per"><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="0">Все</option></select> записей</label>
   <!-- ИЗМЕНЕНО 09.12.26 (Игорь): «Наш кф» перенесён в группу 📺 ТВ, на его месте — калькулятор -->
   <a class="tbtn" id="calcb" href="/calc/">🧮 Калькулятор</a><button type="button" class="tbtn" id="onlb" hidden aria-pressed="false" title="Онлайн-решение — тест">⚡ Онлайн <span class="otst">ТЕСТ</span> <span class="onlc" id="onlc"></span></button>
@@ -561,6 +562,7 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
   <div><b>ОЗ</b><span>обе забьют</span></div>
   <div><b>ТВ</b><span>стратегия «Теория вероятности», голоса 2/3 или 3/3</span></div>
   <div><b>Расх</b><span>расхождение: агент видит фаворита не там, где букмекер</span></div>
+  <div><b><span class="twn" style="cursor:default">1</span></b><span>двойники: сколько раньше было матчей с точно такими же П1, Х и П2. Нажмите, чтобы их увидеть</span></div>
   <div><b>К / М</b><span>коридор и мат-модель: похожие карточки в базе</span></div>
   <div><b><i class="sw" style="background:#3f9a4e"></i></b><span>этот исход зашёл</span></div>
   <div><b>✓ ✕ ↩ …</b><span>зашло · не зашло · возврат · ещё не сыграно</span></div>
@@ -654,6 +656,7 @@ table.lgt tr.me td.t{background:var(--panel)!important;box-shadow:inset 0 0 0 99
 <dl>
   <dt>К</dt><dd>Коридор. Карточки, где П1, Х и П2 совпадают с этим матчем до второй цифры, во всех чемпионатах.</dd>
   <dt>М</dt><dd>Мат-модель. Карточки из того же чемпионата, где рынки совпадают по первой цифре. В баскетболе сравниваются П1 и П2 на открытии и сейчас, обе форы и кф на них.</dd>
+  <dt>Двойники</dt><dd>Зелёный квадрат с числом слева от хозяев: столько в базе более ранних матчей с точно такими же П1, Х и П2. Нажмите, и останутся этот матч и его двойники. Нажмите ещё раз, чтобы вернуться. Форы и тотал могут отличаться. Это подсказка, а не прогноз.</dd>
 </dl>
 <p>Число на кнопке показывает, сколько таких карточек в базе. Пока база молодая, коридоры маленькие. Они растут вместе с ней.</p>
 
@@ -915,7 +918,7 @@ const COLS = [
 let view = 'fea';
 const filters = {};
 let sortKey = 'ts', sortDir = -1;
-let PER = 25; let page = 0; let Q = '', DQ = 'all';
+let PER = 25; let page = 0; let Q = '', DQ = 't';
 try { const v = +localStorage.getItem('chk_per'); if ([25,50,100,0].includes(v) && localStorage.getItem('chk_per') !== null) PER = v; } catch(e){}
 
 const el = id => document.getElementById(id);
@@ -961,15 +964,20 @@ function dayDiff(dt){
 }
 // ДОБАВЛЕНО 09.11.26: «Баскетбол» открывается с сегодняшних матчей и вниз, завтра — кнопками «Завтра» и «Все»
 // ИЗМЕНЕНО 18.11.26: порядок кнопок Все · Сегодня · Завтра · Вчера во всех вкладках; «Сегодня» везде = сегодня и вся история вниз
-const defDQ = () => view === 'bsk' || view === 'mov' ? 't' : 'all';
+// ИЗМЕНЕНО 28.12.26 (Игорь): все вкладки открываются с сегодняшних матчей; порядок кнопок Сегодня · Вчера · Завтра · Все
+const defDQ = () => 't';
 function syncDQ(){
   const q = el('dq');
   q.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === DQ));
 }
-el('dq').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; DQ = b.dataset.d; syncDQ(); page = 0; render(); });
+el('dq').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; DQ = b.dataset.d; QDAY = null; syncDQ(); page = 0; render(); });
 // «=» в начале фильтра значит точное совпадение — в поле его не показываем
 const DV = v => (v && v[0] === '=') ? v.slice(1) : v;
-let qT; el('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { Q = el('q').value.trim().toLowerCase(); page = 0; render(); }, 150); });
+// ДОБАВЛЕНО 28.12.26: поиск идёт по всем дням (кнопка сама переходит на «Все»); поле очистили — возвращается прежний день
+let QDAY = null;
+let qT; el('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { const was = Q; Q = el('q').value.trim().toLowerCase();
+  if (Q && !was && DQ !== 'all'){ QDAY = DQ; DQ = 'all'; syncDQ(); } else if (!Q && QDAY){ DQ = QDAY; QDAY = null; syncDQ(); }
+  page = 0; render(); }, 150); });
 el('per').value = String(PER);
 el('per').addEventListener('change', () => { PER = +el('per').value; try { localStorage.setItem('chk_per', PER); } catch(e){} page = 0; render(); });
 function stickCols(){
@@ -1122,7 +1130,7 @@ function render(){
   const cls = v => v > 0 ? 'p' : (v < 0 ? 'n' : '');
   // ИЗМЕНЕНО 20.12.26 (Игорь): «Сбросить фильтры» — не над таблицей, а под ней, рядом с «Очистить кф» (таблица поднялась)
   if (!el('clr')) el('clrk').insertAdjacentHTML('beforebegin', `<button type="button" class="clear" id="clr">Сбросить фильтры</button>`);
-  el('clr').onclick = () => { PIN = null; for (const k in filters) delete filters[k]; Q = ''; el('q').value = ''; DQ = defDQ(); syncDQ(); document.querySelectorAll('#tbl input, #tbl select').forEach(i => { i.value = ''; i.classList.remove('on'); }); page = 0; render(); };
+  el('clr').onclick = () => { PIN = null; QDAY = null; for (const k in filters) delete filters[k]; Q = ''; el('q').value = ''; DQ = defDQ(); syncDQ(); document.querySelectorAll('#tbl input, #tbl select').forEach(i => { i.value = ''; i.classList.remove('on'); }); page = 0; render(); };
   // таблица
   // ИЗМЕНЕНО 14.11.26: выбранный матч больше не прыгает наверх — строки идут по порядку, а таблица открывается на странице с ним
   if (PIN && view === 'bsk' && PINJ){ const i = rows.indexOf(PIN); if (i >= 0) page = Math.floor(i / (PER || Math.max(rows.length, 1))); }
@@ -1155,7 +1163,7 @@ function render(){
       let v;
       if (c.k === 'km') v = kmKeys(K_KEYS, r.sp).every(k => r[k] == null) ? `<button type="button" class="km" disabled>К0</button><button type="button" class="km" disabled>М0</button>` : `<button type="button" class="km" data-km="k" data-i="${r._i}">К${DATA.filter(d => corr(r, d)).length}</button><button type="button" class="km" data-km="m" data-i="${r._i}">М${DATA.filter(d => mm(r, d)).length}</button>`;
       else if (c.k === 'pair'){ if (r.cc) cl.push('chcard'); const sh_ = SHIFT(r); const fmOn = FMV();   // ДОБАВЛЕНО 14.12.26: форма 5 матчей возле команд — только во вкладке «Нелогичный кф»
-        v = `<div class="ln${sh_ > 0 ? ' pull' : ''}">${r.bo === 'П1' ? '<strong>' + esc(r.h) + '</strong>' : esc(r.h)}${fmOn ? FMH(r.fh) : ''}</div><div class="ln${sh_ < 0 ? ' pull' : ''}">${r.bo === 'П2' ? '<strong>' + esc(r.a) + '</strong>' : esc(r.a)}${fmOn ? FMH(r.fa) : ''}</div>`; cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="pair" data-fv="=${esc(r.h)}/${esc(r.a)}" title="Все встречи этих команд">${v}</td>`; }
+        v = `<div class="ln${sh_ > 0 ? ' pull' : ''}">${TWB(r)}${r.bo === 'П1' ? '<strong>' + esc(r.h) + '</strong>' : esc(r.h)}${fmOn ? FMH(r.fh) : ''}</div><div class="ln${sh_ < 0 ? ' pull' : ''}">${r.bo === 'П2' ? '<strong>' + esc(r.a) + '</strong>' : esc(r.a)}${fmOn ? FMH(r.fa) : ''}</div>`; cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="pair" data-fv="=${esc(r.h)}/${esc(r.a)}" title="Все встречи этих команд">${v}</td>`; }
       else if (c.k === 'kc'){ const L1 = LET(r.ch_), L2 = LET(r.ca); v = c.stack.map(f => `<div class="ln">${f(r)}</div>`).join(''); if (L1 !== '?' && L2 !== '?'){ cl.push('tapk'); return `<td class="${cl.join(' ')}" data-fk="kc" data-fv="=${L1}/${L2}" title="Хозяева / гости">${v}</td>`; } }
       else if (c.stack){ const sv = STV[c.k] ? STV[c.k](r) : []; v = c.stack.map((f, i) => sv[i] != null && sv[i] !== '—' && sv[i] !== '?' ? `<div class="ln"><span class="tg" data-fk="${c.k}" data-fv="=${esc(sv[i])}">${f(r)}</span></div>` : `<div class="ln">${f(r)}</div>`).join(''); }
       else if (c.k === 'scl'){ v = SCALE(r); cl.push('scl');
@@ -1193,6 +1201,14 @@ const MOVE_PP = 2;
 const MOVD = r => { const n = r.sp === 'b' ? [r.p1, r.p2] : [r.p1, r.x, r.p2]; if (!r.mo || r.mo.concat(n).some(v => !(+v > 1))) return false;
   const pr = t => { const s = t.reduce((q, v) => q + 1 / v, 0); return t.map(v => 100 / v / s); }, a = pr(r.mo), b = pr(n);
   return a.some((v, i) => Math.abs(b[i] - v) >= MOVE_PP); };
+// ДОБАВЛЕНО 28.12.26 (Игорь): двойники — сколько в базе матчей более ранних матчей с точно такими же П1, Х и П2 (футбол)
+let TWM = null, TWD = null;
+const twKey = r => r.sp === 'f' && r.el && r.p1 && r.x && r.p2 ? [r.p1, r.x, r.p2].map(Number).join('|') : '';
+function TWN(r){
+  if (TWD !== DATA){ TWD = DATA; TWM = new Map(); DATA.forEach(d => { const k = twKey(d); if (k){ if (!TWM.has(k)) TWM.set(k, []); TWM.get(k).push(d.ts); } }); }
+  const k = twKey(r); return k ? TWM.get(k).filter(t => t < r.ts).length : 0;
+}
+const TWB = r => { const n = TWN(r); return n ? `<button type="button" class="twn" title="${esc(tx('Двойники: матчи с такими же П1, Х и П2'))}">${n}</button>` : ''; };
 const MARK = r => !(r.el || r.bb) || r.sc ? '' : r.fz ? 'fz' : r.ts * 1000 > Date.now() && MOVD(r) ? 'mv' : '';
 const SNOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.2 10.7l3.4-.9-.9-3.4M20.8 13.3l-3.4.9.9 3.4M20.8 10.7l-3.4-.9.9-3.4M3.2 13.3l3.4.9-.9 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // время фиксации — в том же часовом поясе, что и время матча в строке (tz.js)
@@ -1244,6 +1260,17 @@ el('tbl').tBodies[0].addEventListener('click', e => {
   if (view === 'bsk' && tr && !e.target.closest('a')){ PIN = DATA[+tr.dataset.pin]; page = 0; PINT = true; PINJ = true; }
 }, true);
 el('tbl').tBodies[0].addEventListener('click', e => {
+  const tw = e.target.closest('button.twn');
+  if (tw){   // номерок: остаются этот матч и его двойники за все дни; повторное нажатие — обратно
+    const r = DATA[+tw.closest('tr').dataset.pin], val = k => shown(COLS.find(c => c.k === k), r), K3 = ['p1', 'x', 'p2'], on = K3.every(k => filters[k] === val(k));
+    for (const k in filters) delete filters[k];
+    document.querySelectorAll('#tbl input, #tbl select').forEach(i => { i.value = ''; i.classList.remove('on'); });
+    Q = ''; el('q').value = ''; QDAY = null; DQ = on ? defDQ() : 'all'; syncDQ();
+    if (!on) K3.forEach(k => { filters[k] = val(k); });
+    if (view !== 'fea'){ view = 'fea'; buildTabs(); }
+    if (!on) K3.forEach(k => document.querySelectorAll(`#tbl [data-k="${k}"]:is(input,select)`).forEach(i => { i.value = val(k); i.classList.add('on'); }));
+    page = 0; render(); el('wrap').scrollTop = 0; return;
+  }
   const sp = e.target.closest('span.sct');
   if (sp){
     const cur = filters.sc || ''; let v = sp.dataset.fv;
@@ -1525,6 +1552,10 @@ applyLangDom();
 (function(){
 'use strict';
 Object.assign(TXD, {
+  "Двойники: матчи с такими же П1, Х и П2": ["Двійники: матчі з такими самими П1, Х і П2", "Twins: matches with the same 1, X and 2 odds"],
+  "Двойники": ["Двійники", "Twins"],
+  "двойники: сколько раньше было матчей с точно такими же П1, Х и П2. Нажмите, чтобы их увидеть": ["двійники: скільки раніше було матчів із точно такими самими П1, Х і П2. Натисніть, щоб їх побачити", "twins: how many earlier matches had exactly the same 1, X and 2 odds. Tap to see them"],
+  "Зелёный квадрат с числом слева от хозяев: столько в базе более ранних матчей с точно такими же П1, Х и П2. Нажмите, и останутся этот матч и его двойники. Нажмите ещё раз, чтобы вернуться. Форы и тотал могут отличаться. Это подсказка, а не прогноз.": ["Зелений квадрат із числом ліворуч від господарів: стільки в базі раніших матчів із точно такими самими П1, Х і П2. Натисніть, і залишаться цей матч та його двійники. Натисніть ще раз, щоб повернутися. Фори й тотал можуть відрізнятися. Це підказка, а не прогноз.", "The green square with a number to the left of the home team shows how many earlier matches in the database had exactly the same 1, X and 2 odds. Tap it to see this match and its twins. Tap again to go back. Handicaps and totals may differ. It is a hint, not a forecast."],
   'жёлтый кф: заметно изменился, сравните с колонками «откр»': ['жовтий кф: помітно змінився, порівняйте з колонками «відкр»', 'yellow odds: clearly moved, compare with the “open” columns'],
   'Стоит в колонке «Счёт» до матча: с сегодняшнего утра кф заметно изменился и до начала ещё может меняться. Нет значка — большого движения не было.': ['Стоїть у колонці «Рахунок» до матчу: від сьогоднішнього ранку кф помітно змінився і до початку ще може змінюватися. Немає значка — великого руху не було.', 'Shown in the “Score” column before the match: odds have clearly moved since this morning and may still change before kick-off. No badge means no big move.'],
   'Кф зафиксирован в это время и на сайте больше не меняется. У букмекера до начала матча он ещё может измениться.': ['Кф зафіксовано в цей час, і на сайті він більше не змінюється. У букмекера до початку матчу він ще може змінитися.', 'Odds were fixed at this time and no longer change on the site. The bookmaker may still move them before kick-off.'],
@@ -1637,7 +1668,7 @@ function card(r, tr){
   const cls = ['mc']; if (tr && tr.classList.contains('flg')) cls.push('flg'); if (r.cc) cls.push('cc');
   return `<article class="${cls.join(' ')}" data-pin="${tr ? tr.dataset.pin : ''}">
     <div class="mch"><span class="lg" data-a="ch">${esc(r.ch)}</span><span class="dt"><span>${esc(String(r.dn || '').toUpperCase())}</span> ${esc(String(r.dt).replace(/^(\d\d\.\d\d)\.\d\d/, '$1'))}</span></div>
-    <div class="mcb"><div class="mtl" data-a="pair" title="Все встречи этих команд">${H(r.h, 0)}${H(r.a, 1)}</div><div class="msc">${sc}</div></div>
+    <div class="mcb"><div class="mtl" data-a="pair" title="Все встречи этих команд">${TWB(r)}${H(r.h, 0)}${H(r.a, 1)}</div><div class="msc">${sc}</div></div>
     ${cs.length ? `<div class="mco" style="--n:${cs.length}">${cs.join('')}</div>` : ''}
     <div class="mcf">${sv ? `<span class="scl">${sv}</span>` : ''}${ilg ? ilg.outerHTML : ''}${dsv && dsv.textContent.trim() ? `<span class="pk">${esc(dsv.textContent.trim())}</span>` : ''}${pk ? `<span class="pk${pk[1] === 'w' ? ' won' : pk[1] === 'l' ? ' lost' : ''}">${esc(tok(pk[0]))} ${RES[pk[1]] || '…'}</span>` : ''}<span class="gap"></span>${km ? kmh : ''}${dbtn ? dbtn.outerHTML : ''}${mvb ? mvb.outerHTML : ''}</div>
   </article>`;
@@ -1655,6 +1686,7 @@ function drawCards(){
 $('cards').addEventListener('click', e => {
   const a = e.target.closest('article.mc'); if (!a) return;
   const tr = trOf(a.dataset.pin); if (!tr) return;
+  if (e.target.closest('button.twn')){ const t = tr.querySelector('button.twn'); if (t) t.click(); return; }
   const km = e.target.closest('button.km'); if (km){ const t = tr.querySelector(`button.km[data-km="${km.dataset.km}"]`); if (t) t.click(); return; }
   if (e.target.closest('button.mvb')){ const t = tr.querySelector('button.mvb'); if (t) t.click(); return; }
   if (e.target.closest('button.dbtn')){ const t = tr.querySelector('button.dbtn'); if (t) t.click(); return; }
