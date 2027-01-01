@@ -10,6 +10,7 @@
 /* ---------- переводы ---------- */
 Object.assign(TXD, {
   'Решение': ['Рішення', 'Decision'],
+  'Подсказка по базе, не совет ставить': ['Підказка за базою, не порада ставити', 'A hint from the database, not advice to bet'],
   'Закрыть': ['Закрити', 'Close'],
   '🧩 Нелогичный кф': ['🧩 Нелогічний кф', '🧩 Illogical odds'],
   'Нелогичный кф': ['Нелогічний кф', 'Illogical odds'],
@@ -276,6 +277,7 @@ function panel(m){
   let h = '<div class="dverd">';
   h += v ? `<span class="dbig dyes">${S('ДА')} — ${S(v.lab)} ${v.k.toFixed(2)}</span>` : `<span class="dbig dno">${S('НЕТ')}</span>`;
   if (g){ const x = v ? won(s, v.mk, m) : undefined; h += `<span class="dres">${S('Счёт')} ${g[0]}:${g[1]}${v ? ' · ' + S(x == null ? 'возврат' : x ? 'зашло ✓' : 'не зашло ✕') : ''}</span>`; }
+  if (v) h += `<span class="dhn">${S('Подсказка по базе, не совет ставить')}</span>`;   // ДОБАВЛЕНО 01.01.27 (Игорь): «Решение» — подсказка, расчёт не менялся
   if (v && v.also.length) h += `<span class="dres">${S('Тоже в плюсе:')} ${v.also.map(a => `${S(a.lab)} ${a.k.toFixed(2)} (${S('худший ROI')} <b class="p">${pct(a.mn)}</b>)`).join(' · ')}</span>`;
   if (v){ const ex = P.filter(p => !p.req && !(p.name === 'Тотал + маржа' && !TOT.has(v.mk))).map(p => { const x = p.st[v.mk]; return `${S(p.name)}: ${x && x.n ? `<b class="${pc(x.roi)}">${pct(x.roi)}</b> (${x.w}/${x.n})` : '—'}`; }).join(' · ');
     if (ex) h += `<span class="dres">${S('Дополнительные:')} ${ex}</span>`; }
@@ -402,6 +404,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dbody{padding:12px 14px 18px}
 .dverd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:10px}
 .dbig{font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.1}.dyes{color:var(--hit)}.dno{color:var(--muted)}
+.dhn{flex:1 1 100%;font-size:13px;opacity:.8}
 .dres{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 .dres b.p,.dpb td.p,.dtot b.p{color:var(--hit);font-weight:600}.dres b.n,.dpb td.n,.dtot b.n{color:var(--miss);font-weight:600}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
