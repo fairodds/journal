@@ -14,15 +14,15 @@ Object.assign(TXD, {
   'Закрыть': ['Закрити', 'Close'],
   "Итог по тоталу": ["Підсумок за тоталом", "Total summary"],
   "Итог по тоталу:": ["Підсумок за тоталом:", "Total summary:"],
-  "Когда есть сигнал": ["Коли є сигнал", "When there is a signal"],
+  "направление": ["напрям", "direction"],
+  "Направление": ["Напрям", "Direction"],
   "среднее 5 пробивок": ["середнє 5 пробивок", "average of 5 checks"],
   "среднее 5 пробивок по НБА": ["середнє 5 пробивок по НБА", "average of 5 checks, NBA only"],
   "среднее 5 пробивок без НБА": ["середнє 5 пробивок без НБА", "average of 5 checks, without NBA"],
-  "нет сигнала": ["немає сигналу", "no signal"],
   "мало матчей": ["мало матчів", "too few matches"],
   "без НБА": ["без НБА", "without NBA"],
   "Внизу «Решения»: средний тотал по пяти пробивкам рядом с линией бука. Считается, только когда в каждой пробивке есть не меньше 5 матчей. НБА считается только по матчам НБА, остальной баскетбол — без НБА. На «ДА» и «НЕТ» не влияет.": ["Унизу «Рішення»: середній тотал за п’ятьма пробивками поруч із лінією бука. Рахується, лише коли в кожній пробивці є щонайменше 5 матчів. НБА рахується лише за матчами НБА, решта баскетболу — без НБА. На «ТАК» і «НІ» не впливає.", "At the bottom of «Decision»: the average total over the five checks next to the bookmaker’s line. It is counted only when every check has at least 5 matches. NBA is counted on NBA matches only, other basketball without NBA. It does not affect «YES» or «NO»."],
-  "Футбол: среднее 3.0 и выше — ТБ2.5. НБА: расхождение с линией 5 очков и больше — ТБ или ТМ. Остальной баскетбол: среднее ниже линии на 3 очка и больше — ТМ. В остальных случаях — «нет сигнала». Калькулятор голов считает по-другому, поэтому иногда с итогом расходится.": ["Футбол: середнє 3.0 і вище — ТБ2.5. НБА: розбіжність із лінією 5 очок і більше — ТБ або ТМ. Решта баскетболу: середнє нижче за лінію на 3 очки і більше — ТМ. В інших випадках — «немає сигналу». Калькулятор голів рахує інакше, тому іноді з підсумком розходиться.", "Football: an average of 3.0 or more — over 2.5. NBA: a gap of 5 points or more from the line — over or under. Other basketball: an average 3 points or more below the line — under. Otherwise — «no signal». The goals calculator works differently, so it sometimes disagrees with the summary."],
+  "Среднее выше линии — ТБ, ниже — ТМ. Зелёным — когда расхождение большое: в футболе среднее 3.0 и выше, в НБА 5 очков и больше, в остальном баскетболе ниже линии на 3 очка и больше. Калькулятор голов считает по-другому, поэтому иногда с итогом расходится.": ["Середнє вище за лінію — ТБ, нижче — ТМ. Зеленим — коли розбіжність велика: у футболі середнє 3.0 і вище, у НБА 5 очок і більше, у решті баскетболу нижче за лінію на 3 очки і більше. Калькулятор голів рахує інакше, тому іноді з підсумком розходиться.", "Average above the line — over, below — under. Green means a big gap: in football an average of 3.0 or more, in the NBA 5 points or more, in other basketball 3 points or more below the line. The goals calculator works differently, so it sometimes disagrees with the summary."],
   'НБА': ['НБА', 'NBA'],
   '🧩 Нелогичный кф': ['🧩 Нелогічний кф', '🧩 Illogical odds'],
   'Нелогичный кф': ['Нелогічний кф', 'Illogical odds'],
@@ -301,19 +301,21 @@ function totalSum(m, tr){
   if (line == null || (s === 'f' && (!m.tm || !m.tb))) return null;
   tr = tr || totRows(m);
   if (tr.some(a => a.length < 5)) return {s, line, few:true};
-  const e = avg(tr.map(a => avg(a.map(TOTG)))), z = e - line; let mk = null;
-  if (s === 'f'){ if (z >= .5) mk = 'tb'; }
-  else if (eu){ if (z <= -3) mk = 'btm'; }
-  else if (Math.abs(z) >= 5) mk = z > 0 ? 'btb' : 'btm';
+  const e = avg(tr.map(a => avg(a.map(TOTG)))), z = e - line;
+  // 01.01.27 (Игорь): направление показываем всегда — выше линии ТБ, ниже ТМ; зелёным — по порогам: футбол 3.0+, НБА 5+, остальные ниже на 3+
+  let mk = !z ? null : s === 'f' ? (z > 0 ? 'tb' : 'tm') : z > 0 ? 'btb' : 'btm';
   if (mk && !m[mk]) mk = null;
-  return {s, line, e, mk, lab:eu ? 'среднее 5 пробивок без НБА' : s === 'b' ? 'среднее 5 пробивок по НБА' : 'среднее 5 пробивок'};
+  const str = !!mk && (s === 'f' ? z >= .5 : eu ? z <= -3 : Math.abs(z) >= 5);
+  return {s, line, e, mk, str, lab:eu ? 'среднее 5 пробивок без НБА' : s === 'b' ? 'среднее 5 пробивок по НБА' : 'среднее 5 пробивок'};
 }
 function totalRow(m, g, tr){
   const q = totalSum(m, tr); if (!q) return '';
-  let h = `<div class="dts${q.mk ? ' on' : ''}"><b>${S('Итог по тоталу:')}</b> `;
+  let h = `<div class="dts${q.str ? ' on' : ''}"><b>${S('Итог по тоталу:')}</b> `;
   if (q.few) return h + `${S('мало матчей')}</div>`;
-  h += `${S(q.lab)} <b class="dtn">${q.e.toFixed(q.s === 'f' ? 2 : 1)}</b> · ${S('линия')} <b class="dtn">${q.line}</b> → `;
-  if (!q.mk) return h + `${S('нет сигнала')}</div>`;
+  h += `${S(q.lab)} <b class="dtn">${q.e.toFixed(q.s === 'f' ? 2 : 1)}</b> · ${S('линия')} <b class="dtn">${q.line}</b>`;
+  if (!q.mk) return h + '</div>';
+  h += ' → ';
+  if (!q.str) return h + `${S('направление')} <b class="dtk">${S(MKD[q.s].find(a => a[0] === q.mk)[1])}</b></div>`;
   const x = g ? won(q.s, q.mk, m) : undefined;
   return h + `<b class="dtk">${S(MKD[q.s].find(a => a[0] === q.mk)[1])} ${m[q.mk].toFixed(2)}</b>${g ? ' · ' + S(x == null ? 'возврат' : x ? 'зашло ✓' : 'не зашло ✕') : ''}</div>`;
 }
@@ -453,7 +455,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dres{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 .dres b.p,.dpb td.p,.dtot b.p{color:var(--hit);font-weight:600}.dres b.n,.dpb td.n,.dtot b.n{color:var(--miss);font-weight:600}
 .dts{margin:12px 0 0;padding:9px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.5}
-.dts.on{border-color:var(--hit);border-left-width:5px}.dtn{font-family:var(--f-num)}.dtk{color:var(--hit);font-size:17px;white-space:nowrap}
+.dts.on .dtk{color:var(--hit)}.dts.on{border-color:var(--hit);border-left-width:5px}.dtn{font-family:var(--f-num)}.dtk{font-size:17px;white-space:nowrap}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
 .dpb{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}.dpb.dhint>*:not(.dcalc){opacity:.55}
 .dpb h4{margin:0 0 2px;font-size:14px}.dcat{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
@@ -575,7 +577,7 @@ el('tbl').tBodies[0].addEventListener('click', e => {
   <dt>Таблица</dt><dd>Рынок, кф сегодня, «Зашло» — сколько выиграло из скольких, ROI — сколько дал бы этот кф на найденных матчах. Зелёный — плюс, красный — минус.</dd>
   <dt>Тотал</dt><dd>В футболе — сколько голов в среднем в найденных матчах; в баскетболе — ожидаемый тотал (рядом линия бука) и средние очки по четвертям.</dd>
   <dt>Итог по тоталу</dt><dd>Внизу «Решения»: средний тотал по пяти пробивкам рядом с линией бука. Считается, только когда в каждой пробивке есть не меньше 5 матчей. НБА считается только по матчам НБА, остальной баскетбол — без НБА. На «ДА» и «НЕТ» не влияет.</dd>
-  <dt>Когда есть сигнал</dt><dd>Футбол: среднее 3.0 и выше — ТБ2.5. НБА: расхождение с линией 5 очков и больше — ТБ или ТМ. Остальной баскетбол: среднее ниже линии на 3 очка и больше — ТМ. В остальных случаях — «нет сигнала». Калькулятор голов считает по-другому, поэтому иногда с итогом расходится.</dd>
+  <dt>Направление</dt><dd>Среднее выше линии — ТБ, ниже — ТМ. Зелёным — когда расхождение большое: в футболе среднее 3.0 и выше, в НБА 5 очков и больше, в остальном баскетболе ниже линии на 3 очка и больше. Калькулятор голов считает по-другому, поэтому иногда с итогом расходится.</dd>
   <dt>Вкладка «✅ Решения»</dt><dd>Все матчи футбола и баскетбола за вчера, сегодня и завтра, где «Решение» даёт «ДА», и футбольные матчи с сигналом калькулятора на ТБ (🧮). Прогноз с кф, итог (✓ и прибыль по кф или ✕ −1) и кнопка «Решение» с пробивками. Над таблицей — итог по выбранному дню отдельно для решений и для калькулятора.</dd>
   <dt>Сыгранные</dt><dd>Для сыгранного матча считаются только матчи, сыгранные раньше него, и показан итог. База пока небольшая — смотрите на число матчей рядом с каждым результатом. Это статистика, а не гарантия.</dd>
 </dl>
